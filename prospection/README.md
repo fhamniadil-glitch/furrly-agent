@@ -23,6 +23,8 @@ puis renseigne `EMAIL_EXPEDITEUR`. Vérifie que SPF, DKIM et DMARC sont actifs s
 
 - Relis les lignes **À valider**, corrige si besoin, puis passe-les à **OK** (envoi le lendemain matin) ou **Non**.
 - Réponds toi-même aux lignes **A répondu**.
+- **Ajouter un prospect à la main** (trouvé sur Google Maps, Instagram…) : remplis `Type` (educateur, club, pension,
+  toiletteur ou veterinaire), `E-mail` et `Source` (où tu l'as trouvé). Son message est prêt au passage suivant.
 - **Instagram** : copie le message proposé et envoie-le à la main. Meta n'autorise pas les premiers messages automatiques.
 - **Envoi en cours** qui reste affiché : un envoi a planté. Regarde tes messages envoyés avant de remettre OK.
 

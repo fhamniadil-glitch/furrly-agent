@@ -20,6 +20,7 @@ var S = { VALIDER: 'À valider', OK: 'OK', ENCOURS: 'Envoi en cours', ENVOYE: 'E
 
 var DELAIS_RELANCE = [5, 7]; // jours avant la 1re puis la 2e relance ; ensuite on arrête
 var MAX_SITES_PAR_PASSAGE = 25;
+var SERVEURS_ANNUAIRE = ['https://overpass-api.de/api/interpreter', 'https://overpass.private.coffee/api/interpreter'];
 
 var REGLAGES_DEFAUT = [
   ['MODE', 'TEST', 'TEST = rien ne part. REEL = envoie les lignes « OK » et les relances.'],
@@ -240,6 +241,7 @@ function envoyer_() {
 
 function peutEcrire_(l, stop, i) {
   var email = String(l[C.EMAIL]).trim().toLowerCase();
+  if (!l[C.MESSAGE] || !l[C.OBJET]) return false; // jamais d'e-mail vide
   if (stop[email]) { ecrire_(i, C.STATUT, S.STOP); return false; }
   if (!/^[^\s@,;<>]+@[^\s@,;<>]+\.[a-z]{2,}$/.test(email)) { ecrire_(i, C.STATUT, S.INVALIDE); return false; }
   return true;
@@ -329,7 +331,21 @@ function accrocheValide_(t) {
 
 // ------------------------------------------------------------------ recherche
 
+/** Lignes ajoutées à la main (Type + E-mail suffisent) : prépare leur message. */
+function completerLignes_() {
+  var r = reglages_();
+  lignes_().forEach(function (l, i) {
+    var type = String(l[C.TYPE]).trim().toLowerCase();
+    if (!l[C.EMAIL] || l[C.MESSAGE] || !METIERS[type]) return;
+    ecrire_(i, C.SOURCE, l[C.SOURCE] || 'vos coordonnées professionnelles publiques');
+    ecrire_(i, C.OBJET, l[C.OBJET] || METIERS[type].objet);
+    ecrire_(i, C.MESSAGE, texteMessage_({ type: type, ville: propre_(l[C.VILLE]) }, '', r));
+    ecrire_(i, C.STATUT, S.VALIDER);
+  });
+}
+
 function chercher_() {
+  completerLignes_();
   var r = reglages_(), connus = {}, stop = listeStop_(), ajoutes = 0, visites = 0;
   lignes_().forEach(function (l) {
     connus[l[C.CLE]] = true;
@@ -369,13 +385,20 @@ function lireAnnuaire_(types, deps) {
   }).join('') + ')->.zone;(' + types.map(function (t) {
     return METIERS[t].tags.map(function (tag) { return 'nwr' + tag + '["name"](area.zone);'; }).join('');
   }).join('') + ');out tags;';
-  var rep = UrlFetchApp.fetch('https://overpass-api.de/api/interpreter',
-    { method: 'post', payload: { data: q }, muteHttpExceptions: true });
-  if (rep.getResponseCode() !== 200) {
-    console.log('Annuaire indisponible (' + rep.getResponseCode() + '), nouvel essai au prochain passage.');
+  var fiches = null;
+  SERVEURS_ANNUAIRE.some(function (serveur) {
+    try {
+      var rep = UrlFetchApp.fetch(serveur, { method: 'post', payload: { data: q }, muteHttpExceptions: true });
+      if (rep.getResponseCode() === 200) fiches = JSON.parse(rep.getContentText()).elements;
+      else console.log(serveur + ' : erreur ' + rep.getResponseCode());
+    } catch (e) { console.log(serveur + ' : ' + e.message); }
+    return fiches !== null;
+  });
+  if (fiches === null) {
+    SpreadsheetApp.getActive().toast('Annuaire indisponible : nouvel essai au prochain passage.');
     return [];
   }
-  return JSON.parse(rep.getContentText()).elements.map(function (e) { return versProspect_(e, types); })
+  return fiches.map(function (e) { return versProspect_(e, types); })
     .filter(function (p) { return p && (p.email || p.site || p.instagram); });
 }
 

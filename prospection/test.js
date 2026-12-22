@@ -42,6 +42,17 @@ function monde() {
 }
 const pret = () => { const w = monde(); w.ctx.chercherProspects(); w.regle('MODE', 'REEL'); w.regle('NOUVEAUX_PAR_JOUR', '0'); return w; };
 const cas = {
+  'ligne ajoutée à la main : jamais vide, message préparé, à valider': () => {
+    const w = pret(), l = Array(15).fill(''); l[0] = 'OK'; l[1] = 'Club'; l[4] = 'info@club.fr'; w.onglets.Prospects.v.push(l);
+    w.ctx.passageDuJour(); assert.strictEqual(w.envoyes.length, 0);
+    assert.strictEqual(l[0], 'À valider'); assert.match(l[9], /X-Back/);
+  },
+  'annuaire en panne : serveur de secours, puis arrêt propre': () => {
+    const w = monde(), a = 'https://overpass-api.de/api/interpreter';
+    w.web['https://overpass.private.coffee/api/interpreter'] = w.web[a]; delete w.web[a];
+    w.ctx.chercherProspects(); assert.strictEqual(w.p().length, 3);
+    const v = monde(); v.web = {}; v.ctx.chercherProspects(); assert.strictEqual(v.p().length, 0);
+  },
   'recherche : e-mail du site, dédoublonnage, formule neutralisée': () => {
     const w = monde(); w.ctx.chercherProspects(); w.ctx.chercherProspects();
     assert.strictEqual(w.p().length, 3);
