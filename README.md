@@ -142,6 +142,10 @@ Pour ne gérer qu'une partie : variable `REPONSES_SCOPE` = `commentaires` ou `me
 
 ---
 
+## Agent de prospection (professionnels du chien)
+
+Recherche, e-mails et relances depuis un Google Sheet privé : voir [prospection/README.md](prospection/README.md).
+
 ## Bon à savoir
 - **Retards GitHub** : les réveils programmés peuvent arriver avec quelques minutes de retard ; l'agent accepte jusqu'à 90 min de décalage, rien n'est perdu.
 - **Vidéos Metricool** : les Reels pointent vers les vidéos hébergées par Metricool. Si tu les supprimes de Metricool, garde une copie et héberge-les dans `media/` (ou Google Drive en lien public) puis mets à jour `media_url`.
