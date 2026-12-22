@@ -16,10 +16,10 @@ function monde() {
     SpreadsheetApp: { getActive: () => classeur, flush() {}, newDataValidation: () => valid },
     ScriptApp: { getProjectTriggers: () => [], newTrigger: () => decl },
     LockService: { getScriptLock: () => ({ tryLock: () => true, releaseLock() {} }) },
-    PropertiesService: { getScriptProperties: () => ({ getProperty: k => w.props[k] }) },
+    PropertiesService: { getScriptProperties: () => ({ getProperty: k => w.props[k], setProperty: (k, x) => { w.props[k] = x; } }) },
     Session: { getEffectiveUser: () => ({ getEmail: () => 'moi@gmail.com' }) },
     Utilities: { formatDate: (d, z, f) => f === 'u' ? String(d.getUTCDay() || 7) : d.toISOString().slice(0, 10) },
-    UrlFetchApp: { fetch: (u) => { const r = w.web[u]; return { getResponseCode: () => r === undefined ? 404 : 200, getContentText: () => r }; } },
+    UrlFetchApp: { fetch: (u, o) => { if (o && o.payload && o.payload.data) (w.requetes = w.requetes || []).push(o.payload.data); const r = w.web[u]; return { getResponseCode: () => r === undefined ? 404 : 200, getContentText: () => r }; } },
     GmailApp: { getThreadById: id => w.fils[id], search: () => [], sendEmail: (a, o, t) => w.envoyes.push({ a, o, t }),
       createDraft: (a, o, t) => ({ send() {
         if (w.plante) throw new Error('panne');
@@ -41,7 +41,17 @@ function monde() {
   ctx.installer(); return w;
 }
 const pret = () => { const w = monde(); w.ctx.chercherProspects(); w.regle('MODE', 'REEL'); w.regle('NOUVEAUX_PAR_JOUR', '0'); return w; };
+const zones = q => [...q.matchAll(/ref:INSEE"="(\w+)"/g)].map(m => m[1]);
 const cas = {
+  'toute la France : 96 départements parcourus, puis on recommence': () => {
+    const w = monde(); for (let i = 0; i < 21; i++) w.ctx.chercherProspects();
+    const vus = w.requetes.map(zones); assert.strictEqual(new Set(vus.slice(0, 20).flat()).size, 96);
+    assert.ok(vus.flat().includes('2A') && !vus.flat().includes('20')); assert.deepStrictEqual(vus[20], vus[0]);
+  },
+  'panne : les départements ne sont pas sautés': () => {
+    const w = monde(), sauve = w.web; w.web = {}; w.ctx.chercherProspects(); w.web = sauve; w.ctx.chercherProspects();
+    assert.deepStrictEqual(zones(w.requetes[2]), zones(w.requetes[0]));
+  },
   'ligne ajoutée à la main : jamais vide, message préparé, à valider': () => {
     const w = pret(), l = Array(15).fill(''); l[0] = 'OK'; l[1] = 'Club'; l[4] = 'info@club.fr'; w.onglets.Prospects.v.push(l);
     w.ctx.passageDuJour(); assert.strictEqual(w.envoyes.length, 0);

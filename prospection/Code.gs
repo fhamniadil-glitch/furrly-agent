@@ -20,11 +20,12 @@ var S = { VALIDER: 'À valider', OK: 'OK', ENCOURS: 'Envoi en cours', ENVOYE: 'E
 
 var DELAIS_RELANCE = [5, 7]; // jours avant la 1re puis la 2e relance ; ensuite on arrête
 var MAX_SITES_PAR_PASSAGE = 25;
+var DEPARTEMENTS_PAR_PASSAGE = 5; // toute la France d'un coup ferait échouer l'annuaire
 var SERVEURS_ANNUAIRE = ['https://overpass-api.de/api/interpreter', 'https://overpass.private.coffee/api/interpreter'];
 
 var REGLAGES_DEFAUT = [
   ['MODE', 'TEST', 'TEST = rien ne part. REEL = envoie les lignes « OK » et les relances.'],
-  ['DEPARTEMENTS', '77,78,91', 'Départements où chercher, séparés par des virgules.'],
+  ['DEPARTEMENTS', 'FRANCE', 'FRANCE = toute la métropole, 5 départements à la fois. Ou une liste, ex. 69,33,2A.'],
   ['TYPES', 'educateur,club,pension,toiletteur,veterinaire', 'Métiers à chercher.'],
   ['NOUVEAUX_PAR_JOUR', '10', 'Nouveaux prospects préparés par jour.'],
   ['ENVOIS_PAR_JOUR', '10', 'E-mails par jour, relances comprises (30 maximum).'],
@@ -353,9 +354,14 @@ function chercher_() {
   });
   var types = r.TYPES.split(',').map(function (t) { return t.trim().toLowerCase(); })
     .filter(function (t) { return METIERS[t]; });
-  var deps = r.DEPARTEMENTS.split(',').map(function (d) { return d.trim().toUpperCase(); })
-    .filter(function (d) { return /^(\d{2,3}|2[AB])$/.test(d); });
-  var candidats = melanger_(lireAnnuaire_(types, deps), types);
+  var tous = departements_(r.DEPARTEMENTS), props = PropertiesService.getScriptProperties();
+  if (!tous.length) return;
+  var debut = (Number(props.getProperty('PROCHAIN_DEPARTEMENT')) || 0) % tous.length;
+  var deps = tous.slice(debut, debut + DEPARTEMENTS_PAR_PASSAGE);
+  var fiches = lireAnnuaire_(types, deps);
+  if (fiches === null) return; // panne : on refera les mêmes départements
+  props.setProperty('PROCHAIN_DEPARTEMENT', String((debut + deps.length) % tous.length));
+  var candidats = melanger_(fiches, types);
 
   for (var i = 0; i < candidats.length && ajoutes < r.NOUVEAUX_PAR_JOUR && visites < MAX_SITES_PAR_PASSAGE; i++) {
     var p = candidats[i];
@@ -375,7 +381,21 @@ function chercher_() {
       p.source, METIERS[p.type].objet, p.email ? texteMessage_(p, accroche_(p, texteSite), r) : '',
       p.instagram ? texteInstagram_(p) : '', '', 0, '', p.cle]);
   }
-  SpreadsheetApp.getActive().toast(ajoutes + ' nouveau(x) prospect(s) avec e-mail.');
+  SpreadsheetApp.getActive().toast(ajoutes + ' nouveau(x) prospect(s) avec e-mail (départements ' + deps.join(', ') + ').');
+}
+
+/** « FRANCE » = les 96 départements de métropole (FURRLY ne livre pas ailleurs). */
+function departements_(texte) {
+  if (texte.toUpperCase() !== 'FRANCE') {
+    return texte.split(',').map(function (d) { return d.trim().toUpperCase(); })
+      .filter(function (d) { return /^(\d{2,3}|2[AB])$/.test(d); });
+  }
+  var liste = [];
+  for (var n = 1; n <= 95; n++) {
+    if (n === 20) liste.push('2A', '2B');
+    else liste.push((n < 10 ? '0' : '') + n);
+  }
+  return liste;
 }
 
 function lireAnnuaire_(types, deps) {
@@ -396,7 +416,7 @@ function lireAnnuaire_(types, deps) {
   });
   if (fiches === null) {
     SpreadsheetApp.getActive().toast('Annuaire indisponible : nouvel essai au prochain passage.');
-    return [];
+    return null;
   }
   return fiches.map(function (e) { return versProspect_(e, types); })
     .filter(function (p) { return p && (p.email || p.site || p.instagram); });

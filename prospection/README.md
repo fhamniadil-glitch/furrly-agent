@@ -12,7 +12,8 @@ Gratuit : Google Sheets + Gmail + OpenStreetMap, et Gemini en option.
 2. **Extensions > Apps Script** : efface tout, colle le contenu de `Code.gs`, enregistre.
 3. Recharge le Google Sheet : le menu **🐾 Prospection** apparaît. Clique **1. Installer** et accepte les autorisations.
 4. Facultatif : **2. Ajouter ma clé Gemini** pour une première phrase personnalisée.
-5. Onglet **Réglages** : vérifie tes départements et surtout ton **OFFRE**.
+5. Onglet **Réglages** : vérifie surtout ton **OFFRE**. Par défaut, la recherche couvre toute la France métropolitaine,
+   5 départements par passage (tour complet en 20 passages).
 6. **3. Chercher des prospects**, puis choisis une ligne et **4. M'envoyer un aperçu**.
 7. Tout est bon ? Mets `MODE` sur `REEL`.
 
