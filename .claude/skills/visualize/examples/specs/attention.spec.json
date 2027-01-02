@@ -1,0 +1,2738 @@
+{
+  "schema": "visualize.spec/1",
+  "schemaVersion": "1.0",
+  "id": "attention",
+  "title": "How Attention Finds What a Word Means",
+  "about": "Watch one small word look around a sentence and fill up with meaning.",
+  "intent": "explain",
+  "domain": "general",
+  "engine": "A",
+  "mode": "interactive",
+  "themeDefault": "dark",
+  "requiredCapabilities": [
+    "expressions-v1",
+    "visual-plan-v1",
+    "custom-scene-v1",
+    "what-ifs-v1",
+    "comparisons-v1",
+    "depths-v1",
+    "session-v1",
+    "evidence-v2",
+    "conditional-readouts-v1"
+  ],
+  "mechanism": {
+    "source": "the words of a sentence",
+    "path": "arcs as wide as the match",
+    "effect": "one word filled with meaning",
+    "control": "match strength"
+  },
+  "visual": {
+    "shortTitle": "Attention",
+    "question": "How does a language model work out what a word like it refers to?",
+    "view": "scene",
+    "strategy": "structural",
+    "why": "Attention is drawn as arcs between words in its own field, and their width shows the shares directly.",
+    "alternatives": [
+      {
+        "strategy": "mathematical",
+        "reason": "A grid of numbers shows every share but not what it is for."
+      }
+    ],
+    "scene": {
+      "cameras": [
+        "hero",
+        "versus"
+      ],
+      "reads": [
+        "view",
+        "sharp",
+        "dogPct",
+        "pondPct",
+        "otherPct",
+        "deep",
+        "mask",
+        "more",
+        "relay"
+      ]
+    },
+    "experiment": {
+      "control": "sharp",
+      "observe": "dogPct"
+    }
+  },
+  "entities": [
+    {
+      "id": "words",
+      "kind": "stage",
+      "label": "The other words",
+      "description": "Small words that link the sentence together.",
+      "props": {
+        "metric": "otherPct"
+      }
+    },
+    {
+      "id": "dog",
+      "kind": "stage",
+      "label": "The dog",
+      "description": "A living thing, drawn in orange. “It” takes most from this word when it looks for something living.",
+      "props": {
+        "metric": "dogPct"
+      }
+    },
+    {
+      "id": "pond",
+      "kind": "stage",
+      "label": "The pond",
+      "description": "A place, drawn in blue. “It” takes most from this word when it looks for a place.",
+      "props": {
+        "metric": "pondPct"
+      }
+    },
+    {
+      "id": "last",
+      "kind": "stage",
+      "label": "The last word",
+      "description": "Describes “it”, and so gives the clue.",
+      "props": {
+        "metric": "livingAsk"
+      }
+    },
+    {
+      "id": "it",
+      "kind": "stage",
+      "label": "The word “it”",
+      "description": "Empty on its own. It fills up with what it takes from the others."
+    },
+    {
+      "id": "dog_arc",
+      "kind": "stage",
+      "label": "Arc from the dog",
+      "description": "As wide as the share that “it” takes from the dog.",
+      "props": {
+        "metric": "dogPct"
+      }
+    },
+    {
+      "id": "pond_arc",
+      "kind": "stage",
+      "label": "Arc from the pond",
+      "description": "As wide as the share that “it” takes from the pond.",
+      "props": {
+        "metric": "pondPct"
+      }
+    },
+    {
+      "id": "links",
+      "kind": "stage",
+      "label": "Other arcs",
+      "description": "Each arc is as wide as the share that “it” takes from that word."
+    },
+    {
+      "id": "web",
+      "kind": "stage",
+      "label": "All the looks",
+      "description": "Every word looks at every other word at the same time.",
+      "props": {
+        "metric": "pairs"
+      }
+    },
+    {
+      "id": "hidden",
+      "kind": "boundary",
+      "label": "Words not read yet",
+      "description": "Hides the words that come after “it”.",
+      "props": {
+        "metric": "clueSeen"
+      }
+    },
+    {
+      "id": "more",
+      "kind": "stage",
+      "label": "Earlier text",
+      "description": "More words that came before this sentence.",
+      "props": {
+        "metric": "words"
+      }
+    },
+    {
+      "id": "relay",
+      "kind": "stage",
+      "label": "One word at a time",
+      "description": "The same sentence, with the meaning handed from word to word."
+    }
+  ],
+  "relationships": [
+    {
+      "from": "last",
+      "to": "it",
+      "kind": "flows-to",
+      "label": "gives the clue"
+    },
+    {
+      "from": "dog",
+      "to": "it",
+      "kind": "flows-to",
+      "label": "gives meaning"
+    },
+    {
+      "from": "pond",
+      "to": "it",
+      "kind": "flows-to",
+      "label": "gives meaning"
+    },
+    {
+      "from": "words",
+      "to": "it",
+      "kind": "flows-to",
+      "label": "give a little"
+    },
+    {
+      "from": "links",
+      "to": "it",
+      "kind": "drives",
+      "label": "fill"
+    }
+  ],
+  "parameters": [
+    {
+      "id": "sharp",
+      "label": "Match strength",
+      "min": 0,
+      "max": 6,
+      "step": 0.5,
+      "default": 3,
+      "unit": ""
+    },
+    {
+      "id": "view",
+      "label": "What is drawn",
+      "min": 0,
+      "max": 4,
+      "step": 1,
+      "default": 3,
+      "unit": "",
+      "slider": false
+    },
+    {
+      "id": "deep",
+      "label": "Last word is deep",
+      "min": 0,
+      "max": 1,
+      "step": 1,
+      "default": 0,
+      "unit": "",
+      "slider": false
+    },
+    {
+      "id": "mask",
+      "label": "Cannot look ahead",
+      "min": 0,
+      "max": 1,
+      "step": 1,
+      "default": 0,
+      "unit": "",
+      "slider": false
+    },
+    {
+      "id": "more",
+      "label": "Longer text",
+      "min": 0,
+      "max": 1,
+      "step": 1,
+      "default": 0,
+      "unit": "",
+      "slider": false
+    },
+    {
+      "id": "relay",
+      "label": "Show one by one",
+      "min": 0,
+      "max": 1,
+      "step": 1,
+      "default": 0,
+      "unit": "",
+      "slider": false
+    }
+  ],
+  "model": {
+    "id": "ml/attention-teaching",
+    "version": "1.0.0",
+    "assumptions": [
+      "Two colours stand in for the many numbers of a real model.",
+      "“It” looks for a noun, so both nouns start with a score of 2. Every other word scores 0.",
+      "The clue adds the match strength to the noun that fits.",
+      "The scores become shares with the softmax rule, the same rule that real models use.",
+      "The longer text adds 81 words that do not match."
+    ],
+    "equations": [
+      {
+        "id": "clueSeen",
+        "label": "How much of the clue it can see",
+        "unit": "%",
+        "readout": false,
+        "expr": "mask > 0 ? 0 : 100"
+      },
+      {
+        "id": "livingAsk",
+        "label": "How much it looks for something living",
+        "unit": "%",
+        "readout": false,
+        "expr": "deep > 0 ? 0 : clueSeen"
+      },
+      {
+        "id": "placeAsk",
+        "label": "How much it looks for a place",
+        "unit": "%",
+        "readout": false,
+        "expr": "clueSeen - livingAsk"
+      },
+      {
+        "id": "dogScore",
+        "label": "Match score of the dog",
+        "unit": "",
+        "readout": false,
+        "expr": "nounScore + sharp * livingAsk / fullPct"
+      },
+      {
+        "id": "pondScore",
+        "label": "Match score of the pond",
+        "unit": "",
+        "readout": false,
+        "expr": "nounScore + sharp * placeAsk / fullPct"
+      },
+      {
+        "id": "words",
+        "label": "Words in the text",
+        "unit": "",
+        "readout": false,
+        "expr": "more > 0 ? longWords : shortWords"
+      },
+      {
+        "id": "pairs",
+        "label": "Comparisons in one round",
+        "unit": "",
+        "readout": false,
+        "expr": "words * words"
+      },
+      {
+        "id": "otherCount",
+        "label": "Other words it can see",
+        "unit": "",
+        "readout": false,
+        "expr": "pairs / words - 2 - (mask > 0 ? 2 : 0)"
+      },
+      {
+        "id": "scoreSum",
+        "label": "Sum over all words",
+        "unit": "",
+        "readout": false,
+        "expr": "exp(dogScore) + exp(pondScore) + otherCount"
+      },
+      {
+        "id": "dogShare",
+        "label": "Share of the dog",
+        "unit": "",
+        "readout": false,
+        "expr": "exp(dogScore) / scoreSum"
+      },
+      {
+        "id": "pondShare",
+        "label": "Share of the pond",
+        "unit": "",
+        "readout": false,
+        "expr": "exp(pondScore) / scoreSum"
+      },
+      {
+        "id": "dogPct",
+        "label": "Taken from the dog",
+        "unit": "%",
+        "expr": "round(fullPct * dogShare, 1)",
+        "readout": false
+      },
+      {
+        "id": "pondPct",
+        "label": "Taken from the pond",
+        "unit": "%",
+        "expr": "round(fullPct * pondShare, 1)",
+        "readout": false
+      },
+      {
+        "id": "otherPct",
+        "label": "Taken from each other word",
+        "unit": "%",
+        "expr": "round(fullPct / scoreSum, fullPct / scoreSum < 0.1 ? 2 : 1)",
+        "readout": false
+      },
+      {
+        "id": "dogNow",
+        "label": "Taken from the dog",
+        "unit": "%",
+        "expr": "dogPct",
+        "definedWhen": "view > 2 || sharp != 3 || deep > 0 || mask > 0 || more > 0 || relay > 0",
+        "unavailable": "not yet"
+      },
+      {
+        "id": "pondNow",
+        "label": "Taken from the pond",
+        "unit": "%",
+        "expr": "pondPct",
+        "definedWhen": "view > 2 || sharp != 3 || deep > 0 || mask > 0 || more > 0 || relay > 0",
+        "unavailable": "not yet"
+      },
+      {
+        "id": "otherNow",
+        "label": "Taken from each other word",
+        "unit": "%",
+        "expr": "otherPct",
+        "definedWhen": "view > 2 || sharp != 3 || deep > 0 || mask > 0 || more > 0 || relay > 0",
+        "unavailable": "not yet"
+      },
+      {
+        "id": "topPct",
+        "label": "Largest share",
+        "unit": "%",
+        "readout": false,
+        "expr": "max(dogPct, pondPct)"
+      },
+      {
+        "id": "leadPct",
+        "label": "Lead of the best match",
+        "unit": "%",
+        "readout": false,
+        "expr": "abs(dogPct - pondPct)"
+      },
+      {
+        "id": "aHops",
+        "label": "Steps from the dog to “it”, all at once",
+        "unit": "",
+        "readout": false,
+        "expr": "1"
+      },
+      {
+        "id": "bHops",
+        "label": "Steps from the dog to “it”, one by one",
+        "unit": "",
+        "readout": false,
+        "expr": "itPlace - dogPlace"
+      },
+      {
+        "id": "bKept",
+        "label": "Left on arrival, one by one",
+        "unit": "%",
+        "readout": false,
+        "expr": "round(fullPct * keep ^ bHops)"
+      }
+    ],
+    "constants": [
+      {
+        "id": "nounScore",
+        "label": "Score of any noun",
+        "value": 2,
+        "unit": ""
+      },
+      {
+        "id": "fullPct",
+        "label": "The whole",
+        "value": 100,
+        "unit": "%"
+      },
+      {
+        "id": "shortWords",
+        "label": "Words in this sentence",
+        "value": 9,
+        "unit": ""
+      },
+      {
+        "id": "longWords",
+        "label": "Words in the longer text",
+        "value": 90,
+        "unit": ""
+      },
+      {
+        "id": "dogPlace",
+        "label": "Place of the dog in the sentence",
+        "value": 2,
+        "unit": ""
+      },
+      {
+        "id": "itPlace",
+        "label": "Place of “it” in the sentence",
+        "value": 7,
+        "unit": ""
+      },
+      {
+        "id": "keep",
+        "label": "Left after each hand-over",
+        "value": 0.7,
+        "unit": ""
+      }
+    ],
+    "provenance": {
+      "kind": "illustrative",
+      "disclosure": "The rule is the published one. The scores are chosen for the lesson and do not come from a trained model."
+    },
+    "limits": [
+      "A real model learns its scores from a lot of text, and nobody sets them by hand.",
+      "Real models look in many ways at once, and mix the results between rounds.",
+      "A wide arc shows what a word takes. It does not prove why a real model gave its answer.",
+      "Only the second look, where “it” finds its match, is worked out. The first look and the arcs of the other words are sketches."
+    ]
+  },
+  "variants": [
+    {
+      "name": "rest",
+      "label": "Tired",
+      "defaults": {
+        "sharp": 3,
+        "deep": 0,
+        "mask": 0,
+        "more": 0,
+        "relay": 0
+      }
+    },
+    {
+      "name": "weak",
+      "label": "Weak match",
+      "defaults": {
+        "sharp": 1,
+        "deep": 0,
+        "mask": 0,
+        "more": 0,
+        "relay": 0
+      }
+    },
+    {
+      "name": "deep",
+      "label": "Deep",
+      "defaults": {
+        "sharp": 3,
+        "deep": 1,
+        "mask": 0,
+        "more": 0,
+        "relay": 0
+      }
+    },
+    {
+      "name": "mask",
+      "label": "No looking ahead",
+      "defaults": {
+        "sharp": 3,
+        "deep": 0,
+        "mask": 1,
+        "more": 0,
+        "relay": 0
+      }
+    },
+    {
+      "name": "more",
+      "label": "Long text",
+      "defaults": {
+        "sharp": 3,
+        "deep": 0,
+        "mask": 0,
+        "more": 1,
+        "relay": 0
+      }
+    },
+    {
+      "name": "relay",
+      "label": "One by one",
+      "defaults": {
+        "sharp": 3,
+        "deep": 0,
+        "mask": 0,
+        "more": 0,
+        "relay": 1
+      }
+    }
+  ],
+  "whatIfs": [
+    {
+      "id": "deep",
+      "question": "What if the last word is deep?",
+      "asks": [
+        "the last word is deep",
+        "it was deep",
+        "it says deep",
+        "you change tired to deep",
+        "i change tired to deep",
+        "the pond was deep",
+        "the word tired changes",
+        "you change the last word",
+        "i change the last word",
+        "you swap the last word"
+      ],
+      "set": {
+        "deep": 1
+      },
+      "variant": "deep",
+      "chain": [
+        {
+          "observe": "livingAsk",
+          "part": "last",
+          "moves": "down",
+          "text": "A dog is not deep. So “it” no longer looks for something living.",
+          "still": "That word is still hidden, so “it” does not notice the change."
+        },
+        {
+          "observe": "placeAsk",
+          "part": "it",
+          "moves": "up",
+          "text": "Ponds are deep, so it looks for a place instead.",
+          "still": "Without the clue, it cannot tell what to look for."
+        },
+        {
+          "observe": "pondPct",
+          "part": "pond",
+          "moves": "up",
+          "text": "Now the pond gives most of the meaning, and the dog gives very little.",
+          "still": "So the pond gives the same share as before, level with the dog."
+        }
+      ],
+      "note": "One word changed at the end, and the meaning of a word before it changed too."
+    },
+    {
+      "id": "mask",
+      "question": "What if it cannot look ahead?",
+      "asks": [
+        "it cannot look ahead",
+        "it can not look ahead",
+        "it can't look ahead",
+        "it can only look back",
+        "it only sees the words before",
+        "it reads from left to right",
+        "the last word is hidden",
+        "the later words are hidden",
+        "you hide the last word",
+        "it is a chatbot",
+        "it is writing the text"
+      ],
+      "set": {
+        "mask": 1
+      },
+      "variant": "mask",
+      "chain": [
+        {
+          "observe": "clueSeen",
+          "part": "hidden",
+          "moves": "down",
+          "text": "The words after “it” have not been read yet, so the clue is out of sight."
+        },
+        {
+          "observe": "leadPct",
+          "part": "it",
+          "moves": "down",
+          "text": "The dog and the pond now match equally well. It takes the same from both.",
+          "still": "The match was switched off already, so the dog and the pond stay level."
+        }
+      ],
+      "note": "Models that write text work this way. Later words can still use the clue, because they can look back at it."
+    },
+    {
+      "id": "more",
+      "question": "What if the text is ten times longer?",
+      "asks": [
+        "the text is ten times longer",
+        "the text is longer",
+        "the sentence is longer",
+        "there are more words",
+        "the text is very long",
+        "you give it a whole page",
+        "it reads a book",
+        "there is more text"
+      ],
+      "set": {
+        "more": 1
+      },
+      "variant": "more",
+      "chain": [
+        {
+          "observe": "words",
+          "part": "more",
+          "moves": "up",
+          "text": "Now 81 more words stand before this sentence."
+        },
+        {
+          "observe": "pairs",
+          "part": "more",
+          "moves": "up",
+          "text": "Every word is compared with every word, so ten times the words means a hundred times the work."
+        },
+        {
+          "observe": "topPct",
+          "part": "dog_arc",
+          "moves": "down",
+          "text": "Each extra word takes a tiny share, and together that adds up."
+        }
+      ],
+      "note": "This is why very long texts are costly for a model to read.",
+      "callouts": [
+        {
+          "target": "dog_arc",
+          "label": "A smaller share"
+        },
+        {
+          "target": "more",
+          "label": "Read earlier"
+        }
+      ]
+    }
+  ],
+  "comparisons": [
+    {
+      "id": "relay",
+      "question": "How is this different from reading one word at a time?",
+      "asks": [
+        "compare it with reading one word at a time",
+        "how is it different from reading one word at a time",
+        "reading one word at a time",
+        "one word at a time",
+        "compare it with older models",
+        "how did older models work",
+        "how did it work before",
+        "compare it with a recurrent network",
+        "compare it with an rnn",
+        "why is attention better"
+      ],
+      "set": {
+        "relay": 1
+      },
+      "variant": "relay",
+      "camera": "versus",
+      "callouts": [
+        {
+          "target": "dog_arc",
+          "label": "All at once"
+        },
+        {
+          "target": "relay",
+          "label": "One by one"
+        }
+      ],
+      "a": "All at once",
+      "b": "One by one",
+      "rows": [
+        {
+          "label": "Steps from the dog to “it”",
+          "a": "aHops",
+          "b": "bHops",
+          "wins": "a",
+          "better": "low",
+          "text": "With attention, any two words are one step apart."
+        },
+        {
+          "label": "Left on arrival",
+          "b": "bKept",
+          "text": "Here, 70% survives each time the meaning is handed on.",
+          "none": "no hand-over"
+        },
+        {
+          "label": "Work for this text",
+          "a": "pairs",
+          "b": "words",
+          "text": "Comparisons on one side, hand-overs on the other. They are not the same size of job."
+        }
+      ],
+      "verdicts": [
+        {
+          "text": "Attention reaches any word directly, however far away it is. The price is that every word is compared with every other word."
+        }
+      ],
+      "note": "The 70% is chosen for this picture. How fast older models forget depends on how they are trained."
+    }
+  ],
+  "learningLoop": {
+    "observe": "The match strength is 3. The word “it” takes 91.2% from the dog and 4.5% from the pond.",
+    "predict": "Now the match strength drops to 1. The sentence stays the same. Decide what happens before you see it.",
+    "predictChoice": {
+      "prompt": "The match strength drops from 3 to 1. How much does “it” take from the dog?",
+      "options": [
+        "Still more than 90%",
+        "A little more than half",
+        "Nothing at all"
+      ],
+      "correctIndex": 1,
+      "whyNot": [
+        "A weaker match makes the dog stand out less, so other words get more.",
+        null,
+        "The dog still matches best. It only leads by less."
+      ],
+      "explanation": "The dog now gives 58.3%. The pond and the small words share the rest."
+    },
+    "manipulate": "Set Match strength to 2 in Tune, then to 1. Watch the wide arc get thinner.",
+    "discover": "The dog gives 91.2% at a strength of 3, 79.1% at 2 and 58.3% at 1. The shares always add up to 100%.",
+    "explain": "Each word gets a score, and the scores become shares. A small lead in score becomes a big lead in share.",
+    "test": "Make “it” take more than 95% from the dog. Use Match strength in Tune.",
+    "transfer": "A new sentence: The dog left the pond because it was deep. Only the last word is different.",
+    "transferChoice": {
+      "prompt": "The last word is now deep. Where does “it” take most of its meaning from?",
+      "options": [
+        "The dog",
+        "The pond",
+        "Both the same"
+      ],
+      "correctIndex": 1,
+      "whyNot": [
+        "Deep does not describe an animal, so the dog no longer fits the clue.",
+        null,
+        "The clue still picks one of them. It just picks the other one."
+      ],
+      "explanation": "The pond now gives 91.2%, and the dog only 4.5%. One word at the end turned the meaning around."
+    }
+  },
+  "learningChecks": {
+    "version": 1,
+    "stages": {
+      "observe": "here",
+      "predict": "weak",
+      "manipulate": "middle",
+      "discover": "middle",
+      "explain": "weak-again",
+      "test": "sure",
+      "transfer": "new-word"
+    },
+    "scenarios": [
+      {
+        "id": "here",
+        "step": "Make it sure",
+        "preset": "rest",
+        "checks": [
+          {
+            "field": "dogPct",
+            "eq": 91.2,
+            "unit": "%"
+          },
+          {
+            "field": "pondPct",
+            "eq": 4.5,
+            "unit": "%"
+          }
+        ],
+        "accepted": false
+      },
+      {
+        "id": "weak",
+        "step": "Make it sure",
+        "preset": "weak",
+        "before": "here",
+        "checks": [
+          {
+            "field": "dogPct",
+            "eq": 58.3,
+            "unit": "%"
+          }
+        ],
+        "accepted": false,
+        "choiceChecks": [
+          "dogPct > 90",
+          "dogPct > 50 && dogPct < 65",
+          "dogPct < 1"
+        ]
+      },
+      {
+        "id": "middle",
+        "step": "Make it sure",
+        "preset": "rest",
+        "params": {
+          "sharp": 2
+        },
+        "checks": [
+          {
+            "field": "dogPct",
+            "eq": 79.1,
+            "unit": "%"
+          }
+        ],
+        "accepted": false
+      },
+      {
+        "id": "weak-again",
+        "step": "Make it sure",
+        "preset": "weak",
+        "checks": [
+          {
+            "field": "dogPct",
+            "eq": 58.3,
+            "unit": "%"
+          }
+        ],
+        "accepted": false
+      },
+      {
+        "id": "sure",
+        "step": "Make it sure",
+        "preset": "rest",
+        "params": {
+          "sharp": 4
+        },
+        "checks": [
+          {
+            "field": "dogPct",
+            "eq": 96.6,
+            "unit": "%"
+          }
+        ],
+        "accepted": true
+      },
+      {
+        "id": "not-sure",
+        "step": "Make it sure",
+        "preset": "rest",
+        "params": {
+          "sharp": 3.5
+        },
+        "checks": [
+          {
+            "field": "dogPct",
+            "eq": 94.4,
+            "unit": "%"
+          }
+        ],
+        "accepted": false
+      },
+      {
+        "id": "new-word",
+        "step": "Then it finds its match",
+        "preset": "deep",
+        "before": "here",
+        "checks": [
+          {
+            "field": "pondPct",
+            "eq": 91.2,
+            "unit": "%"
+          },
+          {
+            "field": "dogPct",
+            "eq": 4.5,
+            "unit": "%"
+          }
+        ],
+        "choiceChecks": [
+          "dogPct > 50",
+          "pondPct > 50",
+          "leadPct < 1"
+        ]
+      }
+    ]
+  },
+  "depths": [
+    {
+      "id": "twelve",
+      "label": "Age 12",
+      "asks": [
+        "explain it like i am twelve",
+        "explain it like i m twelve",
+        "explain it like i m 12",
+        "explain it like i am 12",
+        "explain it to a twelve year old",
+        "explain it simply",
+        "explain it more simply",
+        "make it simpler",
+        "simpler",
+        "explain it to a kid",
+        "explain it like i m a kid",
+        "explain it like i m five",
+        "explain it like i m ten"
+      ],
+      "avoid": [
+        "attention",
+        "query",
+        "key",
+        "value",
+        "softmax",
+        "vector",
+        "matrix",
+        "token",
+        "parameter",
+        "encoder",
+        "decoder",
+        "layer",
+        "recurrent"
+      ],
+      "sentenceWords": 16,
+      "units": [
+        "%",
+        ""
+      ],
+      "labels": {
+        "sharp": "Match strength",
+        "rest": "Tired",
+        "weak": "Weak match",
+        "deep": "Deep",
+        "mask": "No looking ahead",
+        "more": "Long text",
+        "relay": "One by one",
+        "dogPct": "From the dog",
+        "pondPct": "From the pond",
+        "otherPct": "From each other word",
+        "livingAsk": "Looks for something living",
+        "placeAsk": "Looks for a place",
+        "clueSeen": "Can see the clue",
+        "leadPct": "Lead of the best match",
+        "words": "Words in the text",
+        "pairs": "Looks in one round",
+        "topPct": "Biggest share",
+        "dogNow": "From the dog",
+        "pondNow": "From the pond",
+        "otherNow": "From each other word"
+      },
+      "parts": {
+        "words": {
+          "label": "The other words",
+          "description": "Small words that hold the sentence together."
+        },
+        "dog": {
+          "label": "The dog",
+          "description": "A living thing, so it is orange. “It” takes most from here when it wants something living."
+        },
+        "pond": {
+          "label": "The pond",
+          "description": "A place, so it is blue. “It” takes most from here when it wants a place."
+        },
+        "last": {
+          "label": "The last word",
+          "description": "It says something about “it”. That is the clue."
+        },
+        "it": {
+          "label": "The word “it”",
+          "description": "Empty at first. It fills up with what it takes from other words."
+        },
+        "dog_arc": {
+          "label": "Arc from the dog",
+          "description": "A wide arc means that “it” takes a lot from the dog."
+        },
+        "pond_arc": {
+          "label": "Arc from the pond",
+          "description": "A wide arc means that “it” takes a lot from the pond."
+        },
+        "links": {
+          "label": "Other arcs",
+          "description": "A wide arc means that “it” takes a lot from that word."
+        },
+        "web": {
+          "label": "All the looks",
+          "description": "Every word looks at every other word."
+        },
+        "hidden": {
+          "label": "Words not read yet",
+          "description": "Hides the words that come after “it”."
+        },
+        "more": {
+          "label": "Earlier text",
+          "description": "More words that came before."
+        },
+        "relay": {
+          "label": "One word at a time",
+          "description": "The meaning is passed from word to word, like a whisper."
+        }
+      },
+      "answers": {
+        "deep": {
+          "question": "What if the last word is deep?",
+          "chain": [
+            {
+              "text": "A dog is not deep. So “it” stops looking for something living.",
+              "still": "That word is still hidden, so nothing changes for “it”."
+            },
+            {
+              "text": "A pond can be deep. So now it looks for a place.",
+              "still": "Without the clue, it does not know what to look for."
+            },
+            {
+              "text": "The pond now gives the most. The dog gives very little.",
+              "still": "So the pond gives as much as before, the same as the dog."
+            }
+          ],
+          "note": "Only the last word changed. But a word before it now means something else."
+        },
+        "mask": {
+          "question": "What if it cannot look ahead?",
+          "chain": [
+            {
+              "text": "The words after “it” are not read yet. So the clue is hidden."
+            },
+            {
+              "text": "Now the dog and the pond fit just as well. It takes the same from both.",
+              "still": "The match was switched off already, so they stay level."
+            }
+          ],
+          "note": "Programs that write text work like this. Later words can still look back at the clue."
+        },
+        "more": {
+          "question": "What if the text is ten times longer?",
+          "chain": [
+            {
+              "text": "Now 81 more words come before this sentence."
+            },
+            {
+              "text": "Every word looks at every word. Ten times the words means a hundred times the work."
+            },
+            {
+              "text": "Each extra word takes a tiny share. All together, that adds up."
+            }
+          ],
+          "note": "That is why long texts are hard work for a computer.",
+          "callouts": [
+            "A smaller share",
+            "Read earlier"
+          ]
+        },
+        "relay": {
+          "question": "How is this different from reading one word at a time?",
+          "a": "All at once",
+          "b": "One by one",
+          "callouts": [
+            "All at once",
+            "One by one"
+          ],
+          "rows": [
+            {
+              "label": "Steps from the dog to “it”",
+              "text": "All at once, any two words are one step apart."
+            },
+            {
+              "label": "Left on arrival",
+              "text": "In this picture, 70% is left after each hand-over.",
+              "none": "no hand-over"
+            },
+            {
+              "label": "Work for this text",
+              "text": "Looks on one side, hand-overs on the other. They are not the same size of job."
+            }
+          ],
+          "verdicts": [
+            "Looking at all words at once reaches far words easily. But it takes much more work."
+          ],
+          "note": "The 70% is picked for this picture. Real programs forget faster or slower."
+        }
+      },
+      "guide": {
+        "observe": "The match strength is 3. “It” takes 91.2% from the dog and 4.5% from the pond.",
+        "predict": "Now the match strength drops to 1. The words stay the same. What do you think will happen?",
+        "predictChoice": {
+          "prompt": "The match strength drops from 3 to 1. How much does “it” take from the dog?",
+          "options": [
+            "Still more than 90%",
+            "A little more than half",
+            "Nothing at all"
+          ],
+          "whyNot": [
+            "With a weaker match, the dog stands out less. Other words get more.",
+            null,
+            "The dog still fits best. It just wins by less."
+          ],
+          "explanation": "The dog now gives 58.3%. The other words share the rest."
+        },
+        "manipulate": "Set Match strength to 2 in Tune, then to 1. Watch the wide arc get thinner.",
+        "discover": "The dog gives 91.2% at 3, 79.1% at 2 and 58.3% at 1. All shares add up to 100%.",
+        "explain": "Every word gets points for how well it fits. More points means a much bigger share.",
+        "test": "Make “it” take more than 95% from the dog. Use Match strength in Tune.",
+        "transfer": "A new sentence: The dog left the pond because it was deep. Only the last word is new.",
+        "transferChoice": {
+          "prompt": "The last word is now deep. Where does “it” take most of its meaning from?",
+          "options": [
+            "The dog",
+            "The pond",
+            "Both the same"
+          ],
+          "whyNot": [
+            "We do not call a dog deep. So the dog does not fit the clue.",
+            null,
+            "The clue still picks one of them. It picks the other one now."
+          ],
+          "explanation": "The pond now gives 91.2%, and the dog only 4.5%. One new word changed it all."
+        }
+      },
+      "steps": [
+        {
+          "tab": "Sentence",
+          "title": "One small word",
+          "narration": "Read this. The dog left the pond because it was tired. You know that “it” means the dog. A computer only sees a row of words. How can it find out?",
+          "callouts": [
+            "This one?",
+            "Or this one?"
+          ],
+          "cues": [
+            {
+              "say": "The dog left",
+              "part": "dog"
+            },
+            {
+              "say": "the pond",
+              "part": "pond"
+            },
+            {
+              "say": "“it” means",
+              "part": "it"
+            }
+          ]
+        },
+        {
+          "tab": "Meaning",
+          "title": "Words become numbers",
+          "narration": "First, each word turns into a list of numbers for its meaning. The orange bar means a living thing. The blue bar means a place. The word “it” has neither yet. It could mean anything.",
+          "callouts": [
+            "Living",
+            "A place"
+          ],
+          "cues": [
+            {
+              "say": "The orange bar",
+              "part": "dog"
+            },
+            {
+              "say": "The blue bar",
+              "part": "pond"
+            },
+            {
+              "say": "The word “it”",
+              "part": "it"
+            }
+          ]
+        },
+        {
+          "tab": "Clue",
+          "title": "First, it looks for a clue",
+          "narration": "Now “it” looks at all the other words. Which ones can help? The best help comes from the word tired. Only living things get tired. So “it” now has a bit of orange.",
+          "callouts": [
+            "The clue",
+            "Takes a hint"
+          ],
+          "cues": [
+            {
+              "say": "the other words",
+              "part": "words"
+            },
+            {
+              "say": "the word tired",
+              "part": "last"
+            },
+            {
+              "say": "a bit of orange",
+              "part": "it"
+            }
+          ]
+        },
+        {
+          "tab": "Match",
+          "title": "Then it finds its match",
+          "narration": "Now “it” looks again, this time for something living. The dog fits. So “it” takes 91.2 percent from there. The pond and the small words give very little.",
+          "callouts": [
+            "Best match",
+            "Weak match"
+          ],
+          "cues": [
+            {
+              "say": "something living",
+              "part": "it"
+            },
+            {
+              "say": "The dog fits",
+              "part": "dog"
+            },
+            {
+              "say": "The pond",
+              "part": "pond"
+            },
+            {
+              "say": "the small words",
+              "part": "words"
+            }
+          ]
+        },
+        {
+          "tab": "Together",
+          "title": "Every word looks at once",
+          "narration": "All the other words do this too, at the same time. Each one looks at every other word and takes what it needs. The first program like this did six rounds.",
+          "callouts": [
+            "Looks too",
+            "And this one"
+          ],
+          "cues": [
+            {
+              "say": "All the other words",
+              "part": "web"
+            },
+            {
+              "say": "every other word",
+              "part": "words"
+            }
+          ]
+        },
+        {
+          "tab": "Strength",
+          "title": "How picky should it be?",
+          "narration": "Match strength says how picky “it” is. Turn it down, and the dog and the pond count the same. Turn it up, and almost everything comes from the dog.",
+          "callouts": [
+            "Fits the clue",
+            "Does not fit"
+          ],
+          "cues": [
+            {
+              "say": "how picky",
+              "part": "it"
+            },
+            {
+              "say": "Turn it down",
+              "set": {
+                "sharp": 0
+              }
+            },
+            {
+              "say": "Turn it up",
+              "set": {
+                "sharp": 6
+              }
+            }
+          ]
+        },
+        {
+          "tab": "Your turn",
+          "title": "Make it sure",
+          "narration": "Right now “it” takes 91.2 percent from the dog. Change the match strength until the dog gives more than 95 percent. Which words lose their share?",
+          "callouts": [
+            "Raise this share",
+            "Weak match"
+          ],
+          "prompt": "Make “it” take more than 95% from the dog. Use Match strength in Tune.",
+          "success": "“It” now takes more than 95% from the dog.",
+          "cues": [
+            {
+              "say": "from the dog",
+              "part": "dog"
+            },
+            {
+              "say": "Which words",
+              "part": "words"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "curious",
+      "label": "Curious",
+      "asks": [
+        "explain it normally",
+        "the normal version",
+        "the normal explanation",
+        "back to normal",
+        "as it was"
+      ]
+    },
+    {
+      "id": "engineer",
+      "label": "Engineer",
+      "asks": [
+        "explain it like an engineer",
+        "the engineer version",
+        "more technical",
+        "show me the equations",
+        "show me the maths",
+        "give me the details",
+        "go deeper"
+      ],
+      "labels": {
+        "sharp": "Score scale",
+        "dogPct": "Weight on dog",
+        "pondPct": "Weight on pond",
+        "otherPct": "Weight per other token",
+        "livingAsk": "Query along animate",
+        "placeAsk": "Query along place",
+        "clueSeen": "Visible context",
+        "leadPct": "Weight margin",
+        "words": "Sequence length",
+        "pairs": "Scores per head",
+        "topPct": "Largest weight",
+        "dogNow": "Weight on dog",
+        "pondNow": "Weight on pond",
+        "otherNow": "Weight per other token"
+      },
+      "symbols": {
+        "sharp": "beta",
+        "livingAsk": "q_a",
+        "placeAsk": "q_p",
+        "dogScore": "s_d",
+        "pondScore": "s_p",
+        "scoreSum": "Z",
+        "dogShare": "w_d",
+        "pondShare": "w_p",
+        "words": "n",
+        "pairs": "C",
+        "otherCount": "m",
+        "dogPct": "W_d",
+        "pondPct": "W_p",
+        "otherPct": "W_o"
+      },
+      "answers": {
+        "deep": {
+          "question": "What if the final token is deep?",
+          "chain": [
+            {
+              "text": "The update to “it” no longer points along the animate direction.",
+              "still": "The token is masked, so the query does not change."
+            },
+            {
+              "text": "It points along the place direction instead.",
+              "still": "Without that context, the query stays neutral."
+            },
+            {
+              "text": "The key of pond now gives the largest dot product, so it takes most of the weight.",
+              "still": "Its weight stays level with that of dog."
+            }
+          ],
+          "note": "The keys of dog and pond never changed. Only the query did."
+        },
+        "mask": {
+          "question": "What if attention is causal?",
+          "chain": [
+            {
+              "text": "Scores for later positions are set to minus infinity, so they get no weight."
+            },
+            {
+              "text": "With a neutral query, both nouns score the same and the margin is gone.",
+              "still": "The scores were already equal, so the margin stays at zero."
+            }
+          ],
+          "note": "Decoders work this way. Later positions can still attend to both “it” and the clue."
+        },
+        "more": {
+          "question": "What if the sequence is ten times longer?",
+          "chain": [
+            {
+              "text": "The sequence gains 81 earlier tokens."
+            },
+            {
+              "text": "The score matrix grows with the square of the length."
+            },
+            {
+              "text": "More terms in the denominator dilute the largest weight."
+            }
+          ],
+          "note": "Memory for the scores grows the same way, unless they are computed in blocks.",
+          "callouts": [
+            "Diluted weight",
+            "Earlier tokens"
+          ]
+        },
+        "relay": {
+          "question": "How does it compare with a recurrent network?",
+          "a": "Attention",
+          "b": "Recurrent",
+          "callouts": [
+            "Attention",
+            "Recurrent"
+          ],
+          "rows": [
+            {
+              "label": "Path length, dog to “it”",
+              "text": "Attention connects any two positions in a single step."
+            },
+            {
+              "label": "Signal kept",
+              "text": "The recurrent state is assumed to keep 70% per step.",
+              "none": "no hand-over"
+            },
+            {
+              "label": "Operations per layer",
+              "text": "Scores on one side, state updates on the other. One update costs more than one score."
+            }
+          ],
+          "verdicts": [
+            "Attention trades quadratic work for a constant path length, and all positions can be computed in parallel."
+          ],
+          "note": "The 70% is illustrative. Gated networks keep more."
+        }
+      },
+      "guide": {
+        "observe": "At a score scale of 3, the weight is 91.2% on dog and 4.5% on pond.",
+        "predict": "The scale drops to 1 with the same keys and query. Estimate the new weight on dog first.",
+        "predictChoice": {
+          "prompt": "The score scale drops from 3 to 1. What is the weight on dog?",
+          "options": [
+            "Still more than 90%",
+            "A little more than half",
+            "Zero"
+          ],
+          "whyNot": [
+            "The score of dog falls, and the weight depends on it exponentially.",
+            null,
+            "The softmax never gives exactly zero for a finite score."
+          ],
+          "explanation": "It falls to 58.3%. The scores move closer together, so the distribution flattens."
+        },
+        "manipulate": "Set Score scale to 2 in Tune, then to 1. Compare the weights.",
+        "discover": "91.2% at a scale of 3, 79.1% at 2 and 58.3% at 1. The weights always sum to 100%.",
+        "explain": "The softmax exponentiates each score and divides by the sum, so differences in score become ratios of weights.",
+        "test": "Put more than 95% of the weight on dog. Use Score scale in Tune.",
+        "transfer": "The final token changes from tired to deep. The keys of dog and pond stay the same.",
+        "transferChoice": {
+          "prompt": "The final token is now deep. Which key takes most of the weight?",
+          "options": [
+            "dog",
+            "pond",
+            "Both equally"
+          ],
+          "whyNot": [
+            "Its key no longer lines up with the query.",
+            null,
+            "The query is not neutral. It now points along place."
+          ],
+          "explanation": "The weight on pond is now 91.2%, and on dog 4.5%. The query rotated, and the keys did not."
+        }
+      },
+      "steps": [
+        {
+          "tab": "Tokens",
+          "title": "Resolving a pronoun",
+          "narration": "The task is coreference. The dog left the pond because it was tired. The pronoun “it” could refer to either noun, and only the context settles which one.",
+          "callouts": [
+            "Candidate",
+            "Candidate"
+          ],
+          "cues": [
+            {
+              "say": "The dog left",
+              "part": "dog"
+            },
+            {
+              "say": "the pond",
+              "part": "pond"
+            },
+            {
+              "say": "The pronoun",
+              "part": "it"
+            }
+          ]
+        },
+        {
+          "tab": "Embeddings",
+          "title": "Meaning as a vector",
+          "narration": "Each token is embedded as a vector. Orange marks the animate direction and blue marks the place direction. The embedding of “it” carries neither.",
+          "callouts": [
+            "Animate",
+            "Place"
+          ],
+          "cues": [
+            {
+              "say": "Orange marks",
+              "part": "dog"
+            },
+            {
+              "say": "blue marks",
+              "part": "pond"
+            },
+            {
+              "say": "The embedding of “it”",
+              "part": "it"
+            }
+          ]
+        },
+        {
+          "tab": "Context",
+          "title": "Early layer: gather context",
+          "narration": "Every token emits a query, a key and a value. In this round the query of “it” scores highest against tired, and the value it collects points along the animate direction.",
+          "callouts": [
+            "Source of context",
+            "Updated state"
+          ],
+          "show": [
+            "dogScore"
+          ],
+          "cues": [
+            {
+              "say": "Every token",
+              "part": "words"
+            },
+            {
+              "say": "against tired",
+              "part": "last"
+            },
+            {
+              "say": "the value it collects",
+              "part": "it"
+            }
+          ]
+        },
+        {
+          "tab": "Resolve",
+          "title": "Later layer: match the noun",
+          "narration": "The updated query now lines up with the key of dog. A softmax turns the scores into weights, and dog receives 91.2 percent. The output is the weighted sum of all values.",
+          "callouts": [
+            "Largest weight",
+            "Small weight"
+          ],
+          "show": [
+            "dogShare"
+          ],
+          "cues": [
+            {
+              "say": "The updated query",
+              "part": "it"
+            },
+            {
+              "say": "the key of dog",
+              "part": "dog"
+            },
+            {
+              "say": "weights",
+              "part": "links"
+            },
+            {
+              "say": "The output",
+              "part": "it"
+            }
+          ]
+        },
+        {
+          "tab": "Parallel",
+          "title": "All positions together",
+          "narration": "Every position computes its own query, and all of them run in parallel as a matrix product. The original model stacked six such layers in its encoder, each with several heads.",
+          "callouts": [
+            "Own query",
+            "Own query"
+          ],
+          "show": [
+            "pairs"
+          ],
+          "cues": [
+            {
+              "say": "Every position",
+              "part": "web"
+            },
+            {
+              "say": "all of them",
+              "part": "words"
+            }
+          ]
+        },
+        {
+          "tab": "Scale",
+          "title": "Scores set the sharpness",
+          "narration": "The score scale multiplies the match before the softmax. Turn it down, and both nouns get equal weight. Turn it up, and the distribution collapses onto dog.",
+          "callouts": [
+            "Aligned key",
+            "Orthogonal key"
+          ],
+          "show": [
+            "dogScore"
+          ],
+          "cues": [
+            {
+              "say": "The score scale",
+              "part": "it"
+            },
+            {
+              "say": "Turn it down",
+              "set": {
+                "sharp": 0
+              }
+            },
+            {
+              "say": "Turn it up",
+              "set": {
+                "sharp": 6
+              }
+            }
+          ]
+        },
+        {
+          "tab": "Your turn",
+          "title": "Concentrate the weight",
+          "narration": "The weight on dog is 91.2 percent. Raise the score scale until it reaches more than 95 percent, and note which tokens lose weight.",
+          "callouts": [
+            "Raise this weight",
+            "Small weight"
+          ],
+          "show": [
+            "dogPct"
+          ],
+          "prompt": "Put more than 95% of the weight on dog. Use Score scale in Tune.",
+          "success": "Dog now holds more than 95% of the weight.",
+          "cues": [
+            {
+              "say": "The weight on dog",
+              "part": "dog"
+            },
+            {
+              "say": "which tokens",
+              "part": "words"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "tab": "Sentence",
+      "title": "One small word",
+      "narration": "Read the sentence. The dog left the pond because it was tired. You knew at once that “it” means the dog. A computer sees only a row of words, so it has to work that out.",
+      "camera": {
+        "preset": "hero",
+        "zoom": 1
+      },
+      "sim": {
+        "view": 0
+      },
+      "focus": [],
+      "callouts": [
+        {
+          "target": "dog_arc",
+          "label": "This one?"
+        },
+        {
+          "target": "pond_arc",
+          "label": "Or this one?"
+        }
+      ],
+      "cues": [
+        {
+          "say": "The dog left",
+          "part": "dog"
+        },
+        {
+          "say": "the pond",
+          "part": "pond"
+        },
+        {
+          "say": "“it” means",
+          "part": "it"
+        }
+      ]
+    },
+    {
+      "tab": "Meaning",
+      "title": "Words become numbers",
+      "narration": "First, each word becomes a list of numbers that stands for its meaning. Here, the orange bar means living and the blue bar means a place. The word “it” starts out with neither, because it could mean anything.",
+      "camera": {
+        "preset": "hero",
+        "zoom": 1
+      },
+      "sim": {
+        "view": 1
+      },
+      "focus": [],
+      "callouts": [
+        {
+          "target": "dog",
+          "label": "Living"
+        },
+        {
+          "target": "pond",
+          "label": "A place"
+        }
+      ],
+      "cues": [
+        {
+          "say": "the orange bar",
+          "part": "dog"
+        },
+        {
+          "say": "the blue bar",
+          "part": "pond"
+        },
+        {
+          "say": "The word “it”",
+          "part": "it"
+        }
+      ]
+    },
+    {
+      "tab": "Clue",
+      "title": "First, it looks for a clue",
+      "narration": "Now “it” looks at all the other words and asks which ones can help. In this round it takes most from the word tired. Only a living thing gets tired, so “it” now carries a hint of orange.",
+      "camera": {
+        "preset": "hero",
+        "zoom": 1
+      },
+      "sim": {
+        "view": 2
+      },
+      "focus": [],
+      "callouts": [
+        {
+          "target": "last",
+          "label": "The clue"
+        },
+        {
+          "target": "it",
+          "label": "Takes a hint"
+        }
+      ],
+      "cues": [
+        {
+          "say": "the other words",
+          "part": "words"
+        },
+        {
+          "say": "the word tired",
+          "part": "last"
+        },
+        {
+          "say": "a hint of orange",
+          "part": "it"
+        }
+      ]
+    },
+    {
+      "tab": "Match",
+      "title": "Then it finds its match",
+      "narration": "In the next round “it” looks again, this time for something living. The dog matches, so “it” takes 91.2 percent from there. The pond and the small words give very little.",
+      "camera": {
+        "preset": "hero",
+        "zoom": 1
+      },
+      "sim": {
+        "view": 3
+      },
+      "focus": [],
+      "callouts": [
+        {
+          "target": "dog_arc",
+          "label": "Best match"
+        },
+        {
+          "target": "pond_arc",
+          "label": "Weak match"
+        }
+      ],
+      "cues": [
+        {
+          "say": "something living",
+          "part": "it"
+        },
+        {
+          "say": "The dog matches",
+          "part": "dog"
+        },
+        {
+          "say": "The pond",
+          "part": "pond"
+        },
+        {
+          "say": "the small words",
+          "part": "words"
+        }
+      ]
+    },
+    {
+      "tab": "Together",
+      "title": "Every word looks at once",
+      "narration": "All the other words do the same, at the same time. Each one looks at every other word and takes what it needs. The first model built this way did six rounds, one after another.",
+      "camera": {
+        "preset": "hero",
+        "zoom": 1
+      },
+      "sim": {
+        "view": 4
+      },
+      "focus": [],
+      "callouts": [
+        {
+          "target": "dog",
+          "label": "Looks too"
+        },
+        {
+          "target": "last",
+          "label": "And this one"
+        }
+      ],
+      "cues": [
+        {
+          "say": "All the other words",
+          "part": "web"
+        },
+        {
+          "say": "every other word",
+          "part": "words"
+        }
+      ]
+    },
+    {
+      "tab": "Strength",
+      "title": "How picky should it be?",
+      "narration": "Match strength sets how picky “it” is. Turn it down, and the dog and the pond count the same. Turn it up, and nearly everything comes from the dog.",
+      "camera": {
+        "preset": "hero",
+        "zoom": 1
+      },
+      "sim": {
+        "view": 3
+      },
+      "focus": [],
+      "callouts": [
+        {
+          "target": "dog_arc",
+          "label": "Fits the clue"
+        },
+        {
+          "target": "pond_arc",
+          "label": "Does not fit"
+        }
+      ],
+      "cues": [
+        {
+          "say": "how picky",
+          "part": "it"
+        },
+        {
+          "say": "Turn it down",
+          "set": {
+            "sharp": 0
+          }
+        },
+        {
+          "say": "Turn it up",
+          "set": {
+            "sharp": 6
+          }
+        }
+      ]
+    },
+    {
+      "tab": "Your turn",
+      "title": "Make it sure",
+      "narration": "At this strength, “it” takes 91.2 percent from the dog. Change the match strength until the dog gives more than 95 percent. Which words lose their share?",
+      "camera": {
+        "preset": "hero",
+        "zoom": 1
+      },
+      "sim": {
+        "view": 3
+      },
+      "focus": [],
+      "callouts": [
+        {
+          "target": "dog_arc",
+          "label": "Raise this share"
+        },
+        {
+          "target": "pond_arc",
+          "label": "Weak match"
+        }
+      ],
+      "tryOut": {
+        "prompt": "Make “it” take more than 95% from the dog. Use Match strength in Tune.",
+        "successText": "“It” now takes more than 95% from the dog.",
+        "expr": "relay == 0 && dogPct > 95"
+      },
+      "cues": [
+        {
+          "say": "from the dog",
+          "part": "dog"
+        },
+        {
+          "say": "Which words",
+          "part": "words"
+        }
+      ]
+    }
+  ],
+  "numbers": {
+    "3": {
+      "chosen": "The starting strength of the clue. These readings stay hidden until the reader changes something.",
+      "in": [
+        "dogNow",
+        "pondNow",
+        "otherNow"
+      ]
+    },
+    "nounScore": {
+      "chosen": "A small score, so both nouns start level and well ahead of the other words, which score 0."
+    },
+    "fullPct": {
+      "calculated": "100",
+      "why": "The whole is 100 percent."
+    },
+    "shortWords": {
+      "chosen": "The lesson's own sentence has nine words."
+    },
+    "longWords": {
+      "chosen": "Ten times the sentence, so the same scores can be compared in a much longer text."
+    },
+    "dogPlace": {
+      "chosen": "In the lesson's own sentence, the dog is the second word."
+    },
+    "itPlace": {
+      "chosen": "In the lesson's own sentence, “it” is the seventh word."
+    },
+    "keep": {
+      "chosen": "An invented loss for each hand-over, so the fading is easy to see. Real models do not have one fixed share."
+    },
+    "0.1": {
+      "chosen": "Shares below a tenth of a percent show one more decimal place, so they do not read as zero.",
+      "in": [
+        "otherPct"
+      ]
+    }
+  },
+  "picture": {
+    "looked": {
+      "of": "7ef6108c0a83",
+      "saw": "At equal strength the dog and pond arcs match, and the dog’s arc thickens with its share. It moves to the pond when the last word is deep. The screen covers only the words after “it”, and the handed-on word fades from 100% to 17%."
+    },
+    "parts": [
+      {
+        "part": "words",
+        "shows": "One tile for each word of the sentence.",
+        "claims": [
+          "compare-all"
+        ],
+        "simplified": "The sentence is short, and each word counts as one piece."
+      },
+      {
+        "part": "dog_arc",
+        "shows": "An arc from each word to “it”. The larger its share, the thicker the arc.",
+        "claims": [
+          "average",
+          "example"
+        ],
+        "simplified": "The scores are chosen for this lesson, not taken from a trained model."
+      },
+      {
+        "part": "it",
+        "shows": "The tile for “it” fills with the colours of the words it takes from.",
+        "claims": [
+          "average"
+        ],
+        "simplified": "Two colours stand in for the hundreds of numbers a real model keeps for each word."
+      },
+      {
+        "part": "hidden",
+        "shows": "A screen in front of the words that have not been read yet.",
+        "claims": [
+          "look-back"
+        ]
+      },
+      {
+        "part": "relay",
+        "shows": "One word handed on at a time, a little weaker at each step.",
+        "claims": [
+          "one-by-one"
+        ],
+        "simplified": "The share that survives each step is chosen."
+      }
+    ]
+  },
+  "evidence": {
+    "trace": {
+      "checked": {
+        "step.0.labels": "7577e5ce0743.63a989",
+        "step.0.narration": "956e33e254f3.192a18",
+        "step.1.labels": "75b358d855c9.1d18f1",
+        "step.1.narration": "75b358d855c9.59c2d2",
+        "step.2.labels": "490080bb9321.4ebac1",
+        "step.2.narration": "490080bb9321.c5b9a2",
+        "step.3.labels": "525632bd7feb.6d42b1",
+        "step.3.narration": "f32809b19d4d.c4d212",
+        "step.4.labels": "7260feb6eda2.045473",
+        "step.4.narration": "14b104d54f8d.9897b6",
+        "step.5.labels": "2896138cba24.c3c7e1",
+        "step.5.narration": "e74b7bb4be28.b62054",
+        "step.6.labels": "740007331025.c1db13",
+        "step.6.narration": "85ca0e080b55.b73b75",
+        "step.6.prompt": "4bce7a1c72d1.4c5fd5",
+        "step.6.success": "4bce7a1c72d1.70b531",
+        "case.rest": "9c704ee37676.b2cded",
+        "case.weak": "5fc70c45fad0.69690b",
+        "case.deep": "5964237745f8.57b4b7",
+        "case.mask": "59f3e12f741f.5cf227",
+        "case.more": "9311362934d2.497491",
+        "case.relay": "ab3ef57e0760.a03f49",
+        "case.sure": "da2283b34023.90ac09",
+        "case.not-sure": "aa76a509701f.4db741",
+        "controls": "bc2cea87f4fe.64a50f",
+        "about": "d0fdfc74a54b.31e9c2",
+        "parts": "8974af4e1112.b22748",
+        "answer.deep": "f391d015e9be.9c80b6",
+        "answer.mask": "afe20bf81cef.a2fbd3",
+        "answer.more": "c8450e0a39e0.270a71",
+        "answer.relay": "eef62133cf49.1065a8",
+        "guide": "b2ec97ceca73.4aeb4f",
+        "twelve.step.0.labels": "7577e5ce0743.87382f",
+        "twelve.step.0.narration": "956e33e254f3.816905",
+        "twelve.step.1.labels": "75b358d855c9.3dbb3f",
+        "twelve.step.1.narration": "75b358d855c9.8ad49e",
+        "twelve.step.2.labels": "490080bb9321.bebc9e",
+        "twelve.step.2.narration": "490080bb9321.9f67c5",
+        "twelve.step.3.labels": "525632bd7feb.ac4b54",
+        "twelve.step.3.narration": "f32809b19d4d.66997d",
+        "twelve.step.4.labels": "7260feb6eda2.72b2c9",
+        "twelve.step.4.narration": "14b104d54f8d.31fe68",
+        "twelve.step.5.labels": "2896138cba24.7bb875",
+        "twelve.step.5.narration": "e74b7bb4be28.c72fc2",
+        "twelve.step.6.labels": "740007331025.24deeb",
+        "twelve.step.6.narration": "85ca0e080b55.fff028",
+        "twelve.step.6.prompt": "4bce7a1c72d1.4c5fd5",
+        "twelve.step.6.success": "4bce7a1c72d1.70b531",
+        "twelve.parts": "3408b93407c7.276120",
+        "twelve.answer.deep": "aace15b839f4.dd39ab",
+        "twelve.answer.mask": "bf455bb5be8c.be9541",
+        "twelve.answer.more": "4dd99352eedc.0d2066",
+        "twelve.answer.relay": "547a476fb706.c80246",
+        "twelve.guide": "dec11cea1c23.8b832e",
+        "engineer.step.0.labels": "5b88de75627c.85873f",
+        "engineer.step.0.narration": "2d371bddf92e.25e505",
+        "engineer.step.1.labels": "75b358d855c9.6ea03a",
+        "engineer.step.1.narration": "75b358d855c9.852909",
+        "engineer.step.2.labels": "490080bb9321.d32bc4",
+        "engineer.step.2.narration": "490080bb9321.78104c",
+        "engineer.step.3.labels": "525632bd7feb.7c9d50",
+        "engineer.step.3.narration": "f32809b19d4d.f13d1e",
+        "engineer.step.4.labels": "c85af92681a2.d92c6f",
+        "engineer.step.4.narration": "aa37081fac88.2e3d63",
+        "engineer.step.5.labels": "2896138cba24.bbe211",
+        "engineer.step.5.narration": "e74b7bb4be28.a9a8a4",
+        "engineer.step.6.labels": "740007331025.3f84be",
+        "engineer.step.6.narration": "85ca0e080b55.c0ca38",
+        "engineer.step.6.prompt": "4bce7a1c72d1.4bc0d6",
+        "engineer.step.6.success": "4bce7a1c72d1.28160a",
+        "engineer.answer.deep": "aace15b839f4.c57f69",
+        "engineer.answer.mask": "bf455bb5be8c.99c8b0",
+        "engineer.answer.more": "4552bc558fcf.e8da96",
+        "engineer.answer.relay": "b66ed301caec.d26df8",
+        "engineer.guide": "d204ca19a475.6ec9f4"
+      }
+    },
+    "version": 2,
+    "sources": [
+      {
+        "id": "google",
+        "title": "Google Research · Transformer: A Novel Neural Network Architecture for Language Understanding",
+        "url": "https://research.google/blog/transformer-a-novel-neural-network-architecture-for-language-understanding/",
+        "location": "The Transformer, and flow of information",
+        "accessed": "2026-12-25",
+        "sha256": "685197257f79faa3b97e9772fe6b40c7b858150d0cbb485d4a27f4ab1d527e36",
+        "verified": "ad64bb79334d",
+        "recheckBy": "2027-12-25"
+      },
+      {
+        "id": "paper",
+        "title": "Vaswani et al. · Attention Is All You Need",
+        "url": "https://arxiv.org/html/1706.03762v7",
+        "location": "Sections 3.1, 3.2 and 4",
+        "accessed": "2026-12-25",
+        "sha256": "e85293e62a932e32eed61541826e126dfe00333582fe70162fa0925c1bdb7d1e",
+        "verified": "055315b4ef8c",
+        "recheckBy": "2027-12-25"
+      }
+    ],
+    "coverage": [
+      {
+        "title": [
+          "example"
+        ],
+        "narration": [
+          "example"
+        ],
+        "callout.0": [
+          "example",
+          "drawing"
+        ],
+        "callout.1": [
+          "example",
+          "drawing"
+        ]
+      },
+      {
+        "title": [
+          "average",
+          "drawing"
+        ],
+        "narration": [
+          "average",
+          "drawing"
+        ],
+        "callout.0": [
+          "average",
+          "drawing",
+          "drawing"
+        ],
+        "callout.1": [
+          "average",
+          "drawing",
+          "drawing"
+        ]
+      },
+      {
+        "title": [
+          "compare-all",
+          "drawing"
+        ],
+        "narration": [
+          "compare-all",
+          "drawing"
+        ],
+        "callout.0": [
+          "compare-all",
+          "drawing",
+          "drawing"
+        ],
+        "callout.1": [
+          "compare-all",
+          "drawing",
+          "drawing"
+        ]
+      },
+      {
+        "title": [
+          "compare-all",
+          "average",
+          "strength"
+        ],
+        "narration": [
+          "compare-all",
+          "average",
+          "strength"
+        ],
+        "callout.0": [
+          "compare-all",
+          "average",
+          "strength",
+          "drawing"
+        ],
+        "callout.1": [
+          "compare-all",
+          "average",
+          "strength",
+          "drawing"
+        ]
+      },
+      {
+        "title": [
+          "compare-all",
+          "rounds"
+        ],
+        "narration": [
+          "compare-all",
+          "rounds"
+        ],
+        "callout.0": [
+          "compare-all",
+          "rounds",
+          "drawing"
+        ],
+        "callout.1": [
+          "compare-all",
+          "rounds",
+          "drawing"
+        ]
+      },
+      {
+        "title": [
+          "average",
+          "strength"
+        ],
+        "narration": [
+          "average",
+          "strength"
+        ],
+        "callout.0": [
+          "average",
+          "strength",
+          "drawing"
+        ],
+        "callout.1": [
+          "average",
+          "strength",
+          "drawing"
+        ]
+      },
+      {
+        "title": [
+          "goal",
+          "strength"
+        ],
+        "narration": [
+          "goal",
+          "strength"
+        ],
+        "callout.0": [
+          "goal",
+          "strength",
+          "drawing"
+        ],
+        "callout.1": [
+          "goal",
+          "strength",
+          "drawing"
+        ],
+        "prompt": [
+          "goal"
+        ],
+        "success": [
+          "goal"
+        ]
+      }
+    ],
+    "cases": [
+      {
+        "id": "rest",
+        "claim": "strength",
+        "step": 6,
+        "variant": "rest",
+        "params": {
+          "view": 3,
+          "sharp": 3,
+          "deep": 0,
+          "mask": 0,
+          "more": 0,
+          "relay": 0
+        },
+        "basis": "e^5 = 148.41, e^2 = 7.39 and seven words at 1 make 162.80. 148.41 ÷ 162.80 = 91.2%, and 7.39 ÷ 162.80 = 4.5%.",
+        "checks": [
+          {
+            "field": "dogPct",
+            "eq": 91.2
+          },
+          {
+            "field": "pondPct",
+            "eq": 4.5
+          },
+          {
+            "field": "otherPct",
+            "eq": 0.6
+          }
+        ],
+        "accepted": false
+      },
+      {
+        "id": "weak",
+        "claim": "weak",
+        "step": 6,
+        "variant": "weak",
+        "params": {
+          "view": 3,
+          "sharp": 1,
+          "deep": 0,
+          "mask": 0,
+          "more": 0,
+          "relay": 0
+        },
+        "basis": "e^3 = 20.09, plus 7.39 and 7, makes 34.47. 20.09 ÷ 34.47 = 58.3%.",
+        "checks": [
+          {
+            "field": "dogPct",
+            "eq": 58.3
+          }
+        ],
+        "accepted": false
+      },
+      {
+        "id": "deep",
+        "claim": "deep-word",
+        "step": 3,
+        "variant": "deep",
+        "params": {
+          "view": 3,
+          "sharp": 3,
+          "deep": 1,
+          "mask": 0,
+          "more": 0,
+          "relay": 0
+        },
+        "basis": "The same sum as before with the nouns swapped.",
+        "checks": [
+          {
+            "field": "pondPct",
+            "eq": 91.2
+          },
+          {
+            "field": "dogPct",
+            "eq": 4.5
+          }
+        ]
+      },
+      {
+        "id": "mask",
+        "claim": "level",
+        "step": 3,
+        "variant": "mask",
+        "params": {
+          "view": 3,
+          "sharp": 3,
+          "deep": 0,
+          "mask": 1,
+          "more": 0,
+          "relay": 0
+        },
+        "basis": "7.39 + 7.39 + 5 = 19.78. 7.39 ÷ 19.78 = 37.4%.",
+        "checks": [
+          {
+            "field": "dogPct",
+            "eq": 37.4
+          },
+          {
+            "field": "pondPct",
+            "eq": 37.4
+          },
+          {
+            "field": "leadPct",
+            "eq": 0
+          }
+        ]
+      },
+      {
+        "id": "more",
+        "claim": "longer",
+        "step": 4,
+        "variant": "more",
+        "params": {
+          "view": 4,
+          "sharp": 3,
+          "deep": 0,
+          "mask": 0,
+          "more": 1,
+          "relay": 0
+        },
+        "basis": "90 × 90 = 8100. The dog gets 148.41 ÷ (148.41 + 7.39 + 88) = 60.9%.",
+        "checks": [
+          {
+            "field": "words",
+            "eq": 90
+          },
+          {
+            "field": "pairs",
+            "eq": 8100
+          },
+          {
+            "field": "dogPct",
+            "eq": 60.9
+          }
+        ]
+      },
+      {
+        "id": "relay",
+        "claim": "relay-kept",
+        "step": 4,
+        "variant": "relay",
+        "params": {
+          "view": 4,
+          "sharp": 3,
+          "deep": 0,
+          "mask": 0,
+          "more": 0,
+          "relay": 1
+        },
+        "basis": "From the 2nd word to the 7th is 5 steps. 0.7^5 = 0.168.",
+        "checks": [
+          {
+            "field": "bHops",
+            "eq": 5
+          },
+          {
+            "field": "bKept",
+            "eq": 17
+          },
+          {
+            "field": "pairs",
+            "eq": 81
+          }
+        ]
+      },
+      {
+        "id": "sure",
+        "claim": "goal",
+        "step": 6,
+        "variant": "rest",
+        "params": {
+          "view": 3,
+          "sharp": 4,
+          "deep": 0,
+          "mask": 0,
+          "more": 0,
+          "relay": 0
+        },
+        "basis": "e^6 = 403.43, plus 7.39 and 7, makes 417.82. 403.43 ÷ 417.82 = 96.6%.",
+        "checks": [
+          {
+            "field": "dogPct",
+            "eq": 96.6
+          }
+        ],
+        "accepted": true
+      },
+      {
+        "id": "not-sure",
+        "claim": "goal",
+        "step": 6,
+        "variant": "rest",
+        "params": {
+          "view": 3,
+          "sharp": 3.5,
+          "deep": 0,
+          "mask": 0,
+          "more": 0,
+          "relay": 0
+        },
+        "basis": "e^5.5 = 244.69, plus 14.39, makes 259.08. 244.69 ÷ 259.08 = 94.4%.",
+        "checks": [
+          {
+            "field": "dogPct",
+            "eq": 94.4
+          }
+        ],
+        "accepted": false
+      }
+    ]
+  },
+  "claims": [
+    {
+      "id": "example",
+      "kind": "sourced",
+      "steps": [
+        0,
+        3
+      ],
+      "text": "What “it” means can hang on the last word of a sentence, and in a trained model attention was seen to follow the right noun.",
+      "basis": "The published example uses an animal and a street. This one uses a dog and a pond, with numbers chosen for the lesson.",
+      "sources": [
+        "google"
+      ],
+      "passages": {
+        "google": "the respective amount of attention reflects its choice in the different contexts"
+      }
+    },
+    {
+      "id": "compare-all",
+      "kind": "sourced",
+      "steps": [
+        2,
+        3,
+        4
+      ],
+      "text": "To update a word, attention compares it with every other word in the sentence and scores each one.",
+      "basis": "The model compares “it” with every word it can see.",
+      "sources": [
+        "google"
+      ],
+      "passages": {
+        "google": "compares it to every other word in the sentence. The result of these comparisons is an attention score for every other word in the sentence"
+      }
+    },
+    {
+      "id": "average",
+      "kind": "sourced",
+      "steps": [
+        1,
+        3,
+        5
+      ],
+      "text": "The scores become weights for an average of the meanings of all words.",
+      "basis": "The tile for “it” is filled in these proportions.",
+      "sources": [
+        "google",
+        "paper"
+      ],
+      "passages": {
+        "google": "The attention scores are then used as weights for a weighted average of all words’ representations",
+        "paper": "The output is computed as a weighted sum of the values"
+      }
+    },
+    {
+      "id": "rounds",
+      "kind": "sourced",
+      "steps": [
+        4
+      ],
+      "text": "The first model of this kind used six layers, one after another, to read a sentence.",
+      "basis": "The lesson shows two rounds and one way of looking. A layer in the real model has several.",
+      "sources": [
+        "paper"
+      ],
+      "passages": {
+        "paper": "The encoder is composed of a stack of N=6 identical layers"
+      }
+    },
+    {
+      "id": "strength",
+      "kind": "simulated",
+      "steps": [
+        3,
+        5,
+        6
+      ],
+      "text": "At a match strength of 3, “it” takes 91.2% from the dog and 4.5% from the pond.",
+      "basis": "The matching word scores 5, the other noun 2 and each small word 0, “it” itself included.",
+      "when": "preset",
+      "variant": "rest",
+      "checks": [
+        {
+          "field": "dogPct",
+          "eq": 91.2
+        },
+        {
+          "field": "pondPct",
+          "eq": 4.5
+        }
+      ]
+    },
+    {
+      "id": "weak",
+      "kind": "simulated",
+      "steps": [
+        6
+      ],
+      "text": "At a match strength of 1, “it” takes 58.3% from the dog.",
+      "basis": "The matching word scores 3, the other noun 2 and each small word 0, “it” itself included.",
+      "when": "preset",
+      "variant": "weak",
+      "checks": [
+        {
+          "field": "dogPct",
+          "eq": 58.3
+        }
+      ]
+    },
+    {
+      "id": "goal",
+      "kind": "simulated",
+      "steps": [
+        6
+      ],
+      "text": "“It” takes more than 95% from the dog once the match strength is about 4.",
+      "basis": "The share grows with the match strength.",
+      "when": "success",
+      "checks": [
+        {
+          "field": "dogPct",
+          "min": 95.1
+        },
+        {
+          "field": "relay",
+          "eq": 0
+        }
+      ]
+    },
+    {
+      "id": "deep-word",
+      "kind": "simulated",
+      "steps": [
+        3
+      ],
+      "text": "With deep as the last word, the pond gives 91.2% and the dog 4.5%.",
+      "basis": "The two nouns swap their scores.",
+      "when": "preset",
+      "variant": "deep",
+      "checks": [
+        {
+          "field": "pondPct",
+          "eq": 91.2
+        },
+        {
+          "field": "dogPct",
+          "eq": 4.5
+        }
+      ]
+    },
+    {
+      "id": "look-back",
+      "kind": "sourced",
+      "steps": [
+        3
+      ],
+      "text": "A model that writes text may only look at the words so far.",
+      "basis": "The model removes the hidden words from the sum.",
+      "sources": [
+        "paper"
+      ],
+      "passages": {
+        "paper": "allow each position in the decoder to attend to all positions in the decoder up to and including that position"
+      }
+    },
+    {
+      "id": "level",
+      "kind": "simulated",
+      "steps": [
+        3
+      ],
+      "text": "Without the clue, the dog and the pond each give 37.4%.",
+      "basis": "Both nouns score 2, and five small words are in view.",
+      "when": "preset",
+      "variant": "mask",
+      "checks": [
+        {
+          "field": "dogPct",
+          "eq": 37.4
+        },
+        {
+          "field": "pondPct",
+          "eq": 37.4
+        }
+      ]
+    },
+    {
+      "id": "longer",
+      "kind": "simulated",
+      "steps": [
+        4
+      ],
+      "text": "A text of 90 words needs 8100 comparisons in one round.",
+      "basis": "90 times 90.",
+      "when": "preset",
+      "variant": "more",
+      "checks": [
+        {
+          "field": "words",
+          "eq": 90
+        },
+        {
+          "field": "pairs",
+          "eq": 8100
+        }
+      ]
+    },
+    {
+      "id": "one-by-one",
+      "kind": "sourced",
+      "steps": [
+        4
+      ],
+      "text": "Older models read one word at a time, and needed many steps to link words that are far apart.",
+      "basis": "The share that survives each step is chosen for the lesson.",
+      "sources": [
+        "google"
+      ],
+      "passages": {
+        "google": "Reading one word at a time, this forces RNNs to perform multiple steps to make decisions that depend on words far away from each other"
+      }
+    },
+    {
+      "id": "relay-kept",
+      "kind": "simulated",
+      "steps": [
+        4
+      ],
+      "text": "Handed on 5 times at 70% each, 17% is left.",
+      "basis": "0.7 to the power of 5 is 0.168.",
+      "when": "preset",
+      "variant": "relay",
+      "checks": [
+        {
+          "field": "bHops",
+          "eq": 5
+        },
+        {
+          "field": "bKept",
+          "eq": 17
+        }
+      ]
+    },
+    {
+      "id": "drawing",
+      "kind": "illustrative",
+      "steps": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "text": "Real models use hundreds of numbers for each word, and what they mean is rarely this clear. Two colours stand in for them here.",
+      "basis": "The scores are chosen for the lesson. They are not taken from a trained model."
+    }
+  ]
+}

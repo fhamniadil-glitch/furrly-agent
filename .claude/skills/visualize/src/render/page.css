@@ -1,0 +1,6 @@
+/* Standalone pages only: the page around one figure. Not needed when embedding. */
+html, body { margin: 0; }
+body { padding: 32px 16px 48px; background: #f7f5ef; }
+@media (prefers-color-scheme: dark) { body:not([data-theme="light"]) { background: #090909; } }
+body[data-theme="dark"] { background: #090909; }
+body[data-theme="light"] { background: #f7f5ef; }

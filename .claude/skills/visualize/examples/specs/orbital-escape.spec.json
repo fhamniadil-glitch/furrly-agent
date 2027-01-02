@@ -1,0 +1,534 @@
+{
+  "schema": "visualize.spec/1",
+  "schemaVersion": "1.0",
+  "id": "orbital-escape",
+  "title": "Gravity Well & Escape Velocity",
+  "about": "Compare planetary mass and launch radius to see how escape velocity changes.",
+  "intent": "simulate",
+  "domain": "astrophysics",
+  "engine": "A",
+  "mode": "interactive",
+  "requiredCapabilities": [
+    "expressions-v1",
+    "visual-plan-v1",
+    "session-v1"
+  ],
+  "mechanism": {
+    "force": "inverse-square",
+    "launch": "tangential",
+    "paths": "circular-parabolic",
+    "drag": false,
+    "speedUnit": "km/s"
+  },
+  "visual": {
+    "shortTitle": "Escape speed",
+    "question": "How much faster is escape than a circular orbit?",
+    "view": "orbit",
+    "strategy": "literal",
+    "why": "Compare two paths leaving the same surface tangent at different speeds.",
+    "alternatives": [
+      {
+        "strategy": "mathematical",
+        "reason": "A pair of readouts alone cannot distinguish an open trajectory from a closed one."
+      }
+    ],
+    "bindings": {
+      "body": "body",
+      "well": "well",
+      "orbit": "orbit",
+      "massEarth": "massEarth",
+      "radiusEarth": "radiusEarth",
+      "escapeKmS": "escapeKmS",
+      "orbitKmS": "orbitKmS"
+    },
+    "experiment": {
+      "control": "massEarth",
+      "observe": "escapeKmS"
+    }
+  },
+  "entities": [
+    {
+      "id": "body",
+      "kind": "field-source",
+      "label": "Central Mass",
+      "description": "Gravitational source scaled in Earth masses.",
+      "props": {
+        "metric": "surfaceG"
+      },
+      "claimIds": [
+        "newton"
+      ]
+    },
+    {
+      "id": "well",
+      "kind": "boundary",
+      "label": "Escape Threshold",
+      "description": "The least speed that carries a craft away for good.",
+      "props": {
+        "metric": "escapeKmS"
+      },
+      "claimIds": [
+        "escape-law"
+      ]
+    },
+    {
+      "id": "orbit",
+      "kind": "stage",
+      "label": "Circular Orbit",
+      "description": "Speed required to stay in circular orbit at launch radius.",
+      "props": {
+        "metric": "orbitKmS"
+      }
+    }
+  ],
+  "relationships": [
+    {
+      "from": "body",
+      "to": "well",
+      "kind": "drives",
+      "label": "GM / r"
+    },
+    {
+      "from": "well",
+      "to": "orbit",
+      "kind": "transforms",
+      "label": "divide by sqrt(2)"
+    }
+  ],
+  "parameters": [
+    {
+      "id": "massEarth",
+      "label": "Mass (Earth = 1 M⊕)",
+      "min": 0.1,
+      "max": 20,
+      "step": 0.1,
+      "default": 1,
+      "unit": "x"
+    },
+    {
+      "id": "radiusEarth",
+      "label": "Radius (Earth = 1 R⊕)",
+      "min": 0.5,
+      "max": 5,
+      "step": 0.1,
+      "default": 1,
+      "unit": "x"
+    }
+  ],
+  "model": {
+    "id": "astrophysics/newtonian-escape",
+    "version": "1.0.0",
+    "assumptions": [
+      "Spherical non-rotating mass",
+      "Newtonian gravity (v << c)",
+      "No atmospheric drag"
+    ],
+    "constants": [
+      {
+        "id": "gEarth",
+        "label": "Earth surface gravity",
+        "value": 9.81,
+        "unit": " m/s²"
+      },
+      {
+        "id": "vEscEarth",
+        "label": "Earth escape velocity",
+        "value": 11.186,
+        "unit": " km/s"
+      }
+    ],
+    "equations": [
+      {
+        "id": "surfaceG",
+        "label": "Surface g",
+        "unit": " m/s²",
+        "expr": "round(gEarth * massEarth / (radiusEarth ^ 2), 2)"
+      },
+      {
+        "id": "escapeKmS",
+        "label": "Escape speed",
+        "unit": " km/s",
+        "expr": "round(vEscEarth * sqrt(massEarth / radiusEarth), 2)"
+      },
+      {
+        "id": "orbitKmS",
+        "label": "Circular orbit",
+        "unit": " km/s",
+        "expr": "round(escapeKmS / sqrt(2), 2)"
+      }
+    ],
+    "limits": [
+      "Newtonian limit only; relativistic horizons require general relativity."
+    ]
+  },
+  "variants": [
+    {
+      "name": "earth",
+      "label": "Earth (1 M⊕)",
+      "defaults": {
+        "massEarth": 1,
+        "radiusEarth": 1
+      }
+    },
+    {
+      "name": "super-earth",
+      "label": "Super-Earth (5 M⊕)",
+      "defaults": {
+        "massEarth": 5,
+        "radiusEarth": 1.6
+      }
+    }
+  ],
+  "steps": [
+    {
+      "tab": "Earth",
+      "title": "Earth escape speed is 11.19 km/s",
+      "narration": "At Earth’s surface, ignoring air, 7.91 km/s gives a circular orbit. Launch √2 times as fast and the path stays open.",
+      "focus": [
+        "body",
+        "well",
+        "orbit"
+      ],
+      "callouts": [
+        {
+          "target": "well",
+          "label": "Escape path"
+        },
+        {
+          "target": "orbit",
+          "label": "Circular orbit"
+        }
+      ],
+      "variant": "earth"
+    },
+    {
+      "tab": "Radius",
+      "title": "How does radius change escape speed?",
+      "narration": "Hold the mass fixed. A larger radius moves the launch point farther from the center. Both speeds fall, but their ratio stays the same.",
+      "focus": [
+        "body",
+        "well",
+        "orbit"
+      ],
+      "callouts": [
+        {
+          "target": "body",
+          "label": "One radius"
+        },
+        {
+          "target": "well",
+          "label": "Escape path"
+        }
+      ],
+      "tryOut": {
+        "prompt": "Find a planet whose escape velocity exceeds 20 km/s.",
+        "successText": "Escape velocity surpassed 20 km/s.",
+        "expr": "escapeKmS > 20"
+      }
+    }
+  ],
+  "numbers": {
+    "gEarth": {
+      "source": "earth-facts",
+      "passage": "The standard acceleration of gravity for Earth is defined (CODATA 2018) as 9.80665 m/s^2 (exact)",
+      "calculated": "9.80665",
+      "why": "Standard gravity, rounded."
+    },
+    "vEscEarth": {
+      "source": "earth-facts",
+      "passage": "Escape velocity (km/s) 11.186"
+    },
+    "massEarth": {
+      "chosen": "Earth itself, so the first reading is one people know."
+    },
+    "radiusEarth": {
+      "chosen": "Earth itself, so the first reading is one people know."
+    },
+    "super-earth.massEarth": {
+      "chosen": "An invented heavier planet for comparison, not a particular one."
+    },
+    "super-earth.radiusEarth": {
+      "chosen": "An invented larger planet for comparison, not a particular one."
+    }
+  },
+  "claims": [
+    {
+      "id": "escape-law",
+      "text": "Escape speed is √2 times the circular orbital speed at the same radius.",
+      "basis": "It holds at any radius when nothing slows the craft.",
+      "kind": "sourced",
+      "sources": [
+        "orbits"
+      ],
+      "passages": {
+        "orbits": "The escape velocity is exactly √2 times greater, about 40%, than the orbital velocity."
+      },
+      "steps": [
+        0,
+        1
+      ],
+      "entityIds": [
+        "well",
+        "orbit"
+      ]
+    },
+    {
+      "id": "earth-escape",
+      "text": "The escape speed at Earth's surface is 11.186 km/s.",
+      "basis": "NASA lists it with Earth's mass and radius. It leaves out the air.",
+      "kind": "sourced",
+      "sources": [
+        "earth-facts"
+      ],
+      "passages": {
+        "earth-facts": "Escape velocity (km/s) 11.186"
+      },
+      "steps": [
+        0
+      ],
+      "entityIds": [
+        "well"
+      ]
+    },
+    {
+      "id": "earth-speeds",
+      "text": "At Earth's surface, 7.91 km/s gives a circular orbit and 11.19 km/s escapes.",
+      "basis": "The escape speed divided by √2.",
+      "kind": "simulated",
+      "steps": [
+        0
+      ],
+      "checks": [
+        {
+          "field": "escapeKmS",
+          "eq": 11.19
+        },
+        {
+          "field": "orbitKmS",
+          "eq": 7.91
+        }
+      ],
+      "when": "preset",
+      "variant": "earth",
+      "entityIds": [
+        "well",
+        "orbit"
+      ]
+    },
+    {
+      "id": "newton",
+      "text": "Surface gravity grows with the mass and shrinks with the square of the radius.",
+      "basis": "Newton's law of universal gravitation.",
+      "kind": "simulated",
+      "steps": [
+        0
+      ],
+      "entityIds": [
+        "body"
+      ]
+    },
+    {
+      "id": "radius",
+      "text": "At a fixed mass, a larger radius lowers both speeds and keeps their ratio.",
+      "basis": "Both speeds follow the square root of mass divided by radius.",
+      "kind": "derived",
+      "steps": [
+        1
+      ],
+      "entityIds": [
+        "body",
+        "well",
+        "orbit"
+      ]
+    },
+    {
+      "id": "fast-planet",
+      "text": "A planet with an escape speed above 20 km/s meets the goal.",
+      "basis": "The model compares its escape speed with 20 km/s.",
+      "kind": "simulated",
+      "steps": [
+        1
+      ],
+      "when": "success",
+      "checks": [
+        {
+          "field": "escapeKmS",
+          "min": 20.01
+        }
+      ],
+      "entityIds": [
+        "well"
+      ]
+    }
+  ],
+  "evidence": {
+    "trace": {
+      "checked": {
+        "step.0.labels": "847422664c35.79d3b5",
+        "step.0.narration": "bd708e8aaa69.2c423c",
+        "step.1.labels": "026bc9fd152e.a0107f",
+        "step.1.narration": "799d36b70ee9.bfc119",
+        "step.1.prompt": "ef83c15e399d.ea03d3",
+        "step.1.success": "ef83c15e399d.667bbf",
+        "case.earth": "37d58eb43fad.e6df6e",
+        "case.heavy": "d7328adbd91d.351477",
+        "case.fast": "332c65d7fb64.1929e6",
+        "case.slow": "8b34ccc1247b.34f939",
+        "controls": "bf31f1430f30.0dee3a",
+        "about": "31ba3cab365a.0078d4",
+        "parts": "5a54a447e039.875387",
+        "number.gEarth": "9cc96655f429",
+        "number.vEscEarth": "5e921e11e5dd"
+      }
+    },
+    "version": 2,
+    "sources": [
+      {
+        "id": "earth-facts",
+        "title": "NASA · Earth Fact Sheet",
+        "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/earthfact.html",
+        "location": "Bulk parameters and the notes under them",
+        "accessed": "2026-12-25",
+        "sha256": "f37e183275b374b3ccefd7683b534d26f04789c485feada31aa60e3670d520cd",
+        "verified": "1b779e92cac5",
+        "recheckBy": "2027-12-25"
+      },
+      {
+        "id": "orbits",
+        "title": "OpenStax University Physics 1 · Satellite Orbits and Energy",
+        "url": "https://openstax.org/books/university-physics-volume-1/pages/13-4-satellite-orbits-and-energy",
+        "location": "Escape velocity compared with orbital velocity",
+        "accessed": "2026-12-25",
+        "sha256": "e8293751fe5fa67c31ee5221e72082f56f70f91ac06d6d64b3661f3d2a14e738",
+        "verified": "0821ab11a66b",
+        "recheckBy": "2027-12-25"
+      }
+    ],
+    "coverage": [
+      {
+        "title": [
+          "earth-escape",
+          "earth-speeds"
+        ],
+        "narration": [
+          "earth-speeds",
+          "escape-law"
+        ],
+        "callout.0": [
+          "escape-law"
+        ],
+        "callout.1": [
+          "escape-law"
+        ]
+      },
+      {
+        "title": [
+          "radius"
+        ],
+        "narration": [
+          "radius",
+          "escape-law"
+        ],
+        "callout.0": [
+          "radius"
+        ],
+        "callout.1": [
+          "escape-law"
+        ],
+        "prompt": [
+          "fast-planet"
+        ],
+        "success": [
+          "fast-planet"
+        ]
+      }
+    ],
+    "cases": [
+      {
+        "id": "earth",
+        "claim": "earth-speeds",
+        "step": 0,
+        "variant": "earth",
+        "params": {
+          "massEarth": 1,
+          "radiusEarth": 1
+        },
+        "basis": "Earth itself. 11.186 km/s divided by √2 is 7.91 km/s.",
+        "checks": [
+          {
+            "field": "escapeKmS",
+            "eq": 11.19
+          },
+          {
+            "field": "orbitKmS",
+            "eq": 7.91
+          }
+        ]
+      },
+      {
+        "id": "heavy",
+        "claim": "newton",
+        "step": 0,
+        "variant": "super-earth",
+        "params": {
+          "massEarth": 5,
+          "radiusEarth": 1.6
+        },
+        "basis": "5 divided by 1.6 squared is 1.953 times 9.81 m/s².",
+        "checks": [
+          {
+            "field": "surfaceG",
+            "eq": 19.16
+          }
+        ]
+      },
+      {
+        "id": "fast",
+        "claim": "fast-planet",
+        "step": 1,
+        "variant": "earth",
+        "params": {
+          "massEarth": 4,
+          "radiusEarth": 1
+        },
+        "basis": "Four times the mass doubles the speed, to 22.37 km/s.",
+        "accepted": true,
+        "checks": [
+          {
+            "field": "escapeKmS",
+            "eq": 22.37
+          }
+        ]
+      },
+      {
+        "id": "slow",
+        "claim": "fast-planet",
+        "step": 1,
+        "variant": "earth",
+        "params": {
+          "massEarth": 3,
+          "radiusEarth": 1
+        },
+        "basis": "11.186 times √3 is 19.37 km/s, which is not enough.",
+        "accepted": false,
+        "checks": [
+          {
+            "field": "escapeKmS",
+            "eq": 19.37
+          }
+        ]
+      }
+    ],
+    "uses": {
+      "about": [
+        "escape-law",
+        "radius"
+      ],
+      "parts": [
+        "escape-law",
+        "newton",
+        "earth-speeds"
+      ]
+    }
+  }
+}

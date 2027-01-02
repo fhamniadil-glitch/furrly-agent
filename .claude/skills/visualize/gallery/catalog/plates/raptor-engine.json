@@ -1,0 +1,23 @@
+{
+  "slug": "raptor-engine",
+  "title": "How a Raptor rocket engine works",
+  "summary": "Full-flow staged combustion in cutaway: two preburners, methane cooling the nozzle wall, and gas meeting gas at 300 bar.",
+  "prompt": "explain how a Raptor rocket engine works",
+  "wing": "aerospace",
+  "shelf": "propulsion",
+  "stage": "3d",
+  "variants": [
+    "Sea level",
+    "Vacuum"
+  ],
+  "voiced": true,
+  "lesson": "lessons/raptor-engine.html",
+  "preview": "previews/raptor-engine.webp",
+  "author": {
+    "name": "Visualize",
+    "github": "Aaryan1524"
+  },
+  "source": "curated",
+  "added": "2026-12-04",
+  "order": 2
+}

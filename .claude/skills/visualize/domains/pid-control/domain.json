@@ -1,0 +1,39 @@
+{
+  "schema": "visualize.domain/1",
+  "id": "pid-control",
+  "title": "Closed-Loop PID Control (Unit-Mass Plant)",
+  "discipline": "control-engineering",
+  "version": "1.0.0",
+  "owner": "visualize-core",
+  "license": "MIT",
+  "scope": "Closed-loop step response of a linear unit-mass plant (viscous drag b = 0.4, constant load disturbance 0.15 * target) driven by derivative-on-measurement PID control over a 6 s horizon.",
+  "assumptions": [
+    "Linear unit-mass plant y'' = u - 0.4*y' - 0.15*target with zero actuator saturation or sensor noise",
+    "Derivative-on-measurement u = Kp*(target - y) + Ki*integral(e) - Kd*y' integrated via 4th-order Runge-Kutta (dt = 0.01 s)"
+  ],
+  "limits": [
+    "Finite 6 s horizon: slow integral modes that settle after 6 s report settlingS = null (unsettled within window)",
+    "Excludes transport delay, nonlinear friction, and anti-windup beyond ±80 integral clamp"
+  ],
+  "units": {
+    "kp": "N/m",
+    "ki": "N/(m*s)",
+    "kd": "N*s/m",
+    "target": "m",
+    "overshootPct": "%",
+    "steadyError": "m",
+    "settlingS": "s"
+  },
+  "terminology": [
+    { "term": "Routh-Hurwitz stability", "definition": "For s^3 + (0.4 + Kd)s^2 + Kp*s + Ki = 0, closed-loop stability requires (0.4 + Kd)*Kp > Ki." },
+    { "term": "Derivative-on-measurement", "definition": "Computing D = -Kd * y' avoids an infinite impulse spike on step changes to the setpoint." }
+  ],
+  "misconceptions": [
+    { "myth": "Adding integral gain always improves tracking without hurting stability", "correction": "Integral action adds phase lag; exceeding Ki >= (0.4 + Kd)*Kp drives growing oscillations." },
+    { "myth": "Second-order PD damping formulas accurately predict 3rd-order PID overshoot", "correction": "When Ki > 0, the closed-loop system is 3rd-order; PD-only formulas severely underreport overshoot and miss instability." }
+  ],
+  "adversarialFaults": [
+    { "id": "pd-only-approx-ignores-ki", "description": "Uses Ki=0 second-order overshoot formula when Ki=4, reporting 4.6% instead of >200% instability" },
+    { "id": "false-settling-on-unstable", "description": "Reports finite settling time when Routh margin (0.4 + Kd)*Kp - Ki <= 0" }
+  ]
+}

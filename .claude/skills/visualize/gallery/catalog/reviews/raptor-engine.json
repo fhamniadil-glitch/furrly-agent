@@ -1,0 +1,34 @@
+{
+  "reviewer": "independent",
+  "round": 1,
+  "htmlSha256": "f9b236ef49a7b5daa54de6334d399c20e4c57f48d5605747b32e792aa3e38eda",
+  "modelSha256": "db5439b7ed5d9e7c11f5506c564cb14e98baf494afe0dd9b41e1458601967b35",
+  "shotSha256s": {
+    "step0-light.png": "588b0c51b70e1429a6e40f968c18d2fcce37404324bda0efa94e5cf24c47bbc0",
+    "step0-dark.png": "d88beb88e9af2246a2e0eaa24795990194eda93756009e564e92d662af8888fa",
+    "mid-focus.png": "3412d34f847e47da602035dc0e094254a90b68434ab3aa62bbf0e74eef6350a3",
+    "final-step.png": "db737fc1f02098e210dd19791c9b2840811faed395e4f4f0e3d3dcf907a2ce3e"
+  },
+  "sceneId": "raptor-engine",
+  "conceptual": {
+    "status": "pass",
+    "summary": "Verified end-to-end conceptual, domain, physics, telemetry, and learner-flow accuracy for 'How a Raptor Rocket Engine Works' (raptor-engine). The full-flow staged combustion architecture (coaxial O2-rich preburner, side-mounted CH4-rich preburner, upstream cryogenic methane regen cooling, 300 bar gas-on-gas swirl injection, sonic Mach-1 throat, De Laval Mach > 4 bell, and altitude-dependent shock-diamond/plume expansion) is faithfully modeled. Newton-Raphson Area-Mach inversion converges to ~1e-14 residual, thrust/Isp/mass-flow equations are algebraically consistent with C0-continuous over-expansion separation behavior, an exhaustive sweep across all slider bounds [40..100]% x [0..100] km x [34..95]:1 plus NaN/Infinity inputs produces zero non-finite values and zero monotonicity violations, all narrated values (300 bar, 3,600 K, 820 K, Mach > 4, 338 s / 2,277 kN SL, 376 s / 2,531 kN Vac) match simModel readouts to the exact integer, and Step 6's tryOut predicate passes cleanly on Vacuum (90:1) with every passing state satisfying ispS >= 376 and thrustKn > 2500.",
+    "blockers": [],
+    "nits": [
+      "Step 6 tryOut.successText says 'Isp climbs past 376 s', whereas the Vacuum (90:1) preset displays exactly '376 s' (377 s is only reached at nozzleAreaRatio >= 94); changing 'past 376 s' to 'to 376 s+' or 'reaches 376 s' would align strictly with the displayed telemetry.",
+      "In model.mjs, the header comment cites real-world Raptor 2 SL Isp as ~327 s while the constant-gamma (gamma=1.19, c*=1945 m/s) 1D isentropic model yields 338 s at 34:1 SL (~3.3% high, while matching SL thrust 2,277 kN and RVac 376 s / 2,531 kN within ~1%). Acceptable for a single-gamma analytical model, and the narration accurately cites the model's 338 s value.",
+      "In model.mjs, nozzleMorph normalizes over (nozzleAreaRatio - 34) / (90 - 34) clamped to [0, 1], so sliding Bell ratio from 90:1 to 95:1 updates Isp/thrust telemetry (376 -> 377 s, 2,531 -> 2,536 kN) without further visual bell extension.",
+      "In Step 6 tryOut.checkSrc, the clause 'sim.throttlePct >= 95' is effectively redundant because 'sim.thrustKn >= 2500' already requires throttlePct >= 99 across the full [90..95]:1, [60..100] km range."
+    ]
+  },
+  "visual": {
+    "status": "pass",
+    "summary": "All four views render a crisp Engine A 3D matte-clay CAD cutaway of the SpaceX Raptor full-flow staged combustion engine with clear architectural contour edges, recognizable anatomy (gimbal, coaxial on-axis LOX powerhead, side-mounted CH4 powerhead, swirl-injector main chamber, regen-cooled bell nozzle, and Mach shock-diamond plume), zero floating parts, zero UI clipping, max 2 non-overlapping callouts per view, and clean figure-ground contrast in both light and dark modes.",
+    "blockers": [],
+    "nits": [
+      "In step0-dark.png, the translucent blue outer plume shear layer shows a slightly squared-off upper-left edge near the nozzle lip; feathering its radial/axial falloff would blend more organically into the obsidian backdrop.",
+      "In step0-dark.png, the inactive 'Vacuum (90:1)' segmented button label in the bottom dock is slightly low-contrast compared to adjacent dock controls.",
+      "In mid-focus.png, the 'Gas-on-gas swirl injector' callout pill rests over the dimmed LOX preburner cutaway rather than in open canvas margin above the engine, though it does not obstruct the highlighted injector plate or overlap other labels."
+    ]
+  }
+}

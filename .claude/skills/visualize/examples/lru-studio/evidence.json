@@ -1,0 +1,288 @@
+{
+  "version": 2,
+  "domain": "lru-trace",
+  "sources": [
+    {
+      "id": "linked-map",
+      "title": "Oracle · Java 22 LinkedHashMap",
+      "url": "https://docs.oracle.com/en/java/javase/22/docs/api/java.base/java/util/LinkedHashMap.html",
+      "location": "Class description, access order and performance assumptions",
+      "accessed": "2026-12-12",
+      "sha256": "e6b3a6ba5c7b8b0ac5d18a4b6b8eb8473e50d0dd9a4cac84d7c36cbfb43631c2",
+      "recheckBy": "2027-12-12"
+    }
+  ],
+  "limits": [
+    "The player replays eight operations with an array to illustrate the resulting order. It does not benchmark a linked hash map.",
+    "Expected constant time assumes well-distributed hashes. Keys move to the left in this diagram."
+  ],
+  "claims": [
+    {
+      "id": "lookup",
+      "kind": "sourced",
+      "steps": [
+        0,
+        1,
+        2
+      ],
+      "sources": [
+        "linked-map"
+      ],
+      "text": "A hash index and a linked access order can implement an LRU cache.",
+      "basis": "Expected O(1) access assumes dispersed hashes. The linked order tracks recency. The memory references drawn in the diagram represent a possible implementation.",
+      "passages": {
+        "linked-map": "This kind of map is well-suited to building LRU caches."
+      }
+    },
+    {
+      "id": "read",
+      "kind": "simulated",
+      "steps": [
+        3
+      ],
+      "when": "preset",
+      "variant": "balanced",
+      "text": "The first read finds A in the balanced cache.",
+      "basis": "A moves to slot 1 after the trace inserts A, B and C and reads A.",
+      "checks": [
+        {
+          "field": "hits",
+          "eq": 1
+        }
+      ]
+    },
+    {
+      "id": "eviction",
+      "kind": "simulated",
+      "steps": [
+        4
+      ],
+      "when": "preset",
+      "variant": "balanced",
+      "text": "At capacity four, inserting E evicts B.",
+      "basis": "The reads of A and C leave B least recently used. Inserting E with value 71 places it in slot 1.",
+      "checks": [
+        {
+          "field": "lastEvicted",
+          "eq": "B"
+        }
+      ]
+    },
+    {
+      "id": "pressure",
+      "kind": "simulated",
+      "steps": [
+        5
+      ],
+      "when": "success",
+      "text": "By access step 6 the small cache has evicted at least two entries.",
+      "basis": "After five insertions into 2 or 3 slots, at least two entries must have left the cache.",
+      "checks": [
+        {
+          "field": "capacity",
+          "max": 3
+        },
+        {
+          "field": "accessStep",
+          "eq": 6
+        },
+        {
+          "field": "evictions",
+          "min": 2
+        }
+      ]
+    },
+    {
+      "id": "performance",
+      "kind": "sourced",
+      "steps": [
+        0,
+        2
+      ],
+      "text": "Expected constant time depends on hash distribution.",
+      "basis": "The demonstration itself replays an array and has different costs.",
+      "sources": [
+        "linked-map"
+      ],
+      "passages": {
+        "linked-map": "assuming the hash function disperses elements properly among the buckets."
+      }
+    }
+  ],
+  "coverage": [
+    {
+      "title": [
+        "lookup",
+        "performance"
+      ],
+      "narration": [
+        "lookup",
+        "performance"
+      ],
+      "callout.0": [
+        "lookup"
+      ]
+    },
+    {
+      "title": [
+        "lookup"
+      ],
+      "narration": [
+        "lookup"
+      ],
+      "callout.0": [
+        "lookup"
+      ]
+    },
+    {
+      "title": [
+        "lookup",
+        "performance"
+      ],
+      "narration": [
+        "lookup",
+        "performance"
+      ],
+      "callout.0": [
+        "lookup"
+      ]
+    },
+    {
+      "title": [
+        "read"
+      ],
+      "narration": [
+        "read"
+      ],
+      "callout.0": [
+        "read"
+      ]
+    },
+    {
+      "title": [
+        "eviction"
+      ],
+      "narration": [
+        "eviction"
+      ],
+      "callout.0": [
+        "eviction"
+      ]
+    },
+    {
+      "title": [
+        "pressure"
+      ],
+      "narration": [
+        "pressure"
+      ],
+      "callout.0": [
+        "pressure"
+      ],
+      "prompt": [
+        "pressure"
+      ],
+      "success": [
+        "pressure"
+      ]
+    }
+  ],
+  "cases": [
+    {
+      "id": "read-a",
+      "claim": "read",
+      "step": 3,
+      "variant": "balanced",
+      "params": {
+        "accessStep": 3,
+        "capacity": 4
+      },
+      "basis": "A was inserted first and still fits with B and C.",
+      "checks": [
+        {
+          "field": "hits",
+          "eq": 1
+        },
+        {
+          "field": "evictions",
+          "eq": 0
+        }
+      ]
+    },
+    {
+      "id": "e-displaces-b",
+      "claim": "eviction",
+      "step": 4,
+      "variant": "balanced",
+      "params": {
+        "accessStep": 6,
+        "capacity": 4
+      },
+      "basis": "The preceding use times order the keys C, D, A, B. Inserting E removes B.",
+      "checks": [
+        {
+          "field": "lastEvicted",
+          "eq": "B"
+        },
+        {
+          "field": "evictions",
+          "eq": 1
+        }
+      ]
+    },
+    {
+      "id": "tight-fit",
+      "claim": "pressure",
+      "step": 5,
+      "variant": "tight",
+      "params": {
+        "accessStep": 6,
+        "capacity": 3
+      },
+      "basis": "Five inserts and three slots leave two evictions.",
+      "checks": [
+        {
+          "field": "evictions",
+          "eq": 2
+        }
+      ],
+      "accepted": true
+    },
+    {
+      "id": "roomier",
+      "claim": "pressure",
+      "step": 5,
+      "variant": "balanced",
+      "params": {
+        "accessStep": 6,
+        "capacity": 4
+      },
+      "basis": "A fourth slot reduces the eviction count to one.",
+      "checks": [
+        {
+          "field": "evictions",
+          "eq": 1
+        }
+      ],
+      "accepted": false
+    },
+    {
+      "id": "wrong-step",
+      "claim": "pressure",
+      "step": 5,
+      "variant": "tight",
+      "params": {
+        "accessStep": 7,
+        "capacity": 3
+      },
+      "basis": "Inserting F causes another eviction but is a later step.",
+      "checks": [
+        {
+          "field": "evictions",
+          "eq": 3
+        }
+      ],
+      "accepted": false
+    }
+  ]
+}

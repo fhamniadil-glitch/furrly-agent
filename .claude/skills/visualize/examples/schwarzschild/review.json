@@ -1,0 +1,134 @@
+{
+  "benchmarkDigest": "348c29f96893e0207ab8d8f19c1a475e72ce4dd4cf38d22b25b533ec7d357244",
+  "reviewer": "independent",
+  "round": 2,
+  "htmlSha256": "cee716dbe8a42f77a05e2da80cfcbcd7484ac45919c877e96c6b9d678f1f298d",
+  "modelSha256": "e98c7405d2dff79f5dd10aa635950f55a948041f561067e3fb859a709510de6a",
+  "shotSha256s": {
+    "step0-light.png": "914275e0b00982e0df997b7c37d028852da676167d1b0923f61ace788e8a2561",
+    "step0-dark.png": "080e885e9d13927fa51e45b42aeab6c1aceae38167f847996027725612105d15",
+    "mid-focus.png": "a57e65d44c6f7bf72f28f654aa2789014ead26b672fa6f6c04c7f866ce9fe4cc",
+    "final-step.png": "1ff4f7360db9e99233827522a038b4f909e92088e550081b1808e8e275877c95"
+  },
+  "sceneId": "schwarzschild",
+  "conceptual": {
+    "verifiedFacts": [
+      "NASA Anatomy, Event Horizon and Accretion Disk, distinguishes external emission from trapped light and explicitly allows diskless holes.",
+      "NASA Anatomy, Accretion Disk, explains the far-side arch and its disappearance face-on.",
+      "NASA Anatomy, Event Horizon Shadow, attributes the larger shadow to capture and lensing. The Schwarzschild null orbit gives a critical impact parameter of 3√3/2 horizon radii.",
+      "MIT 8.286, Guth, 22 October 2018, slides 14–16, gives R=2GM/c², approximately 2.95 km per solar mass, with circumference 2πR."
+    ],
+    "meaning": {
+      "disk/anatomy": {
+        "relation": "supports",
+        "scope": "External gas around an accreting black hole, qualitative.",
+        "context": "Gas can settle into a bright rotating disk before it falls inward.",
+        "challenge": "An isolated hole can exhaust its supply and lack a disk."
+      },
+      "boundary/anatomy": {
+        "relation": "supports",
+        "scope": "Light crossing the classical event horizon inward.",
+        "context": "An outside observer can receive radiation from nearby matter still outside.",
+        "challenge": "Visible emission near the boundary does not imply escape from inside."
+      },
+      "shadow/anatomy": {
+        "relation": "supports",
+        "scope": "Apparent dark region compared with the physical horizon, approximate size only.",
+        "context": "Capture and bending produce a larger apparent shadow.",
+        "challenge": "Foreground emission can obscure its edge. NASA's rough ratio is unsuitable for precise scaling."
+      },
+      "arc/anatomy": {
+        "relation": "supports",
+        "scope": "An inclined luminous disk viewed from outside.",
+        "context": "Far-side light can reach the viewer above and below the shadow by different paths.",
+        "challenge": "Exactly face-on, separate humps disappear. The slider stops at 85°."
+      },
+      "law/guth": {
+        "relation": "supports",
+        "scope": "Schwarzschild geometry, radius in kilometres per solar mass.",
+        "context": "Slides 14–16 derive the horizon, substitute one solar mass and define the radial coordinate by circumference.",
+        "challenge": "The actual Sun is too large to have this horizon. Rotation or charge changes the relation."
+      }
+    },
+    "claimChecks": {
+      "disk": {
+        "verdict": "supported",
+        "reason": "The 14° image places the label on foreground gas. The script explicitly allows diskless holes.",
+        "citations": {
+          "anatomy": "NASA Anatomy, Accretion Disk, paragraphs 1–2, covers rotating hot gas and depleted isolated holes."
+        }
+      },
+      "boundary": {
+        "verdict": "supported",
+        "reason": "The script correctly restricts the escape prohibition to the interior.",
+        "citations": {
+          "anatomy": "NASA Anatomy, Event Horizon, paragraphs 1–2, distinguishes trapped light and external emission."
+        }
+      },
+      "shadow": {
+        "verdict": "supported",
+        "reason": "The qualitative comparison agrees with the analytic critical radius of 2.598 horizon radii. The actual dark patch depends on illumination.",
+        "citations": {
+          "anatomy": "NASA Anatomy, Event Horizon Shadow, paragraph 1, attributes enlargement to capture and lensing."
+        }
+      },
+      "arc": {
+        "verdict": "supported",
+        "reason": "The 9° screenshot identifies the upper far-side image. Its ray hits the emitting disk throughout the 5–85° range.",
+        "citations": {
+          "anatomy": "NASA Anatomy, Accretion Disk, paragraphs 3–4, explains both arcs and angle dependence."
+        }
+      },
+      "law": {
+        "verdict": "supported",
+        "reason": "MIT slides 14–16 support approximately 2.95 km per solar mass for the areal radius of a nonrotating, uncharged black hole.",
+        "citations": {
+          "guth": "MIT 8.286 Lecture 12, slides 14–16, PDF pages 15–17, gives the equation, solar substitution and radius convention."
+        }
+      },
+      "drawing": {
+        "verdict": "qualified",
+        "reason": "The solver uses u″=1.5u²−u in horizon units. Both PNGs show foreground gas and lensed far-side emission. Two crossings and artistic brightness are disclosed.",
+        "citations": {}
+      },
+      "scale": {
+        "verdict": "supported",
+        "reason": "At the 30 M☉ preset, 30 × 2.95 = 88.5 km. The claim says “about” and the model rounds the coefficient before multiplication.",
+        "citations": {}
+      },
+      "double": {
+        "verdict": "supported",
+        "reason": "At 20 M☉, 20 × 2.95 = 59 km, twice the 10 M☉ starting radius. The numerical value is approximate and the doubling is exact under the stated assumptions.",
+        "citations": {}
+      }
+    },
+    "stepChecks": [
+      "Light identifies external orbiting gas and the diskless exception for both presets. At 14° the 10 M☉ frame reads 29.5 km.",
+      "Shadow distinguishes the apparent shadow from the physical horizon for both presets at 38°. The label falls inside the capture region.",
+      "Lensing identifies the far-side arch at 9°. Increasing elevation approaches a face-on view in either preset.",
+      "Scale enters at 30 M☉ and 88.5 km. The narration states zero spin and charge. The radius ruler ignores elevation as disclosed.",
+      "Try it resets to 10 M☉. The dashed guide, mass predicate and 59 km success text agree. Both variants share matching transcript records and identical decodable audio clips. Playback was unavailable for an independent listening check."
+    ],
+    "caseChecks": {
+      "size": "30×2.95=88.5 km at 20°, matching the heavy preset calculation.",
+      "match": "20×2.95=59 km, twice 29.5 km. Mass equals 20 and passes.",
+      "below": "15×2.95=44.25 km. Mass is below 20 and fails.",
+      "above": "25×2.95=73.75 km. Mass exceeds 20 and fails."
+    },
+    "status": "pass",
+    "summary": "The supplied geometry, sources, transcripts and challenge agree. All 1,620 combinations of preset, mass and angle returned finite, correctly scaled values.",
+    "blockers": [],
+    "nits": [
+      "The audio tool omitted playback, so spoken wording could not be independently confirmed. All five embedded clips decoded and their transcript metadata matched the script."
+    ]
+  },
+  "visual": {
+    "status": "pass",
+    "summary": "The disk, shadow, and lensed arc are distinct in both themes. Each screenshot has one readable callout, and the final radius diagram clears the challenge card, caption, and controls.",
+    "blockers": [],
+    "nits": [
+      "The leader for “Hot orbiting gas” blends into the disk in light mode. A slightly lighter stroke would make it easier to trace."
+    ]
+  },
+  "reviewType": "Independent AI reviews only. No human signatures."
+}

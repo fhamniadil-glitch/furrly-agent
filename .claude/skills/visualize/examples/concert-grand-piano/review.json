@@ -1,0 +1,38 @@
+{
+  "reviewer": "independent",
+  "round": 2,
+  "htmlSha256": "ee4ac02e88366771cde0b0b50e601041d91eea87dc82be6a18b09686f1af72f9",
+  "modelSha256": "0bb0b61d50427317f611f3878ec4e3f36daf4d65ee80bfa5ec432280e78e8bed",
+  "shotSha256s": {
+    "step0-light.png": "4b4e966f87e749c7df7132f03d983f6681fbe371ee4e8e7e9c9c3c148ed37999",
+    "step0-dark.png": "4c58f65fd3758d536126d8a6a0a982d11fe954e9670c9448f66d330dead5a67f",
+    "mid-focus.png": "432acf68c94fb93953e6bd0f23a31f263f85c8b3cd2992cd1bd3c47ed4d91e90",
+    "final-step.png": "92b541903e9ef85ebc24fc84762bdb7413e48c457dee199789bccf6d111a8ba5"
+  },
+  "sceneId": "concert-grand-piano",
+  "conceptual": {
+    "status": "pass",
+    "summary": "Concert Grand Piano (concert-grand-piano, round 2) passes end-to-end physics, real-world layout, telemetry, variant, and tryOut verification. model.mjs obeys Newtonian hammer KE, 5:1 key-to-hammer leverage, Mersenne's A4=440 Hz law, monotonic forward travel across both Double- and Single-Escapement variants, and exact tryOut predicate alignment.",
+    "verifiedFacts": [
+      "Asymmetric concert grand rim & lid topology: from the pianist's view, bass keys (A0) sit on the left along a straight structural spine (lid hinges mounted here), while treble keys (C8) sit on the right along an inward-curving S-bentside where the lid prop stick seats.",
+      "Overstrung harp & soundboard load path: ~230 steel and copper-wound strings exert ~180-200 kN (~18-20 metric tons) onto a bronze-lacquered cast-iron plate; copper bass strings cross diagonally on an elevated plane above the steel tenor/treble fan onto a separate bass bridge, transferring vibrations through maple bridges into a ribbed, crowned Sitka spruce soundboard.",
+      "Canonical 9-ft concert grand scaling & Mersenne law: ~274 cm length, 88 keys (52 white, 36 black), ~10 mm front key dip, ~47 mm hammer blow distance (~4.7-5:1 overall leverage ratio), ~11 g effective mid-register hammer mass giving KE = 0.5*m*v_h^2 (~5-200 mJ), and A4=440 Hz governed by f = (1/(2L))*sqrt(T/mu).",
+      "Grand action front-to-back topology & kinematics: front key pivots on balance pin -> rear capstan lifts wippen -> L-shaped jack pushes hammer shank knuckle until jack toe hits let-off button (~2 mm below strings) for free ballistic flight -> hammer rebounds onto rear leather backcheck on key tail.",
+      "Double- vs single-escapement & damper acoustics: Érard's spring-loaded repetition lever catches the knuckle on partial key release (~60-72% travel) so the jack resets beneath it (~12-15 notes/s vs ~5-7 notes/s without repetition lever); dampers rest atop strings and lift via key underlever or the rightmost sustain pedal, extending T60 decay from ~0.6 s to ~8.5 s."
+    ],
+    "blockers": [],
+    "nits": [
+      "Harp plate struts sit below TREBLE_Y=0.485 rather than arching over the maple treble bridge between string choirs.",
+      "Schematic cutaway knuckle sits at 50% shank length for macro visibility while model.mjs computes canonical 5.0:1 leverage."
+    ]
+  },
+  "visual": {
+    "status": "pass",
+    "summary": "All four rendered views pass visual inspection: the concert grand piano reads immediately as a refined Engine A 3D CAD cutaway with accurate S-curve rim, propped lid, 88-key 2-3 octave layout, overstrung copper bass and steel treble strings, bronze cast-iron harp, 3-pedal lyre, and mechanically coherent double-escapement cutaway action across overview (light/dark), Step 04 let-off close-up, and Step 06 soundboard/sustain ghosted view.",
+    "blockers": [],
+    "nits": [
+      "In mid-focus.png, giving the top-left title block a subtle frosted scrim would further sharpen contrast on trailing subtitle characters in tight macro zooms.",
+      "In mid-focus.png, the horizontal purple jack toe slightly straddles the crimson let-off button disk."
+    ]
+  }
+}

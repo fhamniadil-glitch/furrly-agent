@@ -1,0 +1,247 @@
+{
+  "schema": "visualize.spec/1",
+  "schemaVersion": "1.0",
+  "id": "queue-latency",
+  "title": "Why waiting time rises",
+  "about": "Explore how arrival rate and service capacity drive M/M/1 queueing delay.",
+  "intent": "simulate",
+  "domain": "systems",
+  "selfContained": "Every result follows from the stated formula for an ideal queue.",
+  "engine": "A",
+  "mode": "interactive",
+  "requiredCapabilities": ["expressions-v1", "visual-plan-v1", "conditional-readouts-v1", "session-v1"],
+  "mechanism": {"discipline":"FIFO","servers":1,"inputProcess":"poisson","service":"exponential","buffer":"unbounded","rateUnit":"req/s"},
+  "visual": {
+    "shortTitle": "Queue latency",
+    "question": "Why does a small increase in traffic near capacity cause a long wait?",
+    "view": "flow",
+    "strategy": "behavioral",
+    "why": "A visible stream and a single server show contention. The paired curve shows the mathematical expectation.",
+    "alternatives": [
+      {
+        "strategy": "mathematical",
+        "reason": "A curve alone would hide individual service events."
+      }
+    ],
+    "bindings": {
+      "clients": "clients",
+      "gate": "gate",
+      "queue": "queue",
+      "workers": "workers",
+      "arrival": "arrival",
+      "capacity": "capacity",
+      "rho": "rho",
+      "waitMs": "waitMs"
+    },
+    "experiment": {
+      "control": "arrival",
+      "observe": "waitMs"
+    }
+  },
+  "entities": [
+    { "id": "clients", "kind": "service-node", "label": "Incoming Traffic", "description": "Generates independent request arrivals." },
+    { "id": "gate", "kind": "gate", "label": "Admission Gate", "description": "Signals overload once utilization approaches 100%.", "props": { "metric": "rho" }, "claimIds": ["saturation"] },
+    { "id": "queue", "kind": "queue", "label": "FIFO Queue", "description": "Buffers requests waiting for an available worker.", "props": { "metric": "waitMs" }, "claimIds": ["knee"] },
+    { "id": "workers", "kind": "service-node", "label": "Single server", "description": "Completes requests at the configured service capacity.", "props": { "metric": "headroom" } }
+  ],
+  "relationships": [
+    { "from": "clients", "to": "gate", "kind": "flows-to", "label": "arrivals" },
+    { "from": "gate", "to": "queue", "kind": "validates", "label": "admit" },
+    { "from": "queue", "to": "workers", "kind": "flows-to", "label": "dispatch" }
+  ],
+  "parameters": [
+    { "id": "arrival", "label": "Arrival rate", "min": 10, "max": 120, "step": 5, "default": 60, "unit": " req/s" },
+    { "id": "capacity", "label": "Service capacity", "min": 20, "max": 120, "step": 5, "default": 100, "unit": " req/s" }
+  ],
+  "model": {
+    "id": "systems/mm1-queue",
+    "version": "1.0.0",
+    "assumptions": ["Poisson arrivals", "Exponential service times", "One FIFO queue with one server"],
+    "equations": [
+      { "id": "rho", "label": "Offered load", "unit": "", "expr": "round(arrival / capacity, 2)" },
+      { "id": "headroom", "label": "Headroom", "unit": " req/s", "expr": "max(0, capacity - arrival)" },
+      { "id": "waitMs", "label": "Mean queue wait", "unit": " ms", "expr": "round(1000 * arrival / (capacity * (capacity - arrival)), 1)", "definedWhen": "arrival < capacity", "unavailable": "No steady state" }
+    ],
+    "limits": ["Steady-state M/M/1 model; finite buffers and burst correlation are excluded."]
+  },
+  "variants": [
+    { "name": "healthy", "label": "Healthy (60%)", "defaults": { "arrival": 60, "capacity": 100 } },
+    { "name": "knee", "label": "Near Knee (90%)", "defaults": { "arrival": 90, "capacity": 100 } }
+  ],
+  "steps": [
+    {
+      "tab": "Steady",
+      "title": "Comfortable headroom keeps wait low",
+      "narration": "Predict the wait if arrivals rise from 60 to 90 per second. Keep capacity at 100 and try the second preset.",
+      "focus": ["clients", "gate", "queue"],
+      "callouts": [{ "target": "queue", "label": "Waiting for service" }]
+    },
+    {
+      "tab": "Knee",
+      "title": "Delay explodes near 100% utilization",
+      "narration": "At 100 per second capacity, moving from 60 to 90 arrivals per second multiplies mean wait by six. The live sample varies.",
+      "focus": ["gate", "queue", "workers"],
+      "callouts": [{ "target": "workers", "label": "One request at a time" }],
+      "tryOut": {
+        "prompt": "Raise arrivals or lower capacity until offered load reaches at least 90%.",
+        "successText": "Load has reached 90% or more. At capacity or above there is no finite steady-state wait.",
+        "expr": "arrival >= 0.9 * capacity"
+      }
+    }
+  ],
+  "numbers": {
+    "1000": {
+      "calculated": "1000",
+      "why": "Milliseconds in a second.",
+      "in": [
+        "waitMs"
+      ]
+    },
+    "arrival": {
+      "chosen": "An example load well below the limit."
+    },
+    "capacity": {
+      "chosen": "A round capacity, so the load reads directly as a percentage."
+    },
+    "knee.arrival": {
+      "chosen": "Close to the limit, where the wait starts to climb steeply."
+    }
+  },
+  "claims": [
+    { "id": "knee", "text": "Mean queueing wait scales with rho / (1 - rho) under M/M/1 assumptions.", "basis": "Standard M/M/1 steady-state waiting time formula.", "kind": "simulated", "steps": [0, 1], "entityIds": ["queue"] },
+    { "id": "saturation", "text": "When arrival rate equals or exceeds capacity, steady-state queue length diverges.", "basis": "Stability condition rho < 1.", "kind": "simulated", "steps": [1], "entityIds": ["gate"] }
+  ],
+  "learningLoop": {
+    "observe": "60 requests arrive each second and the server can handle 100. The average request waits 15 ms before service starts.",
+    "predict": "Arrivals are about to rise by half, from 60 to 90 per second. Capacity stays at 100. Decide what happens to the wait before you try it.",
+    "predictChoice": {
+      "prompt": "Capacity stays at 100 per second while arrivals rise from 60 to 90. What happens to the average wait?",
+      "options": [
+        "It rises by about half, like the arrivals",
+        "It doubles",
+        "It becomes six times longer"
+      ],
+      "correctIndex": 2,
+      "explanation": "The wait goes from 15 ms to 90 ms. Spare capacity fell from 40 to 10 requests per second, so each random burst takes much longer to clear.",
+      "whyNot": ["The wait follows spare capacity, not arrivals. Arrivals rose by half, but spare capacity fell to a quarter.", "Spare capacity fell to a quarter, which alone makes the wait four times as long. The server is also busier, so more requests have to wait.", null]
+    },
+    "manipulate": "Choose Near Knee, then raise arrivals by one more step to 95. Watch the wait and the spare capacity together.",
+    "discover": "Going from 90 to 95 arrivals adds only 5 requests per second, yet the wait more than doubles from 90 ms to 190 ms.",
+    "explain": "Arrivals come in random bursts. Spare capacity is what clears each burst. As it shrinks toward zero, the average wait grows without limit.",
+    "test": "Choose Healthy first. Then bring the offered load to at least 90% and check what happens to the wait.",
+    "transfer": "A second system gets 90 requests per second and can handle 120. Use what you found to judge how adding capacity compares with cutting traffic.",
+    "transferChoice": {
+      "prompt": "At 90 arrivals per second, capacity goes from 100 to 120. What happens to the average wait of 90 ms?",
+      "options": [
+        "It falls to 25 ms",
+        "It falls by a fifth, to about 72 ms",
+        "It stays at 90 ms because arrivals did not change"
+      ],
+      "correctIndex": 0,
+      "explanation": "Spare capacity triples from 10 to 30 requests per second and each request is served faster, so a 20% upgrade cuts the wait by more than two thirds.",
+      "whyNot": [null, "Capacity rose by a fifth, but the wait depends on the part that is spare, and that tripled.", "The arrivals are the same, yet each burst now clears faster. That is what shortens the wait."]
+    }
+  },
+  "learningChecks": {
+    "version": 1,
+    "stages": {
+      "observe": "calm",
+      "predict": "busy",
+      "manipulate": "nearly-full",
+      "discover": "nearly-full",
+      "explain": "busy",
+      "test": "busy",
+      "transfer": "more-capacity"
+    },
+    "scenarios": [
+      {
+        "id": "calm",
+        "step": "Delay explodes near 100% utilization",
+        "checks": [
+          {
+            "field": "waitMs",
+            "eq": 15,
+            "unit": "ms"
+          },
+          {
+            "field": "headroom",
+            "eq": 40,
+            "unit": "req/s"
+          }
+        ],
+        "accepted": false
+      },
+      {
+        "id": "busy",
+        "step": "Delay explodes near 100% utilization",
+        "preset": "knee",
+        "checks": [
+          {
+            "field": "waitMs",
+            "eq": 90,
+            "unit": "ms"
+          },
+          {
+            "field": "headroom",
+            "eq": 10,
+            "unit": "req/s"
+          }
+        ],
+        "accepted": true,
+        "choiceChecks": [
+          "waitMs > 20 && waitMs < 25",
+          "waitMs == 30",
+          "waitMs == 6 * 15"
+        ]
+      },
+      {
+        "id": "nearly-full",
+        "step": "Delay explodes near 100% utilization",
+        "preset": "knee",
+        "params": {
+          "arrival": 95
+        },
+        "checks": [
+          {
+            "field": "waitMs",
+            "eq": 190,
+            "unit": "ms"
+          },
+          {
+            "field": "headroom",
+            "eq": 5,
+            "unit": "req/s"
+          }
+        ],
+        "accepted": true
+      },
+      {
+        "id": "more-capacity",
+        "before": "busy",
+        "step": "Delay explodes near 100% utilization",
+        "params": {
+          "arrival": 90,
+          "capacity": 120
+        },
+        "checks": [
+          {
+            "field": "waitMs",
+            "eq": 25,
+            "unit": "ms"
+          },
+          {
+            "field": "headroom",
+            "eq": 30,
+            "unit": "req/s"
+          }
+        ],
+        "accepted": false,
+        "choiceChecks": [
+          "waitMs == 25",
+          "waitMs > 70 && waitMs < 74",
+          "waitMs == 90"
+        ]
+      }
+    ]
+  }
+}

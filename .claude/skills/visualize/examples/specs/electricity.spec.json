@@ -1,0 +1,2903 @@
+{
+  "schema": "visualize.spec/1",
+  "schemaVersion": "1.0",
+  "id": "electricity",
+  "title": "How a Circuit Lights a Bulb",
+  "about": "Push electrons around a loop and light a bulb.",
+  "intent": "explain",
+  "domain": "general",
+  "engine": "A",
+  "mode": "interactive",
+  "themeDefault": "dark",
+  "requiredCapabilities": [
+    "expressions-v1",
+    "visual-plan-v1",
+    "custom-scene-v1",
+    "what-ifs-v1",
+    "comparisons-v1",
+    "depths-v1",
+    "session-v1",
+    "evidence-v2"
+  ],
+  "mechanism": {
+    "source": "batteries",
+    "path": "a closed loop of wire",
+    "effect": "a hot wire that glows",
+    "control": "push and resistance"
+  },
+  "visual": {
+    "shortTitle": "Circuit",
+    "question": "What moves in a wire, and why does the bulb light?",
+    "view": "scene",
+    "strategy": "literal",
+    "why": "A clear wire and a cut-open piece show what a real one hides.",
+    "alternatives": [
+      {
+        "strategy": "structural",
+        "reason": "Circuit symbols are exact but hide what is moving."
+      }
+    ],
+    "scene": {
+      "cameras": [
+        "hero",
+        "wire",
+        "bulb",
+        "versus"
+      ],
+      "reads": [
+        "view",
+        "cells",
+        "open",
+        "shorted",
+        "two",
+        "burnt",
+        "flipped",
+        "currentA",
+        "bulbW",
+        "chainA",
+        "chainW",
+        "branchA",
+        "branchW"
+      ]
+    },
+    "experiment": {
+      "control": "cells",
+      "observe": "bulbW"
+    }
+  },
+  "entities": [
+    {
+      "id": "battery",
+      "kind": "stage",
+      "label": "Batteries",
+      "description": "Push electrons out at the minus end and take them back at the plus end.",
+      "props": {
+        "metric": "batteryV"
+      }
+    },
+    {
+      "id": "switch",
+      "kind": "boundary",
+      "label": "Switch",
+      "description": "A gap in the loop that you can open and close."
+    },
+    {
+      "id": "wire",
+      "kind": "stage",
+      "label": "Wire",
+      "description": "Copper inside a clear cover, so you can see what moves."
+    },
+    {
+      "id": "electrons",
+      "kind": "stage",
+      "label": "Electrons",
+      "description": "Tiny charged particles. They were in the wire all along.",
+      "props": {
+        "metric": "currentA"
+      }
+    },
+    {
+      "id": "bulb",
+      "kind": "stage",
+      "label": "Bulb",
+      "description": "A thin coiled wire in glass. It is hard to get through, so it heats up and glows.",
+      "props": {
+        "metric": "bulbW"
+      }
+    },
+    {
+      "id": "cut_wire",
+      "kind": "stage",
+      "label": "Copper atoms",
+      "description": "A piece of the same wire, cut open and enlarged. The atoms stay in place."
+    },
+    {
+      "id": "inside",
+      "kind": "stage",
+      "label": "Free electrons",
+      "description": "They dart about at random. The batteries add a slow drift to all of them.",
+      "props": {
+        "metric": "driftCmH"
+      }
+    },
+    {
+      "id": "shortcut",
+      "kind": "stage",
+      "label": "Bare wire",
+      "description": "Joins both sides of the loop, so current can skip the bulb.",
+      "props": {
+        "metric": "heatW"
+      }
+    },
+    {
+      "id": "chain",
+      "kind": "stage",
+      "label": "One loop",
+      "description": "Two bulbs one after the other."
+    },
+    {
+      "id": "branch",
+      "kind": "stage",
+      "label": "Two branches",
+      "description": "Each bulb has a loop of its own."
+    }
+  ],
+  "relationships": [
+    {
+      "from": "battery",
+      "to": "electrons",
+      "kind": "drives",
+      "label": "push"
+    },
+    {
+      "from": "electrons",
+      "to": "switch",
+      "kind": "flows-to",
+      "label": "through"
+    },
+    {
+      "from": "electrons",
+      "to": "bulb",
+      "kind": "drives",
+      "label": "heat"
+    },
+    {
+      "from": "wire",
+      "to": "electrons",
+      "kind": "surrounds",
+      "label": "guides"
+    },
+    {
+      "from": "wire",
+      "to": "cut_wire",
+      "kind": "contains",
+      "label": "enlarged"
+    }
+  ],
+  "parameters": [
+    {
+      "id": "cells",
+      "label": "Batteries",
+      "min": 2,
+      "max": 4,
+      "step": 1,
+      "default": 2,
+      "unit": ""
+    },
+    {
+      "id": "bulbOhm",
+      "label": "Bulb resistance",
+      "min": 5,
+      "max": 40,
+      "step": 1,
+      "default": 10,
+      "unit": "Ω"
+    },
+    {
+      "id": "open",
+      "label": "Switch",
+      "min": 0,
+      "max": 1,
+      "step": 1,
+      "default": 0,
+      "unit": "",
+      "states": [
+        "Closed",
+        "Open"
+      ]
+    },
+    {
+      "id": "burnt",
+      "label": "Bulb burnt out",
+      "min": 0,
+      "max": 1,
+      "step": 1,
+      "default": 0,
+      "unit": "",
+      "slider": false
+    },
+    {
+      "id": "flipped",
+      "label": "One battery backwards",
+      "min": 0,
+      "max": 1,
+      "step": 1,
+      "default": 0,
+      "unit": "",
+      "slider": false
+    },
+    {
+      "id": "shorted",
+      "label": "Bare wire",
+      "min": 0,
+      "max": 1,
+      "step": 1,
+      "default": 0,
+      "unit": "",
+      "slider": false
+    },
+    {
+      "id": "two",
+      "label": "Two bulbs",
+      "min": 0,
+      "max": 1,
+      "step": 1,
+      "default": 0,
+      "unit": "",
+      "slider": false
+    },
+    {
+      "id": "view",
+      "label": "Show the cut wire",
+      "min": 0,
+      "max": 1,
+      "step": 1,
+      "default": 0,
+      "unit": "",
+      "slider": false
+    }
+  ],
+  "model": {
+    "id": "physics/simple-circuit-teaching",
+    "version": "1.0.0",
+    "assumptions": [
+      "Each battery gives a steady 1.5 volts.",
+      "The bulb keeps the same resistance at every temperature.",
+      "The wires have no resistance.",
+      "The resistance inside the batteries counts only in a short circuit.",
+      "The two boards with two bulbs have every battery the right way round.",
+      "The wire is copper. Its cut end measures 1 square millimetre."
+    ],
+    "equations": [
+      {
+        "id": "batteryV",
+        "label": "Battery push",
+        "unit": "V",
+        "expr": "cellVolts * (cells - 2 * flipped)"
+      },
+      {
+        "id": "loopOhm",
+        "label": "Resistance in the loop",
+        "unit": "Ω",
+        "readout": false,
+        "expr": "shorted > 0 ? round(cellOhm * cells, 1) : bulbOhm"
+      },
+      {
+        "id": "closedA",
+        "label": "Current with the switch closed",
+        "unit": "A",
+        "readout": false,
+        "expr": "batteryV / loopOhm"
+      },
+      {
+        "id": "currentA",
+        "label": "Current",
+        "unit": "A",
+        "expr": "open > 0 || (burnt > 0 && shorted == 0) ? 0 : round(closedA, 2)"
+      },
+      {
+        "id": "closedW",
+        "label": "Power with the switch closed",
+        "unit": "W",
+        "readout": false,
+        "expr": "batteryV ^ 2 / loopOhm"
+      },
+      {
+        "id": "totalW",
+        "label": "Power from the batteries",
+        "unit": "W",
+        "readout": false,
+        "expr": "currentA == 0 ? 0 : closedW"
+      },
+      {
+        "id": "heatW",
+        "label": "Heat in the batteries and wire",
+        "unit": "W",
+        "readout": false,
+        "expr": "shorted > 0 ? round(totalW, 1) : 0"
+      },
+      {
+        "id": "bulbW",
+        "label": "Power in the bulb",
+        "unit": "W",
+        "expr": "heatW > 0 ? 0 : round(totalW, 1)"
+      },
+      {
+        "id": "driftCmH",
+        "label": "Drift of the electrons",
+        "unit": "cm/h",
+        "readout": false,
+        "expr": "round(currentA * driftPerAmp, 1)"
+      },
+      {
+        "id": "cellsV",
+        "label": "Push of the batteries, two bulbs",
+        "unit": "V",
+        "readout": false,
+        "expr": "cellVolts * cells"
+      },
+      {
+        "id": "branchV",
+        "label": "Push across each bulb, two branches",
+        "unit": "V",
+        "readout": false,
+        "expr": "open > 0 ? 0 : cellsV"
+      },
+      {
+        "id": "chainV",
+        "label": "Push across each bulb, one loop",
+        "unit": "V",
+        "readout": false,
+        "expr": "branchV / 2"
+      },
+      {
+        "id": "chainA",
+        "label": "Current from the batteries, one loop",
+        "unit": "A",
+        "readout": false,
+        "expr": "round(branchV / (2 * bulbOhm), 2)"
+      },
+      {
+        "id": "chainW",
+        "label": "Power in each bulb, one loop",
+        "unit": "W",
+        "readout": false,
+        "expr": "round(chainV * branchV / (2 * bulbOhm), 2)"
+      },
+      {
+        "id": "branchA",
+        "label": "Current in each branch",
+        "unit": "A",
+        "readout": false,
+        "expr": "round(branchV / bulbOhm, 2)"
+      },
+      {
+        "id": "branchAllA",
+        "label": "Current from the batteries, two branches",
+        "unit": "A",
+        "readout": false,
+        "expr": "round(2 * branchV / bulbOhm, 2)"
+      },
+      {
+        "id": "branchW",
+        "label": "Power in each bulb, two branches",
+        "unit": "W",
+        "readout": false,
+        "expr": "round(branchV * branchV / bulbOhm, 2)"
+      }
+    ],
+    "constants": [
+      {
+        "id": "cellVolts",
+        "label": "Push of one battery",
+        "value": 1.5,
+        "unit": "V"
+      },
+      {
+        "id": "cellOhm",
+        "label": "Resistance inside one battery",
+        "value": 0.2,
+        "unit": "Ω"
+      },
+      {
+        "id": "driftPerAmp",
+        "label": "Drift for each ampere",
+        "value": 26.9,
+        "unit": "cm/(h*A)"
+      }
+    ],
+    "provenance": {
+      "kind": "illustrative",
+      "disclosure": "Textbook formulas for a simple circuit with ideal parts."
+    },
+    "limits": [
+      "A real bulb resists more as it heats up, so its current grows more slowly.",
+      "Real batteries weaken as they run down.",
+      "Too much power burns out a real bulb. The model lets it shine."
+    ]
+  },
+  "variants": [
+    {
+      "name": "rest",
+      "label": "Two batteries",
+      "defaults": {
+        "cells": 2,
+        "bulbOhm": 10,
+        "open": 0,
+        "burnt": 0,
+        "flipped": 0,
+        "shorted": 0,
+        "two": 0
+      }
+    },
+    {
+      "name": "four",
+      "label": "Four batteries",
+      "defaults": {
+        "cells": 4,
+        "bulbOhm": 10,
+        "open": 0,
+        "burnt": 0,
+        "flipped": 0,
+        "shorted": 0,
+        "two": 0
+      }
+    },
+    {
+      "name": "burnt",
+      "label": "Burnt out",
+      "defaults": {
+        "cells": 2,
+        "bulbOhm": 10,
+        "open": 0,
+        "burnt": 1,
+        "flipped": 0,
+        "shorted": 0,
+        "two": 0
+      }
+    },
+    {
+      "name": "flipped",
+      "label": "Backwards",
+      "defaults": {
+        "cells": 2,
+        "bulbOhm": 10,
+        "open": 0,
+        "burnt": 0,
+        "flipped": 1,
+        "shorted": 0,
+        "two": 0
+      }
+    },
+    {
+      "name": "short",
+      "label": "Bare wire",
+      "defaults": {
+        "cells": 2,
+        "bulbOhm": 10,
+        "open": 0,
+        "burnt": 0,
+        "flipped": 0,
+        "shorted": 1,
+        "two": 0
+      }
+    },
+    {
+      "name": "two",
+      "label": "Two bulbs",
+      "defaults": {
+        "cells": 2,
+        "bulbOhm": 10,
+        "open": 0,
+        "burnt": 0,
+        "flipped": 0,
+        "shorted": 0,
+        "two": 1
+      }
+    }
+  ],
+  "whatIfs": [
+    {
+      "id": "burnt",
+      "question": "What if the bulb burns out?",
+      "asks": [
+        "the bulb burns out",
+        "the bulb breaks",
+        "the bulb is broken",
+        "the bulb is dead",
+        "the light bulb burns out",
+        "the wire in the bulb snaps",
+        "there is a gap",
+        "you cut the wire",
+        "i cut the wire",
+        "the wire breaks",
+        "the wire is broken"
+      ],
+      "set": {
+        "burnt": 1
+      },
+      "variant": "burnt",
+      "chain": [
+        {
+          "observe": "currentA",
+          "part": "electrons",
+          "moves": "down",
+          "text": "The thin wire has snapped. That leaves a gap in the loop, so the flow stops all around it, almost at once.",
+          "still": "The current stays as it is. The loop is stopped already, or a bare wire skips the bulb."
+        },
+        {
+          "observe": "bulbW",
+          "part": "bulb",
+          "moves": "down",
+          "text": "Nothing heats the wire any more, so it goes dark for good.",
+          "still": "The bulb was dark already."
+        }
+      ],
+      "note": "The batteries are still full and the electrons are still there. Only the path is missing.",
+      "callouts": [
+        {
+          "target": "battery",
+          "label": "Still pushing"
+        },
+        {
+          "target": "bulb",
+          "label": "The wire has snapped"
+        }
+      ]
+    },
+    {
+      "id": "flipped",
+      "question": "What if one battery is in backwards?",
+      "asks": [
+        "one battery is in backwards",
+        "a battery is backwards",
+        "a battery is the wrong way round",
+        "you flip a battery",
+        "i flip a battery",
+        "you turn a battery around",
+        "i turn a battery around",
+        "you put a battery in wrong",
+        "i put a battery in backwards",
+        "the battery is upside down",
+        "you reverse a battery"
+      ],
+      "set": {
+        "flipped": 1
+      },
+      "variant": "flipped",
+      "chain": [
+        {
+          "observe": "batteryV",
+          "part": "battery",
+          "moves": "down",
+          "text": "The turned battery pushes the other way, so it cancels one of its neighbours."
+        },
+        {
+          "observe": "currentA",
+          "part": "electrons",
+          "moves": "down",
+          "text": "Less push is left over, so fewer electrons pass each second. With only two batteries, the flow stops.",
+          "still": "The loop is stopped already, so nothing changes in it."
+        },
+        {
+          "observe": "bulbW",
+          "part": "bulb",
+          "moves": "down",
+          "text": "The bulb gets less energy, or none at all.",
+          "still": "The bulb was dark already."
+        }
+      ],
+      "note": "This is why a torch stays dark when one battery is the wrong way round."
+    },
+    {
+      "id": "short",
+      "question": "What if a bare wire skips the bulb?",
+      "asks": [
+        "a bare wire skips the bulb",
+        "there is a short circuit",
+        "it short circuits",
+        "you short circuit it",
+        "i short circuit it",
+        "the wires touch",
+        "two wires touch",
+        "a wire goes around the bulb",
+        "there is a shortcut"
+      ],
+      "set": {
+        "shorted": 1
+      },
+      "variant": "short",
+      "chain": [
+        {
+          "observe": "loopOhm",
+          "part": "shortcut",
+          "moves": "down",
+          "text": "The bare wire is far easier to pass than the bulb, so almost nothing holds the electrons back."
+        },
+        {
+          "observe": "currentA",
+          "part": "electrons",
+          "moves": "up",
+          "text": "The current leaps up.",
+          "still": "There is still no current. The switch is open, or the batteries cancel each other."
+        },
+        {
+          "observe": "heatW",
+          "part": "shortcut",
+          "moves": "up",
+          "text": "All of that energy turns to heat in the batteries and the wire.",
+          "still": "With no current there is no heat. With one, the wire would get very hot."
+        },
+        {
+          "observe": "bulbW",
+          "part": "bulb",
+          "moves": "down",
+          "text": "The bulb gets almost none of it and goes dark.",
+          "still": "The bulb is dark already."
+        }
+      ],
+      "note": "Never try this. The wire and the batteries get hot enough to start a fire."
+    }
+  ],
+  "comparisons": [
+    {
+      "id": "two",
+      "question": "What changes if you add a second bulb?",
+      "asks": [
+        "compare one loop with two branches",
+        "compare series and parallel",
+        "compare series with parallel",
+        "series or parallel",
+        "what about two bulbs",
+        "what if there are two bulbs",
+        "what if you add a second bulb",
+        "what if i add another bulb",
+        "show two bulbs",
+        "how do two bulbs share"
+      ],
+      "set": {
+        "two": 1
+      },
+      "variant": "two",
+      "camera": "versus",
+      "callouts": [
+        {
+          "target": "chain",
+          "label": "One loop"
+        },
+        {
+          "target": "branch",
+          "label": "Two branches"
+        }
+      ],
+      "a": "One loop",
+      "b": "Two branches",
+      "rows": [
+        {
+          "label": "Push across each bulb",
+          "a": "chainV",
+          "b": "branchV",
+          "text": "In one loop the bulbs share the push. In branches each bulb gets all of it."
+        },
+        {
+          "label": "Current from the batteries",
+          "a": "chainA",
+          "b": "branchAllA",
+          "text": "One loop is twice as hard to get through. Two branches give twice as many ways round."
+        },
+        {
+          "label": "Power in each bulb",
+          "a": "chainW",
+          "b": "branchW",
+          "wins": "b",
+          "better": "high",
+          "text": "Each bulb in a branch shines as if it were alone. In one loop both are dim.",
+          "holds": "open == 0",
+          "none": "0 W"
+        }
+      ],
+      "verdicts": [
+        {
+          "when": "open > 0",
+          "text": "The switch is open, so every bulb is dark. Close it to compare them."
+        },
+        {
+          "text": "Branches keep both bulbs bright, and one can fail while the other stays lit. They drain the batteries faster."
+        }
+      ],
+      "note": "Homes are wired in branches for this reason."
+    }
+  ],
+  "learningLoop": {
+    "observe": "Two batteries push with 3 volts. The current is 0.3 amperes and the bulb gets 0.9 watts.",
+    "predict": "Now there are four batteries, so the push doubles. Decide what happens before you see it.",
+    "predictChoice": {
+      "prompt": "Two more batteries double the push to 6 volts. How much power does the bulb get?",
+      "options": [
+        "The same, 0.9 watts",
+        "Twice as much, 1.8 watts",
+        "Four times as much, 3.6 watts"
+      ],
+      "correctIndex": 2,
+      "whyNot": [
+        "A harder push sends more electrons through each second, so the bulb has to get more.",
+        "The current doubles, but each electron also carries twice the energy. Both count.",
+        null
+      ],
+      "explanation": "It gets 3.6 watts. Twice the current times twice the push makes four times the power."
+    },
+    "manipulate": "Set Batteries to 3 in Tune, then to 4. Watch the current and the bulb.",
+    "discover": "The bulb gets 0.9 watts with two batteries, 2 with three and 3.6 with four. It climbs faster than the push.",
+    "explain": "Power is push times current. More push also means more current, so the power grows twice over.",
+    "test": "Get at least 3 watts into the bulb. Use Batteries and Bulb resistance in Tune.",
+    "transfer": "Back to two batteries. Now a second bulb goes into the same loop, right after the first.",
+    "transferChoice": {
+      "prompt": "Two equal bulbs sit one after the other in one loop. How bright are they?",
+      "options": [
+        "Both as bright as before",
+        "Both dimmer",
+        "Only the first one lights"
+      ],
+      "correctIndex": 1,
+      "whyNot": [
+        "The loop is now twice as hard to get through, and the bulbs share the push.",
+        null,
+        "Electrons are not used up. The same current passes through both bulbs, so they shine alike."
+      ],
+      "explanation": "Each bulb gets half the push and half the current. That is about 0.23 watts, a quarter of before."
+    }
+  },
+  "learningChecks": {
+    "version": 1,
+    "stages": {
+      "observe": "here",
+      "predict": "four",
+      "manipulate": "three",
+      "discover": "three",
+      "explain": "four-again",
+      "test": "bright",
+      "transfer": "in-line"
+    },
+    "scenarios": [
+      {
+        "id": "here",
+        "step": "More batteries push harder",
+        "preset": "rest",
+        "checks": [
+          {
+            "field": "batteryV",
+            "eq": 3,
+            "unit": "V"
+          },
+          {
+            "field": "currentA",
+            "eq": 0.3,
+            "unit": "A"
+          },
+          {
+            "field": "bulbW",
+            "eq": 0.9,
+            "unit": "W"
+          }
+        ]
+      },
+      {
+        "id": "four",
+        "step": "More batteries push harder",
+        "preset": "four",
+        "before": "here",
+        "checks": [
+          {
+            "field": "batteryV",
+            "eq": 6,
+            "unit": "V"
+          },
+          {
+            "field": "bulbW",
+            "eq": 3.6,
+            "unit": "W"
+          }
+        ],
+        "choiceChecks": [
+          "bulbW < 1",
+          "bulbW > 1.7 && bulbW < 1.9",
+          "bulbW > 3.5 && bulbW < 3.7"
+        ]
+      },
+      {
+        "id": "three",
+        "step": "More batteries push harder",
+        "preset": "rest",
+        "params": {
+          "cells": 3
+        },
+        "checks": [
+          {
+            "field": "bulbW",
+            "eq": 2,
+            "unit": "W"
+          }
+        ]
+      },
+      {
+        "id": "four-again",
+        "step": "More batteries push harder",
+        "preset": "four",
+        "checks": [
+          {
+            "field": "currentA",
+            "eq": 0.6,
+            "unit": "A"
+          },
+          {
+            "field": "bulbW",
+            "eq": 3.6,
+            "unit": "W"
+          }
+        ]
+      },
+      {
+        "id": "bright",
+        "step": "Make the bulb shine",
+        "preset": "rest",
+        "params": {
+          "cells": 4
+        },
+        "checks": [
+          {
+            "field": "bulbW",
+            "eq": 3.6,
+            "unit": "W"
+          }
+        ],
+        "accepted": true
+      },
+      {
+        "id": "not-bright",
+        "step": "Make the bulb shine",
+        "preset": "rest",
+        "params": {
+          "cells": 3
+        },
+        "checks": [
+          {
+            "field": "bulbW",
+            "eq": 2,
+            "unit": "W"
+          }
+        ],
+        "accepted": false
+      },
+      {
+        "id": "in-line",
+        "step": "Electricity runs in a loop",
+        "preset": "two",
+        "before": "here",
+        "checks": [
+          {
+            "field": "chainW",
+            "eq": 0.23,
+            "unit": "W"
+          },
+          {
+            "field": "chainA",
+            "eq": 0.15,
+            "unit": "A"
+          }
+        ],
+        "choiceChecks": [
+          "chainW >= bulbW",
+          "chainW > 0 && chainW < bulbW",
+          "chainW == 0"
+        ]
+      }
+    ]
+  },
+  "depths": [
+    {
+      "id": "twelve",
+      "label": "Age 12",
+      "asks": [
+        "explain it like i am twelve",
+        "explain it like i m twelve",
+        "explain it like i m 12",
+        "explain it like i am 12",
+        "explain it to a twelve year old",
+        "explain it simply",
+        "explain it more simply",
+        "make it simpler",
+        "simpler",
+        "explain it to a kid",
+        "explain it like i m a kid",
+        "explain it like i m five",
+        "explain it like i m ten"
+      ],
+      "avoid": [
+        "resistance",
+        "resistor",
+        "voltage",
+        "ohm",
+        "ohms",
+        "series",
+        "parallel",
+        "potential",
+        "conductor",
+        "filament",
+        "amperes",
+        "dissipate",
+        "terminal"
+      ],
+      "sentenceWords": 16,
+      "units": [
+        "V",
+        "A",
+        "W",
+        "cm/h",
+        ""
+      ],
+      "labels": {
+        "cells": "Batteries",
+        "bulbOhm": "How hard the bulb is to pass",
+        "rest": "Two batteries",
+        "four": "Four batteries",
+        "burnt": "Burnt out",
+        "flipped": "Backwards",
+        "open": "Switch",
+        "short": "Bare wire",
+        "two": "Two bulbs",
+        "batteryV": "Push",
+        "loopOhm": "How hard the loop is",
+        "currentA": "Flow",
+        "bulbW": "Power in the bulb",
+        "heatW": "Heat in the wire",
+        "driftCmH": "Speed of the crowd"
+      },
+      "parts": {
+        "battery": {
+          "label": "Batteries",
+          "description": "Push electrons out of one end and take them back at the other."
+        },
+        "switch": {
+          "label": "Switch",
+          "description": "A gap in the loop that you can open and close."
+        },
+        "wire": {
+          "label": "Wire",
+          "description": "Copper in a clear cover, so you can see what moves."
+        },
+        "electrons": {
+          "label": "Electrons",
+          "description": "Tiny bits of matter that were in the wire all along."
+        },
+        "bulb": {
+          "label": "Bulb",
+          "description": "A thin coiled wire in glass. It gets so hot that it glows."
+        },
+        "cut_wire": {
+          "label": "Copper atoms",
+          "description": "A piece of the same wire, cut open and made bigger. The atoms stay in place."
+        },
+        "inside": {
+          "label": "Free electrons",
+          "description": "They zip about in all directions. The batteries make them all drift one way."
+        },
+        "shortcut": {
+          "label": "Bare wire",
+          "description": "Joins both sides, so electrons can skip the bulb."
+        },
+        "chain": {
+          "label": "One loop",
+          "description": "Two bulbs, one after the other."
+        },
+        "branch": {
+          "label": "Two branches",
+          "description": "Each bulb has a loop of its own."
+        }
+      },
+      "answers": {
+        "burnt": {
+          "question": "What if the bulb burns out?",
+          "chain": [
+            {
+              "text": "The thin wire has snapped, so the loop has a gap. The whole flow stops, almost at once.",
+              "still": "The flow stays as it is. The loop is stopped already, or a bare wire skips the bulb."
+            },
+            {
+              "text": "Nothing heats the wire now, so the bulb stays dark for good.",
+              "still": "The bulb was dark already."
+            }
+          ],
+          "note": "The batteries are still full. Only the path is missing.",
+          "callouts": [
+            "Still pushing",
+            "The wire has snapped"
+          ]
+        },
+        "flipped": {
+          "question": "What if one battery is in backwards?",
+          "chain": [
+            {
+              "text": "The turned battery pushes the other way. It cancels one of its neighbours."
+            },
+            {
+              "text": "Less push is left, so fewer electrons pass each second. With only two batteries, the flow stops.",
+              "still": "The loop is stopped already, so nothing changes in it."
+            },
+            {
+              "text": "The bulb gets less energy, or none at all.",
+              "still": "The bulb was dark already."
+            }
+          ],
+          "note": "This is why a torch stays dark when one battery is the wrong way round."
+        },
+        "short": {
+          "question": "What if a bare wire skips the bulb?",
+          "chain": [
+            {
+              "text": "The bare wire is much easier to pass than the bulb."
+            },
+            {
+              "text": "So the flow leaps up.",
+              "still": "Still nothing flows. The switch is open, or the batteries cancel out."
+            },
+            {
+              "text": "All that energy turns into heat in the batteries and the wire.",
+              "still": "Nothing flows, so nothing heats up."
+            },
+            {
+              "text": "Almost nothing goes through the bulb, so it goes dark.",
+              "still": "The bulb is dark already."
+            }
+          ],
+          "note": "Never try this. The wire and batteries can get hot enough to start a fire."
+        },
+        "two": {
+          "question": "What changes if you add a second bulb?",
+          "a": "One loop",
+          "b": "Two branches",
+          "callouts": [
+            "One loop",
+            "Two branches"
+          ],
+          "rows": [
+            {
+              "label": "Push on each bulb",
+              "text": "In one loop the bulbs share the push. In branches each bulb gets all of it."
+            },
+            {
+              "label": "Flow from the batteries",
+              "text": "One loop is twice as hard to get through. Two branches give twice as many ways round."
+            },
+            {
+              "label": "Power in each bulb",
+              "text": "With branches each bulb shines as if it were alone. In one loop both are dim.",
+              "none": "0 W"
+            }
+          ],
+          "verdicts": [
+            "The switch is open, so every bulb is dark. Close it to compare them.",
+            "Branches keep both bulbs bright. If one breaks, the other stays on. But the batteries run out sooner."
+          ],
+          "note": "This is why homes are wired in branches."
+        }
+      },
+      "guide": {
+        "observe": "Two batteries push with 3 volts. The bulb gets 0.9 watts.",
+        "predict": "Now there are four batteries, so the push doubles. What do you think will happen?",
+        "predictChoice": {
+          "prompt": "Two more batteries double the push. How much power does the bulb get?",
+          "options": [
+            "The same, 0.9 watts",
+            "Twice as much, 1.8 watts",
+            "Four times as much, 3.6 watts"
+          ],
+          "whyNot": [
+            "A harder push sends more electrons through every second. So the bulb must get more.",
+            "The flow doubles. But each electron also brings twice the energy, and both count.",
+            null
+          ],
+          "explanation": "It gets 3.6 watts. Twice the flow with twice the push makes four times the power."
+        },
+        "manipulate": "Set Batteries to 3 in Tune, then to 4. Watch the bulb.",
+        "discover": "The bulb gets 0.9 watts with two, 2 with three and 3.6 with four. It climbs faster than the push.",
+        "explain": "Power is push times flow. More push also makes more flow, so the power grows twice over.",
+        "test": "Get at least 3 watts into the bulb. Use the sliders in Tune.",
+        "transfer": "Back to two batteries. A second bulb goes into the same loop, right after the first.",
+        "transferChoice": {
+          "prompt": "Two bulbs sit one after the other in one loop. How bright are they?",
+          "options": [
+            "Both as bright as before",
+            "Both dimmer",
+            "Only the first one lights"
+          ],
+          "whyNot": [
+            "The loop is now twice as hard to get through. And the bulbs share the push.",
+            null,
+            "Electrons do not get used up. The same flow goes through both, so they shine alike."
+          ],
+          "explanation": "Each bulb gets half the push and half the flow. That is about 0.23 watts, a quarter of before."
+        }
+      },
+      "steps": [
+        {
+          "tab": "Loop",
+          "title": "Electricity runs in a loop",
+          "narration": "Two batteries, a switch and a bulb are joined in one loop of wire. The batteries push tiny electrons around it. They leave at the minus end and come back at the plus end.",
+          "callouts": [
+            "Batteries",
+            "Bulb"
+          ],
+          "cues": [
+            {
+              "say": "Two batteries",
+              "part": "battery"
+            },
+            {
+              "say": "a switch",
+              "part": "switch"
+            },
+            {
+              "say": "a bulb",
+              "part": "bulb"
+            },
+            {
+              "say": "push tiny electrons",
+              "part": "electrons"
+            }
+          ]
+        },
+        {
+          "tab": "Gap",
+          "title": "One gap stops everything",
+          "narration": "Open the switch and the bulb goes out. Electrons cannot jump the gap. The whole flow stops almost at once, like people in a full queue. Close it, and it starts again.",
+          "callouts": [
+            "Switch",
+            "Electrons"
+          ],
+          "cues": [
+            {
+              "say": "Open the switch",
+              "set": {
+                "open": 1
+              }
+            },
+            {
+              "say": "The whole flow stops",
+              "part": "electrons"
+            },
+            {
+              "say": "Close it",
+              "set": {
+                "open": 0
+              }
+            }
+          ]
+        },
+        {
+          "tab": "Push",
+          "title": "More batteries push harder",
+          "narration": "Each battery adds 1.5 volts of push. Add a third and a fourth, and more electrons flow every second. The bulb shines brighter.",
+          "callouts": [
+            "1.5 volts each",
+            "More push, more light"
+          ],
+          "cues": [
+            {
+              "say": "Each battery",
+              "part": "battery"
+            },
+            {
+              "say": "a third",
+              "set": {
+                "cells": 3
+              }
+            },
+            {
+              "say": "a fourth",
+              "set": {
+                "cells": 4
+              }
+            },
+            {
+              "say": "The bulb shines",
+              "part": "bulb"
+            }
+          ]
+        },
+        {
+          "tab": "Inside",
+          "title": "Electrons creep, but the push is fast",
+          "narration": "Here is the same wire, cut open. The copper atoms stay put while electrons zip about between them. As a crowd they move only about 8 centimetres an hour. The bulb still lights at once, because every electron in the loop starts moving together.",
+          "callouts": [
+            "Copper atoms",
+            "Free electrons"
+          ],
+          "cues": [
+            {
+              "say": "the same wire",
+              "part": "cut_wire"
+            },
+            {
+              "say": "electrons zip",
+              "part": "inside"
+            },
+            {
+              "say": "The bulb still lights",
+              "part": "bulb"
+            }
+          ]
+        },
+        {
+          "tab": "Glow",
+          "title": "The bulb is the hard part of the loop",
+          "narration": "Inside the glass is a very thin wire. Electrons squeeze through and bump into its atoms. That makes it so hot that it glows. Make it harder to pass, and less gets through.",
+          "callouts": [
+            "Thin coiled wire",
+            "Electrons"
+          ],
+          "cues": [
+            {
+              "say": "a very thin wire",
+              "part": "bulb"
+            },
+            {
+              "say": "Electrons squeeze",
+              "part": "electrons"
+            },
+            {
+              "say": "Make it harder",
+              "set": {
+                "bulbOhm": 25
+              }
+            }
+          ]
+        },
+        {
+          "tab": "Your turn",
+          "title": "Make the bulb shine",
+          "narration": "Push harder, or make the bulb easier to pass. Both make more electrons flow. Can you get at least 3 watts into the bulb?",
+          "callouts": [
+            "Add batteries",
+            "At least 3 watts"
+          ],
+          "prompt": "Get at least 3 watts into the bulb. Use the sliders in Tune.",
+          "success": "The bulb now gets at least 3 watts.",
+          "cues": [
+            {
+              "say": "Push harder",
+              "part": "battery"
+            },
+            {
+              "say": "the bulb easier",
+              "part": "bulb"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "curious",
+      "label": "Curious",
+      "asks": [
+        "explain it normally",
+        "the normal version",
+        "the normal explanation",
+        "back to normal",
+        "as it was"
+      ]
+    },
+    {
+      "id": "engineer",
+      "label": "Engineer",
+      "asks": [
+        "explain it like an engineer",
+        "the engineer version",
+        "more technical",
+        "show me the equations",
+        "show me the maths",
+        "give me the details",
+        "go deeper"
+      ],
+      "labels": {
+        "cells": "Cells in series",
+        "bulbOhm": "Filament resistance",
+        "batteryV": "EMF of the cells",
+        "loopOhm": "Loop resistance",
+        "currentA": "Current",
+        "bulbW": "Bulb power",
+        "heatW": "Internal heating",
+        "driftCmH": "Drift speed",
+        "closedW": "Power, circuit closed"
+      },
+      "symbols": {
+        "cells": "N",
+        "bulbOhm": "R_b",
+        "batteryV": "E",
+        "loopOhm": "R",
+        "closedA": "I_c",
+        "currentA": "I",
+        "totalW": "P",
+        "heatW": "P_i",
+        "bulbW": "P_b",
+        "driftCmH": "v_d",
+        "open": "g",
+        "shorted": "s",
+        "burnt": "b",
+        "flipped": "m",
+        "closedW": "P_c",
+        "cellsV": "E_2"
+      },
+      "answers": {
+        "burnt": {
+          "question": "What if the filament fails?",
+          "chain": [
+            {
+              "text": "A broken filament has effectively infinite resistance, so the current is zero everywhere in the loop.",
+              "still": "The current is unchanged. The circuit is open already, or the bypass carries it."
+            },
+            {
+              "text": "With no current there is no Joule heating in the filament.",
+              "still": "The bulb already dissipated nothing."
+            }
+          ],
+          "note": "The full battery voltage now appears across the break.",
+          "callouts": [
+            "Open-circuit voltage",
+            "Open filament"
+          ]
+        },
+        "flipped": {
+          "question": "What if one cell is reversed?",
+          "chain": [
+            {
+              "text": "A reversed cell opposes the others, so its voltage subtracts and the total drops by two cells."
+            },
+            {
+              "text": "The current falls in proportion. With two cells the net voltage is zero.",
+              "still": "The circuit is already open, so the current stays zero."
+            },
+            {
+              "text": "The bulb's power falls with the square of the net voltage.",
+              "still": "The bulb already dissipated nothing."
+            }
+          ],
+          "note": "With more than two cells, the reversed one is driven backwards. That can damage it."
+        },
+        "short": {
+          "question": "What if the bulb is short-circuited?",
+          "chain": [
+            {
+              "text": "The bypass leaves only the internal resistance of the cells."
+            },
+            {
+              "text": "The current is limited by that resistance alone.",
+              "still": "The current is still zero. The switch is open, or the net voltage is zero."
+            },
+            {
+              "text": "All the power is dissipated inside the cells and the wire.",
+              "still": "No current means no dissipation."
+            },
+            {
+              "text": "The voltage across the bulb collapses, and its power with it.",
+              "still": "The bulb already dissipates nothing."
+            }
+          ],
+          "note": "This is a fire hazard. A fuse or breaker opens the circuit in time."
+        },
+        "two": {
+          "question": "How do series and parallel loads differ?",
+          "a": "Series",
+          "b": "Parallel",
+          "callouts": [
+            "Series",
+            "Parallel"
+          ],
+          "rows": [
+            {
+              "label": "Voltage per bulb",
+              "text": "A series pair divides the voltage. Each parallel branch sees all of it."
+            },
+            {
+              "label": "Battery current",
+              "text": "Series resistances add. In parallel, the branch currents add."
+            },
+            {
+              "label": "Power per bulb",
+              "text": "It scales with the square of the voltage across each bulb.",
+              "none": "0 W"
+            }
+          ],
+          "verdicts": [
+            "The circuit is open, so no bulb dissipates power. Close the switch to compare them.",
+            "Parallel loads run at full power and fail independently, at the cost of more supply current."
+          ],
+          "note": "Building wiring is parallel for this reason."
+        }
+      },
+      "guide": {
+        "observe": "Two cells give 3 volts, 0.3 amperes and 0.9 watts.",
+        "predict": "Double the supply voltage at constant resistance. Work out the power first.",
+        "predictChoice": {
+          "prompt": "Voltage doubles to 6 volts. What is the bulb power?",
+          "options": [
+            "0.9 watts",
+            "1.8 watts",
+            "3.6 watts"
+          ],
+          "whyNot": [
+            "Resistance is fixed, so current and power must rise.",
+            "That accounts for the current but not for the energy each charge delivers.",
+            null
+          ],
+          "explanation": "It is 3.6 watts, because power scales with voltage squared."
+        },
+        "manipulate": "Set Cells in series to 3 in Tune, then to 4. Compare current and power.",
+        "discover": "0.9 watts at two cells, 2 at three and 3.6 at four. The growth is quadratic.",
+        "explain": "Power is voltage times current, and current is itself proportional to voltage.",
+        "test": "Get at least 3 watts into the bulb. Use Cells in series and Filament resistance in Tune.",
+        "transfer": "Return to two cells and put a second, equal filament in series.",
+        "transferChoice": {
+          "prompt": "Two equal bulbs are in series across the same cells. What happens to each?",
+          "options": [
+            "Same power as before",
+            "Lower power",
+            "Only the first conducts"
+          ],
+          "whyNot": [
+            "The total resistance has doubled and the voltage is divided.",
+            null,
+            "Charge is conserved. The current is the same at every point in a series loop."
+          ],
+          "explanation": "Half the voltage and half the current give about 0.23 watts, a quarter of before."
+        }
+      },
+      "steps": [
+        {
+          "tab": "Circuit",
+          "title": "Current needs a closed path",
+          "narration": "Two cells, a switch and a filament bulb form one closed circuit. The cells keep up a potential difference that drives electrons from the minus terminal, through the filament, to the plus terminal.",
+          "callouts": [
+            "Cells in series",
+            "Load"
+          ],
+          "show": [
+            "batteryV"
+          ],
+          "cues": [
+            {
+              "say": "Two cells",
+              "part": "battery"
+            },
+            {
+              "say": "a switch",
+              "part": "switch"
+            },
+            {
+              "say": "a filament bulb",
+              "part": "bulb"
+            },
+            {
+              "say": "drives electrons",
+              "part": "electrons"
+            }
+          ]
+        },
+        {
+          "tab": "Continuity",
+          "title": "Current is the same at every point",
+          "narration": "Open the switch and the current falls to zero everywhere. Charge does not pile up at the gap for more than an instant. Close it, and the same current returns at every point of the loop.",
+          "callouts": [
+            "Switch",
+            "Electron flow"
+          ],
+          "cues": [
+            {
+              "say": "Open the switch",
+              "set": {
+                "open": 1
+              }
+            },
+            {
+              "say": "everywhere",
+              "part": "electrons"
+            },
+            {
+              "say": "Close it",
+              "set": {
+                "open": 0
+              }
+            }
+          ]
+        },
+        {
+          "tab": "Ohm's law",
+          "title": "Current follows voltage",
+          "narration": "Each cell adds 1.5 volts. Add a third and a fourth, and the current rises in proportion. The bulb's power rises faster, with the square of the voltage.",
+          "callouts": [
+            "1.5 volts each",
+            "Load"
+          ],
+          "show": [
+            "closedA"
+          ],
+          "cues": [
+            {
+              "say": "Each cell",
+              "part": "battery"
+            },
+            {
+              "say": "a third",
+              "set": {
+                "cells": 3
+              }
+            },
+            {
+              "say": "a fourth",
+              "set": {
+                "cells": 4
+              }
+            },
+            {
+              "say": "The bulb's power",
+              "part": "bulb"
+            }
+          ]
+        },
+        {
+          "tab": "Drift",
+          "title": "Drift is slow, the field is fast",
+          "narration": "This section of the wire shows a copper lattice. Free electrons scatter off it at random, and the field adds a small drift of about 8 centimetres an hour. The field itself is set up around the loop at nearly the speed of light.",
+          "callouts": [
+            "Copper lattice",
+            "Free electrons"
+          ],
+          "show": [
+            "driftCmH"
+          ],
+          "cues": [
+            {
+              "say": "a copper lattice",
+              "part": "cut_wire"
+            },
+            {
+              "say": "Free electrons",
+              "part": "inside"
+            },
+            {
+              "say": "around the loop",
+              "part": "electrons"
+            }
+          ]
+        },
+        {
+          "tab": "Resistance",
+          "title": "Collisions turn energy into heat",
+          "narration": "The filament is long, thin and hot, so it holds nearly all the resistance of the loop. Electrons lose energy to its lattice, which heats it until it glows. Raise the resistance, and both current and power fall.",
+          "callouts": [
+            "Filament",
+            "Electron flow"
+          ],
+          "show": [
+            "closedW"
+          ],
+          "cues": [
+            {
+              "say": "The filament",
+              "part": "bulb"
+            },
+            {
+              "say": "Electrons lose",
+              "part": "electrons"
+            },
+            {
+              "say": "Raise the resistance",
+              "set": {
+                "bulbOhm": 25
+              }
+            }
+          ]
+        },
+        {
+          "tab": "Your turn",
+          "title": "Deliver the power",
+          "narration": "Power is voltage squared over resistance. Raise the voltage or lower the resistance until the bulb gets at least 3 watts.",
+          "callouts": [
+            "Voltage",
+            "Load"
+          ],
+          "show": [
+            "closedW"
+          ],
+          "prompt": "Get at least 3 watts into the bulb. Use Cells in series and Filament resistance in Tune.",
+          "success": "The bulb now gets at least 3 watts.",
+          "cues": [
+            {
+              "say": "Raise the voltage",
+              "part": "battery"
+            },
+            {
+              "say": "the bulb gets",
+              "part": "bulb"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "tab": "Loop",
+      "title": "Electricity runs in a loop",
+      "narration": "Two batteries, a switch and a bulb are joined in one loop of wire. The batteries push electrons around it. They leave at the minus end, pass through the bulb and come back at the plus end.",
+      "camera": {
+        "preset": "hero",
+        "zoom": 1
+      },
+      "sim": {
+        "view": 0
+      },
+      "focus": [],
+      "callouts": [
+        {
+          "target": "battery",
+          "label": "Batteries"
+        },
+        {
+          "target": "bulb",
+          "label": "Bulb"
+        }
+      ],
+      "cues": [
+        {
+          "say": "Two batteries",
+          "part": "battery"
+        },
+        {
+          "say": "a switch",
+          "part": "switch"
+        },
+        {
+          "say": "a bulb",
+          "part": "bulb"
+        },
+        {
+          "say": "push electrons",
+          "part": "electrons"
+        }
+      ]
+    },
+    {
+      "tab": "Gap",
+      "title": "One gap stops everything",
+      "narration": "Open the switch and the bulb goes out. Electrons cannot jump the gap, so the flow stops all around the loop, almost at once. Close it, and it starts again.",
+      "camera": {
+        "preset": "hero",
+        "zoom": 1
+      },
+      "sim": {
+        "view": 0
+      },
+      "focus": [],
+      "callouts": [
+        {
+          "target": "switch",
+          "label": "Switch"
+        },
+        {
+          "target": "electrons",
+          "label": "Electrons"
+        }
+      ],
+      "cues": [
+        {
+          "say": "Open the switch",
+          "set": {
+            "open": 1
+          }
+        },
+        {
+          "say": "the flow stops",
+          "part": "electrons"
+        },
+        {
+          "say": "Close it",
+          "set": {
+            "open": 0
+          }
+        }
+      ]
+    },
+    {
+      "tab": "Push",
+      "title": "More batteries push harder",
+      "narration": "Each battery adds 1.5 volts of push. Add a third and a fourth, and more electrons pass every second. That flow is called current, and the bulb shines brighter.",
+      "camera": {
+        "preset": "hero",
+        "zoom": 1
+      },
+      "sim": {
+        "view": 0
+      },
+      "focus": [],
+      "callouts": [
+        {
+          "target": "battery",
+          "label": "1.5 volts each"
+        },
+        {
+          "target": "bulb",
+          "label": "More push, more light"
+        }
+      ],
+      "cues": [
+        {
+          "say": "Each battery",
+          "part": "battery"
+        },
+        {
+          "say": "a third",
+          "set": {
+            "cells": 3
+          }
+        },
+        {
+          "say": "a fourth",
+          "set": {
+            "cells": 4
+          }
+        },
+        {
+          "say": "the bulb shines",
+          "part": "bulb"
+        }
+      ]
+    },
+    {
+      "tab": "Inside",
+      "title": "Electrons creep, but the push is fast",
+      "narration": "Here is the same wire, cut open. The copper atoms stay in place while electrons dart between them. Overall they drift only about 8 centimetres an hour. Yet the bulb lights at once, because the push runs around the loop at nearly the speed of light.",
+      "camera": {
+        "preset": "wire",
+        "zoom": 1
+      },
+      "sim": {
+        "view": 1
+      },
+      "focus": [],
+      "callouts": [
+        {
+          "target": "cut_wire",
+          "label": "Copper atoms"
+        },
+        {
+          "target": "inside",
+          "label": "Free electrons"
+        }
+      ],
+      "cues": [
+        {
+          "say": "the same wire",
+          "part": "cut_wire"
+        },
+        {
+          "say": "electrons dart",
+          "part": "inside"
+        },
+        {
+          "say": "the bulb lights",
+          "part": "bulb"
+        }
+      ]
+    },
+    {
+      "tab": "Glow",
+      "title": "The bulb is the hard part of the loop",
+      "narration": "Inside the glass is a very thin wire, coiled up tight. Electrons squeeze through and keep bumping into its atoms, which heats it until it glows. This is resistance. Raise it, and the current drops.",
+      "camera": {
+        "preset": "bulb",
+        "zoom": 1.9
+      },
+      "sim": {
+        "view": 0
+      },
+      "focus": [],
+      "callouts": [
+        {
+          "target": "bulb",
+          "label": "Thin coiled wire"
+        },
+        {
+          "target": "electrons",
+          "label": "Electrons"
+        }
+      ],
+      "cues": [
+        {
+          "say": "a very thin wire",
+          "part": "bulb"
+        },
+        {
+          "say": "Electrons squeeze",
+          "part": "electrons"
+        },
+        {
+          "say": "Raise it",
+          "set": {
+            "bulbOhm": 25
+          }
+        }
+      ]
+    },
+    {
+      "tab": "Your turn",
+      "title": "Make the bulb shine",
+      "narration": "Push harder, or make the bulb easier to get through. Both send more current around the loop. Can you get at least 3 watts into the bulb?",
+      "camera": {
+        "preset": "hero",
+        "zoom": 1
+      },
+      "sim": {
+        "view": 0
+      },
+      "focus": [],
+      "callouts": [
+        {
+          "target": "battery",
+          "label": "Add batteries"
+        },
+        {
+          "target": "bulb",
+          "label": "At least 3 watts"
+        }
+      ],
+      "tryOut": {
+        "prompt": "Get at least 3 watts into the bulb. Use Batteries and Bulb resistance in Tune.",
+        "successText": "The bulb now gets at least 3 watts.",
+        "expr": "two == 0 && bulbW >= 3"
+      },
+      "cues": [
+        {
+          "say": "Push harder",
+          "part": "battery"
+        },
+        {
+          "say": "the bulb easier",
+          "part": "bulb"
+        }
+      ]
+    }
+  ],
+  "numbers": {
+    "cellVolts": {
+      "chosen": "The voltage printed on ordinary AA and AAA batteries."
+    },
+    "cellOhm": {
+      "chosen": "A small round value, so a short circuit gives a large current that is still limited. Real batteries vary with type and age."
+    },
+    "driftPerAmp": {
+      "source": "conduction",
+      "passage": "vd=InqA=20.00A(8.34×10^28/m^3)(−1.60×10^−19C)(3.30×10^−6m^2)=−4.54×10^−4m/s",
+      "calculated": "360000 / (8.34e28 * 1.602e-19 * 1e-6)",
+      "why": "One ampere shared by 8.34 × 10²⁸ electrons per cubic metre of copper, each with a charge of 1.602 × 10⁻¹⁹ coulombs, in a wire of 1 square millimetre, in centimetres an hour."
+    },
+    "bulbOhm": {
+      "chosen": "A round value that gives small, easy numbers with two batteries."
+    }
+  },
+  "picture": {
+    "looked": {
+      "of": "7817b9fd3cd8",
+      "saw": "One gap stops every bead and the bulb goes dark. The broken wire hangs on both sides of its gap. A bare wire carries the beads past a dark bulb, and two bulbs in one loop are dimmer than two in branches.",
+      "kept": [
+        "The model runs behind “Interactive Studio”. Only the soft glow around the bulb reaches under the switch in this close-up, and its words stay readable."
+      ]
+    },
+    "parts": [
+      {
+        "part": "switch",
+        "shows": "One closed loop. An open switch leaves a gap, and everything stops.",
+        "claims": [
+          "closed"
+        ],
+        "simplified": "The model switches the whole loop at once."
+      },
+      {
+        "part": "electrons",
+        "shows": "The same flow in every part of the loop.",
+        "claims": [
+          "same"
+        ],
+        "simplified": "Drawn far larger, fewer and faster than life."
+      },
+      {
+        "part": "inside",
+        "shows": "Electrons that zigzag between the atoms and slowly drift along the wire.",
+        "claims": [
+          "collide"
+        ],
+        "simplified": "A few dozen atoms stand for a real wire, and the drift is sped up."
+      },
+      {
+        "part": "bulb",
+        "shows": "A thin wire that glows when current heats it.",
+        "claims": [
+          "glow"
+        ],
+        "simplified": "The brightness follows the power in the bulb."
+      },
+      {
+        "part": "branch",
+        "shows": "Two bulbs in one loop, beside two bulbs in separate branches.",
+        "claims": [
+          "same",
+          "two-source"
+        ]
+      }
+    ]
+  },
+  "evidence": {
+    "trace": {
+      "checked": {
+        "step.0.labels": "66bac94ed938.bd0c42",
+        "step.0.narration": "32ff86b85fc6.1329d1",
+        "step.1.labels": "d78d343dd6e6.316006",
+        "step.1.narration": "f6d2a8d8d075.2f8a41",
+        "step.2.labels": "cbf013b5cf6d.f232fa",
+        "step.2.narration": "1b9b81ed37d6.9eb889",
+        "step.3.labels": "b9bffd5b6039.b1c507",
+        "step.3.narration": "9d0fcbc924cf.147879",
+        "step.4.labels": "917a8a3db09e.b85fe6",
+        "step.4.narration": "d0ac416b6ed8.27a79c",
+        "step.5.labels": "df967e2282d5.da1ee3",
+        "step.5.narration": "e231dccac7b7.6e8119",
+        "step.5.prompt": "ef066fbbaafe.861d2a",
+        "step.5.success": "ef066fbbaafe.192ebb",
+        "case.rest": "d988d31dbe7b.25859b",
+        "case.gap": "777fe6514cac.e58592",
+        "case.burnt": "17ec4d7d075c.891315",
+        "case.flipped": "eb4ec3b8396a.e231b7",
+        "case.four": "8fd14e23d3d6.b908e3",
+        "case.drift": "16051ae98b80.274a7a",
+        "case.short": "33f3032412f1.1c6d1d",
+        "case.two": "fec4e9cbf0ab.5521f3",
+        "case.bright": "c784691cd854.a15b31",
+        "case.easier": "5b85b0698177.352ba4",
+        "case.not-bright": "d0fb40f6f37e.e30201",
+        "controls": "88cd5f3045e3.bc3772",
+        "about": "baef44272a62.09f1f8",
+        "parts": "94ad696b648e.021129",
+        "answer.burnt": "d0b3f2c15a61.51bdb9",
+        "answer.flipped": "897006754936.d1ba2e",
+        "answer.short": "c600591dd53e.6e5833",
+        "answer.two": "3d9d2b674d38.64ee6b",
+        "guide": "79742c0dc434.c146db",
+        "twelve.step.0.labels": "66bac94ed938.e52ffb",
+        "twelve.step.0.narration": "32ff86b85fc6.b0562e",
+        "twelve.step.1.labels": "d78d343dd6e6.18b6cb",
+        "twelve.step.1.narration": "f6d2a8d8d075.6f86a5",
+        "twelve.step.2.labels": "cbf013b5cf6d.b66c1b",
+        "twelve.step.2.narration": "1b9b81ed37d6.b3c9d5",
+        "twelve.step.3.labels": "b9bffd5b6039.002c99",
+        "twelve.step.3.narration": "9d0fcbc924cf.437120",
+        "twelve.step.4.labels": "d863ab380659.a6e544",
+        "twelve.step.4.narration": "1df2f0ae34fe.277a2a",
+        "twelve.step.5.labels": "df967e2282d5.34748f",
+        "twelve.step.5.narration": "e231dccac7b7.59187b",
+        "twelve.step.5.prompt": "ef066fbbaafe.f3797f",
+        "twelve.step.5.success": "ef066fbbaafe.192ebb",
+        "twelve.parts": "7474dff09b7f.c5f906",
+        "twelve.answer.burnt": "531367f55181.c90741",
+        "twelve.answer.flipped": "1668a15412a7.a04f16",
+        "twelve.answer.short": "14f6969832a0.be31cc",
+        "twelve.answer.two": "7863425a2cf1.26ee8f",
+        "twelve.guide": "753a97edbe5b.10b90b",
+        "engineer.step.0.labels": "66bac94ed938.c2b72d",
+        "engineer.step.0.narration": "32ff86b85fc6.9a15da",
+        "engineer.step.1.labels": "b784556d1e00.c74f8a",
+        "engineer.step.1.narration": "f6d2a8d8d075.0143b3",
+        "engineer.step.2.labels": "cbf013b5cf6d.82a14c",
+        "engineer.step.2.narration": "1b9b81ed37d6.44bc39",
+        "engineer.step.3.labels": "b9bffd5b6039.4ca3ba",
+        "engineer.step.3.narration": "9d0fcbc924cf.659fff",
+        "engineer.step.4.labels": "394e73c47933.6c5a2f",
+        "engineer.step.4.narration": "8e3f1019123e.db2c78",
+        "engineer.step.5.labels": "125a6bcb8eb3.c4be0b",
+        "engineer.step.5.narration": "e231dccac7b7.4fc64d",
+        "engineer.step.5.prompt": "ef066fbbaafe.9824fb",
+        "engineer.step.5.success": "ef066fbbaafe.192ebb",
+        "engineer.answer.burnt": "a21c26a2acca.8a5ca5",
+        "engineer.answer.flipped": "1668a15412a7.dd38ea",
+        "engineer.answer.short": "14f6969832a0.fb4da6",
+        "engineer.answer.two": "e85fd7a98b9b.b634bb",
+        "engineer.guide": "ce04fbe3610f.a900b2",
+        "number.driftPerAmp": "353790322fdd"
+      }
+    },
+    "version": 2,
+    "sources": [
+      {
+        "id": "current",
+        "title": "OpenStax University Physics 2 · Electrical Current",
+        "url": "https://openstax.org/books/university-physics-volume-2/pages/9-1-electrical-current",
+        "location": "A simple circuit with a lamp",
+        "accessed": "2026-12-25",
+        "sha256": "072ff74c58fdbe46256b932b763b60c987b674f3139ec0a3660953babb687860",
+        "verified": "397c28f8e5bd",
+        "recheckBy": "2027-12-25"
+      },
+      {
+        "id": "conduction",
+        "title": "OpenStax University Physics 2 · Model of Conduction in Metals",
+        "url": "https://openstax.org/books/university-physics-volume-2/pages/9-2-model-of-conduction-in-metals",
+        "location": "Drift, signal speed and the filament",
+        "accessed": "2026-12-25",
+        "sha256": "32b7ab9f00cfaed643a77079ae9ad4148c065be9c863524a52b9b0ccf72a798c",
+        "verified": "411bb15bea7b",
+        "recheckBy": "2027-12-25"
+      },
+      {
+        "id": "ohm",
+        "title": "OpenStax University Physics 2 · Ohm's Law",
+        "url": "https://openstax.org/books/university-physics-volume-2/pages/9-4-ohms-law",
+        "location": "Current and voltage",
+        "accessed": "2026-12-25",
+        "sha256": "afb4d5c19695ec89b529fe20cf3fd139596634091c4698d4373bf0254b76d815",
+        "verified": "0d7e3a4aae37",
+        "recheckBy": "2027-12-25"
+      },
+      {
+        "id": "power",
+        "title": "OpenStax University Physics 2 · Electrical Energy and Power",
+        "url": "https://openstax.org/books/university-physics-volume-2/pages/9-5-electrical-energy-and-power",
+        "location": "Power in a bulb",
+        "accessed": "2026-12-25",
+        "sha256": "9b339a399897c879aa5699b09e28e247ebc375efb65291690a8e05deb73f93b5",
+        "verified": "21843e1edb65",
+        "recheckBy": "2027-12-25"
+      },
+      {
+        "id": "emf",
+        "title": "OpenStax University Physics 2 · Electromotive Force",
+        "url": "https://openstax.org/books/university-physics-volume-2/pages/10-1-electromotive-force",
+        "location": "Internal resistance",
+        "accessed": "2026-12-25",
+        "sha256": "5b7ff1142ad7e1b0ab78576e8cf984b6cd915a19ab67f79d54aec1af4d9d0dbe",
+        "verified": "295a9594fc20",
+        "recheckBy": "2027-12-25"
+      },
+      {
+        "id": "series",
+        "title": "OpenStax University Physics 2 · Resistors in Series and Parallel",
+        "url": "https://openstax.org/books/university-physics-volume-2/pages/10-2-resistors-in-series-and-parallel",
+        "location": "Current and potential drop",
+        "accessed": "2026-12-25",
+        "sha256": "9fa0ffba7a3247fefae66c7eded3bdfb50e5cd64601e2e3c967d35f76be7ec29",
+        "verified": "a4e0063915f3",
+        "recheckBy": "2027-12-25"
+      },
+      {
+        "id": "safety",
+        "title": "OpenStax University Physics 2 · Household Wiring and Electrical Safety",
+        "url": "https://openstax.org/books/university-physics-volume-2/pages/10-6-household-wiring-and-electrical-safety",
+        "location": "Short circuits",
+        "accessed": "2026-12-25",
+        "sha256": "8145557e3cd270f3ef74ab525668babdf346c92499a317b2f8ffbc317b3066b0",
+        "verified": "e8b0d53a2353",
+        "recheckBy": "2027-12-25"
+      }
+    ],
+    "coverage": [
+      {
+        "title": [
+          "closed",
+          "glow"
+        ],
+        "narration": [
+          "closed",
+          "glow"
+        ],
+        "callout.0": [
+          "closed",
+          "glow",
+          "drawing"
+        ],
+        "callout.1": [
+          "closed",
+          "glow",
+          "drawing"
+        ]
+      },
+      {
+        "title": [
+          "closed",
+          "stop",
+          "same"
+        ],
+        "narration": [
+          "closed",
+          "stop",
+          "same"
+        ],
+        "callout.0": [
+          "closed",
+          "stop",
+          "same",
+          "drawing"
+        ],
+        "callout.1": [
+          "closed",
+          "stop",
+          "same",
+          "drawing"
+        ]
+      },
+      {
+        "title": [
+          "ohm",
+          "rest",
+          "four",
+          "power",
+          "flipped"
+        ],
+        "narration": [
+          "ohm",
+          "rest",
+          "four",
+          "power",
+          "flipped"
+        ],
+        "callout.0": [
+          "ohm",
+          "rest",
+          "four",
+          "power",
+          "flipped",
+          "drawing"
+        ],
+        "callout.1": [
+          "ohm",
+          "rest",
+          "four",
+          "power",
+          "flipped",
+          "drawing"
+        ]
+      },
+      {
+        "title": [
+          "drift",
+          "collide",
+          "signal"
+        ],
+        "narration": [
+          "drift",
+          "collide",
+          "signal"
+        ],
+        "callout.0": [
+          "drift",
+          "collide",
+          "signal",
+          "drawing"
+        ],
+        "callout.1": [
+          "drift",
+          "collide",
+          "signal",
+          "drawing"
+        ]
+      },
+      {
+        "title": [
+          "glow",
+          "collide",
+          "ohm"
+        ],
+        "narration": [
+          "glow",
+          "collide",
+          "ohm"
+        ],
+        "callout.0": [
+          "glow",
+          "collide",
+          "ohm",
+          "drawing"
+        ],
+        "callout.1": [
+          "glow",
+          "collide",
+          "ohm",
+          "drawing"
+        ]
+      },
+      {
+        "title": [
+          "goal",
+          "ohm",
+          "power"
+        ],
+        "narration": [
+          "goal",
+          "ohm",
+          "power"
+        ],
+        "callout.0": [
+          "goal",
+          "ohm",
+          "power",
+          "drawing"
+        ],
+        "callout.1": [
+          "goal",
+          "ohm",
+          "power",
+          "drawing"
+        ],
+        "prompt": [
+          "goal"
+        ],
+        "success": [
+          "goal"
+        ]
+      }
+    ],
+    "cases": [
+      {
+        "id": "rest",
+        "claim": "rest",
+        "step": 2,
+        "variant": "rest",
+        "params": {
+          "view": 0,
+          "cells": 2,
+          "bulbOhm": 10,
+          "open": 0,
+          "burnt": 0,
+          "flipped": 0,
+          "shorted": 0,
+          "two": 0
+        },
+        "basis": "1.5 V × 2 = 3 V. 3 V ÷ 10 Ω = 0.3 A. 3 V × 0.3 A = 0.9 W.",
+        "checks": [
+          {
+            "field": "batteryV",
+            "eq": 3
+          },
+          {
+            "field": "currentA",
+            "eq": 0.3
+          },
+          {
+            "field": "bulbW",
+            "eq": 0.9
+          }
+        ]
+      },
+      {
+        "id": "gap",
+        "claim": "stop",
+        "step": 1,
+        "variant": "rest",
+        "params": {
+          "view": 0,
+          "cells": 2,
+          "bulbOhm": 10,
+          "open": 1,
+          "burnt": 0,
+          "flipped": 0,
+          "shorted": 0,
+          "two": 0
+        },
+        "basis": "An open loop carries nothing.",
+        "checks": [
+          {
+            "field": "currentA",
+            "eq": 0
+          },
+          {
+            "field": "bulbW",
+            "eq": 0
+          }
+        ]
+      },
+      {
+        "id": "burnt",
+        "claim": "stop",
+        "step": 1,
+        "variant": "burnt",
+        "params": {
+          "view": 0,
+          "cells": 2,
+          "bulbOhm": 10,
+          "open": 0,
+          "burnt": 1,
+          "flipped": 0,
+          "shorted": 0,
+          "two": 0
+        },
+        "basis": "A snapped wire leaves the same kind of gap.",
+        "checks": [
+          {
+            "field": "currentA",
+            "eq": 0
+          },
+          {
+            "field": "bulbW",
+            "eq": 0
+          }
+        ]
+      },
+      {
+        "id": "flipped",
+        "claim": "flipped",
+        "step": 2,
+        "variant": "flipped",
+        "params": {
+          "view": 0,
+          "cells": 2,
+          "bulbOhm": 10,
+          "open": 0,
+          "burnt": 0,
+          "flipped": 1,
+          "shorted": 0,
+          "two": 0
+        },
+        "basis": "1.5 V − 1.5 V = 0 V, so nothing flows.",
+        "checks": [
+          {
+            "field": "batteryV",
+            "eq": 0
+          },
+          {
+            "field": "currentA",
+            "eq": 0
+          },
+          {
+            "field": "bulbW",
+            "eq": 0
+          }
+        ]
+      },
+      {
+        "id": "four",
+        "claim": "four",
+        "step": 2,
+        "variant": "four",
+        "params": {
+          "view": 0,
+          "cells": 4,
+          "bulbOhm": 10,
+          "open": 0,
+          "burnt": 0,
+          "flipped": 0,
+          "shorted": 0,
+          "two": 0
+        },
+        "basis": "1.5 V × 4 = 6 V. 6 V ÷ 10 Ω = 0.6 A. 6 V × 0.6 A = 3.6 W.",
+        "checks": [
+          {
+            "field": "batteryV",
+            "eq": 6
+          },
+          {
+            "field": "currentA",
+            "eq": 0.6
+          },
+          {
+            "field": "bulbW",
+            "eq": 3.6
+          }
+        ]
+      },
+      {
+        "id": "drift",
+        "claim": "drift",
+        "step": 3,
+        "variant": "rest",
+        "params": {
+          "view": 1,
+          "cells": 2,
+          "bulbOhm": 10,
+          "open": 0,
+          "burnt": 0,
+          "flipped": 0,
+          "shorted": 0,
+          "two": 0
+        },
+        "basis": "0.3 A ÷ (8.34 × 10²⁸ × 1.602 × 10⁻¹⁹ C × 10⁻⁶ m²) = 2.245 × 10⁻⁵ m/s, or 8.1 cm an hour.",
+        "checks": [
+          {
+            "field": "driftCmH",
+            "eq": 8.1
+          }
+        ]
+      },
+      {
+        "id": "short",
+        "claim": "short",
+        "step": 0,
+        "variant": "short",
+        "params": {
+          "view": 0,
+          "cells": 2,
+          "bulbOhm": 10,
+          "open": 0,
+          "burnt": 0,
+          "flipped": 0,
+          "shorted": 1,
+          "two": 0
+        },
+        "basis": "0.2 Ω × 2 = 0.4 Ω. 3 V ÷ 0.4 Ω = 7.5 A. 3 V × 7.5 A = 22.5 W.",
+        "checks": [
+          {
+            "field": "loopOhm",
+            "eq": 0.4
+          },
+          {
+            "field": "currentA",
+            "eq": 7.5
+          },
+          {
+            "field": "heatW",
+            "eq": 22.5
+          },
+          {
+            "field": "bulbW",
+            "eq": 0
+          }
+        ]
+      },
+      {
+        "id": "two",
+        "claim": "two",
+        "step": 0,
+        "variant": "two",
+        "params": {
+          "view": 0,
+          "cells": 2,
+          "bulbOhm": 10,
+          "open": 0,
+          "burnt": 0,
+          "flipped": 0,
+          "shorted": 0,
+          "two": 1
+        },
+        "basis": "One loop: 3 V ÷ 20 Ω = 0.15 A, and 1.5 V × 0.15 A = 0.225 W. Branches: 3 V ÷ 10 Ω = 0.3 A each, and 3 V × 0.3 A = 0.9 W.",
+        "checks": [
+          {
+            "field": "chainA",
+            "eq": 0.15
+          },
+          {
+            "field": "chainW",
+            "eq": 0.23
+          },
+          {
+            "field": "branchAllA",
+            "eq": 0.6
+          },
+          {
+            "field": "branchW",
+            "eq": 0.9
+          }
+        ]
+      },
+      {
+        "id": "bright",
+        "claim": "goal",
+        "step": 5,
+        "variant": "rest",
+        "params": {
+          "view": 0,
+          "cells": 4,
+          "bulbOhm": 10,
+          "open": 0,
+          "burnt": 0,
+          "flipped": 0,
+          "shorted": 0,
+          "two": 0
+        },
+        "basis": "6 V × 6 V ÷ 10 Ω = 3.6 W.",
+        "checks": [
+          {
+            "field": "bulbW",
+            "eq": 3.6
+          }
+        ],
+        "accepted": true
+      },
+      {
+        "id": "easier",
+        "claim": "goal",
+        "step": 5,
+        "variant": "rest",
+        "params": {
+          "view": 0,
+          "cells": 3,
+          "bulbOhm": 6,
+          "open": 0,
+          "burnt": 0,
+          "flipped": 0,
+          "shorted": 0,
+          "two": 0
+        },
+        "basis": "4.5 V × 4.5 V ÷ 6 Ω = 3.375 W, shown as 3.4.",
+        "checks": [
+          {
+            "field": "bulbW",
+            "eq": 3.4
+          }
+        ],
+        "accepted": true
+      },
+      {
+        "id": "not-bright",
+        "claim": "goal",
+        "step": 5,
+        "variant": "rest",
+        "params": {
+          "view": 0,
+          "cells": 3,
+          "bulbOhm": 10,
+          "open": 0,
+          "burnt": 0,
+          "flipped": 0,
+          "shorted": 0,
+          "two": 0
+        },
+        "basis": "4.5 V × 4.5 V ÷ 10 Ω = 2.025 W, shown as 2.",
+        "checks": [
+          {
+            "field": "bulbW",
+            "eq": 2
+          }
+        ],
+        "accepted": false
+      }
+    ]
+  },
+  "claims": [
+    {
+      "id": "closed",
+      "kind": "sourced",
+      "steps": [
+        0,
+        1
+      ],
+      "text": "A lamp lights only if there is a complete path for the current.",
+      "basis": "The switch in the model is either fully open or fully closed.",
+      "sources": [
+        "current"
+      ],
+      "passages": {
+        "current": "In order for the lamp to light, there must be a complete path for current flow"
+      }
+    },
+    {
+      "id": "stop",
+      "kind": "simulated",
+      "steps": [
+        1
+      ],
+      "text": "With a gap in the loop, no current flows and the bulb gets no power.",
+      "basis": "An open switch and a snapped bulb wire both let nothing through.",
+      "when": "preset",
+      "variant": "burnt",
+      "checks": [
+        {
+          "field": "currentA",
+          "eq": 0
+        },
+        {
+          "field": "bulbW",
+          "eq": 0
+        }
+      ]
+    },
+    {
+      "id": "flipped",
+      "kind": "simulated",
+      "steps": [
+        2
+      ],
+      "text": "A battery turned around cancels one of its neighbours. With two batteries no push is left.",
+      "basis": "1.5 volts minus 1.5 volts.",
+      "when": "preset",
+      "variant": "flipped",
+      "checks": [
+        {
+          "field": "batteryV",
+          "eq": 0
+        },
+        {
+          "field": "currentA",
+          "eq": 0
+        }
+      ]
+    },
+    {
+      "id": "same",
+      "kind": "sourced",
+      "steps": [
+        1
+      ],
+      "text": "The same current flows through each part that is joined one after the other.",
+      "basis": "All beads in one loop move together.",
+      "sources": [
+        "series"
+      ],
+      "passages": {
+        "series": "The same current flows through each resistor in series"
+      }
+    },
+    {
+      "id": "ohm",
+      "kind": "sourced",
+      "steps": [
+        2,
+        4,
+        5
+      ],
+      "text": "The current grows in step with the push, and falls when the resistance rises.",
+      "basis": "The model keeps the bulb's resistance fixed.",
+      "sources": [
+        "ohm"
+      ],
+      "passages": {
+        "ohm": "directly proportional to the voltage V applied to it"
+      }
+    },
+    {
+      "id": "rest",
+      "kind": "simulated",
+      "steps": [
+        2
+      ],
+      "text": "Batteries of 1.5 volts each push 0.3 amperes through a bulb of 10 ohms, which gets 0.9 watts from two of them.",
+      "basis": "3 volts divided by 10 ohms, times 3 volts.",
+      "when": "preset",
+      "variant": "rest",
+      "checks": [
+        {
+          "field": "batteryV",
+          "eq": 3
+        },
+        {
+          "field": "currentA",
+          "eq": 0.3
+        },
+        {
+          "field": "bulbW",
+          "eq": 0.9
+        }
+      ]
+    },
+    {
+      "id": "four",
+      "kind": "simulated",
+      "steps": [
+        2
+      ],
+      "text": "A fourth battery doubles the push of two, to 6 volts. The bulb then gets 3.6 watts.",
+      "basis": "6 volts times 0.6 amperes.",
+      "when": "preset",
+      "variant": "four",
+      "checks": [
+        {
+          "field": "batteryV",
+          "eq": 6
+        },
+        {
+          "field": "currentA",
+          "eq": 0.6
+        },
+        {
+          "field": "bulbW",
+          "eq": 3.6
+        }
+      ]
+    },
+    {
+      "id": "drift",
+      "kind": "simulated",
+      "steps": [
+        3
+      ],
+      "text": "In this wire the electrons drift about 8 centimetres an hour.",
+      "basis": "Copper with 8.34 × 10²⁸ free electrons in a cubic metre and a wire of 1 square millimetre give 26.9 centimetres an hour for each ampere.",
+      "when": "preset",
+      "variant": "rest",
+      "checks": [
+        {
+          "field": "driftCmH",
+          "min": 8,
+          "max": 8.2
+        }
+      ]
+    },
+    {
+      "id": "collide",
+      "kind": "sourced",
+      "steps": [
+        3,
+        4
+      ],
+      "text": "Electrons zigzag, bump into atoms and drift through the wire.",
+      "basis": "The drawing shows far fewer and larger particles than a real wire has.",
+      "sources": [
+        "conduction"
+      ],
+      "passages": {
+        "conduction": "the electrons move in a zig-zag fashion and drift through the wire"
+      }
+    },
+    {
+      "id": "signal",
+      "kind": "sourced",
+      "steps": [
+        3
+      ],
+      "text": "The push travels at nearly the speed of light, while the charges themselves move slowly.",
+      "basis": "The model switches the whole loop at once.",
+      "sources": [
+        "conduction"
+      ],
+      "passages": {
+        "conduction": "an electrical shock wave moving through the system at nearly the speed of light"
+      }
+    },
+    {
+      "id": "glow",
+      "kind": "sourced",
+      "steps": [
+        0,
+        4
+      ],
+      "text": "Energy from the current heats the thin wire of the bulb until it glows.",
+      "basis": "The brightness drawn follows the power in the bulb.",
+      "sources": [
+        "conduction"
+      ],
+      "passages": {
+        "conduction": "so that the filament glows"
+      }
+    },
+    {
+      "id": "goal",
+      "kind": "simulated",
+      "steps": [
+        5
+      ],
+      "text": "The bulb gets at least 3 watts with four batteries, or with an easier bulb and more push.",
+      "basis": "Power is the push times the current.",
+      "when": "success",
+      "checks": [
+        {
+          "field": "bulbW",
+          "min": 3
+        },
+        {
+          "field": "two",
+          "eq": 0
+        }
+      ]
+    },
+    {
+      "id": "power",
+      "kind": "sourced",
+      "steps": [
+        2,
+        5
+      ],
+      "text": "More push raises the power of a bulb by more than you might expect, because the push counts twice.",
+      "basis": "Power is the push squared, divided by the resistance.",
+      "sources": [
+        "power"
+      ],
+      "passages": {
+        "power": "the effect of applying a higher voltage is perhaps greater than expected"
+      }
+    },
+    {
+      "id": "short",
+      "kind": "simulated",
+      "steps": [
+        0
+      ],
+      "text": "With a bare wire past the bulb, the model gives 7.5 amperes and 22.5 watts of heat.",
+      "basis": "Two batteries with 0.2 ohms each inside, and nothing else in the loop.",
+      "when": "preset",
+      "variant": "short",
+      "checks": [
+        {
+          "field": "currentA",
+          "eq": 7.5
+        },
+        {
+          "field": "heatW",
+          "eq": 22.5
+        },
+        {
+          "field": "bulbW",
+          "eq": 0
+        }
+      ]
+    },
+    {
+      "id": "short-source",
+      "kind": "sourced",
+      "steps": [
+        0
+      ],
+      "text": "A short circuit is a path of low resistance between the ends of a battery. It can start a fire.",
+      "basis": "The model leaves out the small resistance inside batteries until nothing else is in the loop.",
+      "sources": [
+        "safety",
+        "emf"
+      ],
+      "passages": {
+        "safety": "a low-resistance path between terminals of a voltage source",
+        "emf": "The amount of resistance to the flow of current within the voltage source is called the internal resistance"
+      }
+    },
+    {
+      "id": "two",
+      "kind": "simulated",
+      "steps": [
+        0
+      ],
+      "text": "Two bulbs in one loop get 0.23 watts each. In two branches they get 0.9 watts each.",
+      "basis": "1.5 volts times 0.15 amperes, against 3 volts times 0.3 amperes.",
+      "when": "preset",
+      "variant": "two",
+      "checks": [
+        {
+          "field": "chainW",
+          "eq": 0.23
+        },
+        {
+          "field": "chainA",
+          "eq": 0.15
+        },
+        {
+          "field": "branchW",
+          "eq": 0.9
+        },
+        {
+          "field": "branchAllA",
+          "eq": 0.6
+        }
+      ]
+    },
+    {
+      "id": "two-source",
+      "kind": "sourced",
+      "steps": [
+        0
+      ],
+      "text": "Bulbs in separate branches each get the full push.",
+      "basis": "Both boards use the same two batteries.",
+      "sources": [
+        "series"
+      ],
+      "passages": {
+        "series": "The potential drop across each resistor in parallel is the same"
+      }
+    },
+    {
+      "id": "drawing",
+      "kind": "illustrative",
+      "steps": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "text": "The electrons are drawn far larger, fewer and faster than life.",
+      "basis": "Their drawn speed grows with the current. Real ones are much too small to see."
+    }
+  ]
+}

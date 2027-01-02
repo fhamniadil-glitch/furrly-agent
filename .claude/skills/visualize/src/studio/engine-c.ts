@@ -1,0 +1,61 @@
+// Stable v4 entry point. Implementations import their siblings directly.
+export {
+  MONOCHROME_TOKENS,
+  ACCENT_TOKENS,
+  type MonochromeKey,
+  type AccentKey,
+  type StudioTheme,
+  type TactilePalette,
+  type ThemePalette,
+  THEME_PALETTES,
+} from "../engines/diagram/theme.ts";
+export {
+  type Point2D,
+  type Rect2D,
+  type SpringState,
+  type CameraState,
+  type Size2D,
+  type ProjectedPoint,
+  snapToGrid,
+  stepSpring,
+  logicalToViewport,
+  viewportToLogical,
+} from "../engines/diagram/motion.ts";
+export {
+  type PortSide,
+  type ResolvedPortSide,
+  type RouteOrthogonalOptions,
+  type RoutedOrthogonalPath,
+  segmentIntersectsRect,
+  buildRoundedOrthogonalPath,
+  samplePolyline,
+  type CubicBezierCurve,
+  sampleCubicBezier,
+  buildArcBezier,
+  computeLiftArcOffset,
+  type FlowPipeGeometry,
+  formatFlowPipeLabel,
+  computeFlowPipeGeometry,
+  routeOrthogonal,
+} from "../engines/diagram/routing.ts";
+export {
+  type CameraPreset,
+  type EditorialStageOptions,
+  type ZoneSpec,
+  type NodeSpec,
+  type ArrayCellSpec,
+  type ArrayRowSpec,
+  type ConnectorSpec,
+  type PacketSpec,
+  type StripItemSpec,
+  type StripSpec,
+  type TrackTileSpec,
+  type TrackSpec,
+  type ArcLinkSpec,
+  type StageNodeSpec,
+  type FlowPipeSpec,
+  type EditorialStage,
+} from "../engines/diagram/types.ts";
+export {
+  createEditorialStage,
+} from "../engines/diagram/stage.ts";

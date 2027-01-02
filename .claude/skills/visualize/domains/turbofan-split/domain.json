@@ -1,0 +1,36 @@
+{
+  "schema": "visualize.domain/1",
+  "id": "turbofan-split",
+  "title": "Turbofan Bypass Thrust Split (Teaching Curve)",
+  "discipline": "aerospace",
+  "version": "1.0.0",
+  "owner": "visualize-core",
+  "license": "MIT",
+  "scope": "Rounded whole-percent fan vs. core thrust split along the lesson teaching curve for bypass ratios 1..10 at 90% throttle.",
+  "assumptions": [
+    "Simplified pedagogical bypass-ratio thrust-split curve at sea-level static 90% throttle",
+    "Fan and core thrust percentages sum to 100%"
+  ],
+  "limits": [
+    "Teaching curve only; does not validate real turbine cycle thermodynamics across altitude, Mach number, or nacelle drag",
+    "Whole-percent rounding hides sub-percent nozzle and bleed-air losses"
+  ],
+  "units": {
+    "bypassRatio": "ratio",
+    "throttlePct": "%",
+    "fanPushPct": "%",
+    "corePushPct": "%"
+  },
+  "terminology": [
+    { "term": "Bypass ratio", "definition": "Ratio of mass flow rate through the bypass fan duct to mass flow rate entering the engine core." },
+    { "term": "Fan thrust share", "definition": "Percentage of net thrust contributed by the cold bypass stream." }
+  ],
+  "misconceptions": [
+    { "myth": "The hot combustion core provides most of a modern airliner's thrust", "correction": "At high bypass ratios (8..10), roughly 80%+ of net thrust comes from the cold fan stream." },
+    { "myth": "A teaching curve matches every real engine at cruise", "correction": "Real thrust split varies with flight Mach number, altitude, fan pressure ratio, and turbine inlet temperature." }
+  ],
+  "adversarialFaults": [
+    { "id": "swapped-fan-core", "description": "Swaps fanPushPct and corePushPct" },
+    { "id": "non-conserved-split", "description": "Fan and core percentages fail to sum to 100%" }
+  ]
+}

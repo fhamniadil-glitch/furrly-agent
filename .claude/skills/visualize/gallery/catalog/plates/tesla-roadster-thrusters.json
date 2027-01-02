@@ -1,0 +1,23 @@
+{
+  "slug": "tesla-roadster-thrusters",
+  "title": "A Tesla Roadster thruster concept",
+  "summary": "A concept car that hangs upside down on fan suction under a sealed skirt, then hops on cold-gas thrusters fed by composite tanks.",
+  "prompt": "explore a Tesla Roadster concept with suction fans and cold-gas thrusters",
+  "wing": "machines",
+  "shelf": "automotive",
+  "stage": "3d",
+  "variants": [
+    "Inverted ceiling",
+    "Thruster hop"
+  ],
+  "voiced": true,
+  "lesson": "lessons/tesla-roadster-thrusters.html",
+  "preview": "previews/tesla-roadster-thrusters.webp",
+  "author": {
+    "name": "Visualize",
+    "github": "Aaryan1524"
+  },
+  "source": "curated",
+  "added": "2026-12-04",
+  "order": 6
+}

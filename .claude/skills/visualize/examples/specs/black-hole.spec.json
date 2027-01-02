@@ -1,0 +1,2919 @@
+{
+  "schema": "visualize.spec/1",
+  "schemaVersion": "1.0",
+  "id": "black-hole",
+  "title": "What a Black Hole Does",
+  "about": "See light, time and an explorer near a black hole.",
+  "intent": "explain",
+  "domain": "general",
+  "engine": "A",
+  "mode": "interactive",
+  "themeDefault": "dark",
+  "requiredCapabilities": [
+    "expressions-v1",
+    "visual-plan-v1",
+    "custom-scene-v1",
+    "what-ifs-v1",
+    "comparisons-v1",
+    "depths-v1",
+    "session-v1",
+    "evidence-v2"
+  ],
+  "mechanism": {
+    "source": "glowing gas",
+    "field": "gravity of a still black hole",
+    "effect": "bent light and slow time",
+    "viewer": "far away"
+  },
+  "visual": {
+    "shortTitle": "Black hole",
+    "question": "What does a black hole do to light, time and anything that falls in?",
+    "view": "scene",
+    "strategy": "literal",
+    "why": "Following real light paths shows why it looks the way it does, which a flat drawing cannot.",
+    "alternatives": [
+      {
+        "strategy": "mathematical",
+        "reason": "A curved grid shows warped space but hides what you would see."
+      }
+    ],
+    "scene": {
+      "cameras": [
+        "hero",
+        "front",
+        "versus"
+      ],
+      "reads": [
+        "view",
+        "aimX",
+        "bendPct",
+        "gasPct",
+        "massSuns",
+        "clockR",
+        "clockRate",
+        "farHours",
+        "stretchX",
+        "giant",
+        "giantStretchX"
+      ]
+    },
+    "experiment": {
+      "control": "clockR",
+      "observe": "farHours"
+    }
+  },
+  "entities": [
+    {
+      "id": "edge",
+      "kind": "boundary",
+      "label": "Event horizon",
+      "description": "The real edge. Nothing that crosses it comes back.",
+      "props": {
+        "metric": "radiusKm"
+      }
+    },
+    {
+      "id": "disk",
+      "kind": "stage",
+      "label": "Hot gas",
+      "description": "Gas circling the hole. The left side comes towards you, so it looks brighter."
+    },
+    {
+      "id": "arch",
+      "kind": "stage",
+      "label": "Arch",
+      "description": "The back of the gas ring. Its light bends over the top to reach you."
+    },
+    {
+      "id": "shadow",
+      "kind": "stage",
+      "label": "Dark patch",
+      "description": "Where no light reaches you. It is wider than the hole itself."
+    },
+    {
+      "id": "beam",
+      "kind": "stage",
+      "label": "Beam of light",
+      "description": "One beam that you can aim. The dots show which way it flies.",
+      "props": {
+        "metric": "turnDeg"
+      }
+    },
+    {
+      "id": "beams",
+      "kind": "stage",
+      "label": "Other beams",
+      "description": "Beams aimed at other distances, for comparison."
+    },
+    {
+      "id": "near_clock",
+      "kind": "stage",
+      "label": "Gold clock",
+      "description": "Hovers close to the black hole and runs slow.",
+      "props": {
+        "metric": "farHours"
+      }
+    },
+    {
+      "id": "far_clock",
+      "kind": "stage",
+      "label": "Silver clock",
+      "description": "Far away, where gravity is weak."
+    },
+    {
+      "id": "explorer",
+      "kind": "stage",
+      "label": "Explorer",
+      "description": "Falls in feet first. Drawn far larger than life.",
+      "props": {
+        "metric": "stretchX"
+      }
+    },
+    {
+      "id": "giant",
+      "kind": "stage",
+      "label": "Giant black hole",
+      "description": "The one at the centre of our galaxy, drawn at the same size."
+    }
+  ],
+  "relationships": [
+    {
+      "from": "shadow",
+      "to": "edge",
+      "kind": "surrounds",
+      "label": "hides"
+    },
+    {
+      "from": "disk",
+      "to": "arch",
+      "kind": "drives",
+      "label": "lights"
+    },
+    {
+      "from": "edge",
+      "to": "beam",
+      "kind": "drives",
+      "label": "bends"
+    },
+    {
+      "from": "edge",
+      "to": "near_clock",
+      "kind": "drives",
+      "label": "slows"
+    },
+    {
+      "from": "edge",
+      "to": "explorer",
+      "kind": "drives",
+      "label": "pulls"
+    }
+  ],
+  "parameters": [
+    {
+      "id": "aimX",
+      "label": "Aim of the beam",
+      "min": 1,
+      "max": 6,
+      "step": 0.1,
+      "default": 5,
+      "unit": "",
+      "showWhen": "view == 1"
+    },
+    {
+      "id": "clockR",
+      "label": "Clock distance",
+      "min": 1.1,
+      "max": 2,
+      "step": 0.1,
+      "default": 2,
+      "unit": "",
+      "showWhen": "view != 1 && giant == 0"
+    },
+    {
+      "id": "massSuns",
+      "label": "Mass in Suns",
+      "min": 1,
+      "max": 10,
+      "step": 1,
+      "default": 10,
+      "unit": "",
+      "showWhen": "giant == 0"
+    },
+    {
+      "id": "bendPct",
+      "label": "Light bending",
+      "min": 0,
+      "max": 100,
+      "step": 10,
+      "default": 100,
+      "unit": "%",
+      "showWhen": "view != 1 && giant == 0"
+    },
+    {
+      "id": "gasPct",
+      "label": "Gas",
+      "min": 0,
+      "max": 100,
+      "step": 100,
+      "default": 100,
+      "unit": "%",
+      "slider": false
+    },
+    {
+      "id": "view",
+      "label": "What is drawn",
+      "min": 0,
+      "max": 5,
+      "step": 1,
+      "default": 0,
+      "unit": "",
+      "slider": false
+    },
+    {
+      "id": "giant",
+      "label": "Show the giant",
+      "min": 0,
+      "max": 1,
+      "step": 1,
+      "default": 0,
+      "unit": "",
+      "slider": false
+    }
+  ],
+  "model": {
+    "id": "physics/black-hole-teaching",
+    "version": "1.0.0",
+    "assumptions": [
+      "The black hole does not spin and has no charge.",
+      "You look from very far away.",
+      "The clock hovers in one place.",
+      "The explorer is 2 metres tall and falls feet first.",
+      "The gas is a thin flat ring from 3 to 7.5 edge distances."
+    ],
+    "equations": [
+      {
+        "id": "radiusKm",
+        "label": "Centre to edge",
+        "unit": "km",
+        "expr": "round(kmPerSun * massSuns, 2)"
+      },
+      {
+        "id": "widthKm",
+        "label": "Edge to edge",
+        "unit": "km",
+        "readout": false,
+        "expr": "round(2 * radiusKm)"
+      },
+      {
+        "id": "shadowX",
+        "label": "Dark patch compared with the hole",
+        "unit": "x",
+        "readout": false,
+        "expr": "round(catchAim, 1)"
+      },
+      {
+        "id": "closeness",
+        "label": "How close the beam is aimed",
+        "unit": "",
+        "readout": false,
+        "expr": "catchAim / max(aimX, catchAim)"
+      },
+      {
+        "id": "turnRad",
+        "label": "Turn of the beam",
+        "unit": "rad",
+        "readout": false,
+        "expr": "aimX <= catchAim ? fullTurn : min(fullTurn, closeness * (fit1 + closeness * (fit2 + closeness * (fit3 + closeness * fit4))) - log(1 - closeness))"
+      },
+      {
+        "id": "turnDeg",
+        "label": "Beam turns by",
+        "unit": "°",
+        "readout": false,
+        "expr": "round(turnRad * degPerRad)"
+      },
+      {
+        "id": "aboveKm",
+        "label": "Height above the edge",
+        "unit": "km",
+        "readout": false,
+        "expr": "round(radiusKm * (clockR - 1), 3)"
+      },
+      {
+        "id": "clockRate",
+        "label": "Speed of the gold clock",
+        "unit": "x",
+        "readout": false,
+        "expr": "round(sqrt(aboveKm / (aboveKm + radiusKm)), 4)"
+      },
+      {
+        "id": "farHours",
+        "label": "One hour there lasts",
+        "unit": "h",
+        "expr": "round(oneHour / clockRate, 2)"
+      },
+      {
+        "id": "stretchX",
+        "label": "Pull apart at the edge",
+        "unit": "x",
+        "readout": false,
+        "expr": "round(lightKmS * lightKmS * bodyKm / (gravityKmS2 * radiusKm * radiusKm))"
+      },
+      {
+        "id": "glowPct",
+        "label": "Glow from the gas",
+        "unit": "%",
+        "readout": false,
+        "expr": "gasPct"
+      },
+      {
+        "id": "archPct",
+        "label": "Light in the arch",
+        "unit": "%",
+        "readout": false,
+        "expr": "glowPct"
+      },
+      {
+        "id": "massNow",
+        "label": "Mass in Suns",
+        "unit": "",
+        "readout": false,
+        "expr": "massSuns"
+      },
+      {
+        "id": "giantMassNow",
+        "label": "Mass of the giant in Suns",
+        "unit": "",
+        "readout": false,
+        "expr": "giantMass"
+      },
+      {
+        "id": "giantRadiusKm",
+        "label": "Centre to edge of the giant",
+        "unit": "km",
+        "readout": false,
+        "expr": "round(kmPerSun * giantMass)"
+      },
+      {
+        "id": "giantStretchX",
+        "label": "Pull apart at the giant's edge",
+        "unit": "x",
+        "readout": false,
+        "expr": "round(lightKmS * lightKmS * bodyKm / (gravityKmS2 * giantRadiusKm * giantRadiusKm), 4)"
+      },
+      {
+        "id": "giantFarHours",
+        "label": "One hour near the giant",
+        "unit": "h",
+        "readout": false,
+        "expr": "farHours"
+      }
+    ],
+    "constants": [
+      {
+        "id": "kmPerSun",
+        "label": "Centre to edge for each Sun of mass",
+        "value": 2.95,
+        "unit": "km"
+      },
+      {
+        "id": "catchAim",
+        "label": "Closest aim that escapes, in edge distances",
+        "value": 2.598,
+        "unit": ""
+      },
+      {
+        "id": "fullTurn",
+        "label": "Largest turn shown",
+        "value": 6.2832,
+        "unit": "rad"
+      },
+      {
+        "id": "degPerRad",
+        "label": "Degrees in a radian",
+        "value": 57.2958,
+        "unit": "°"
+      },
+      {
+        "id": "fit1",
+        "label": "Bend fit, first term",
+        "value": -0.2302,
+        "unit": ""
+      },
+      {
+        "id": "fit2",
+        "label": "Bend fit, second term",
+        "value": -0.1795,
+        "unit": ""
+      },
+      {
+        "id": "fit3",
+        "label": "Bend fit, third term",
+        "value": 0.3673,
+        "unit": ""
+      },
+      {
+        "id": "fit4",
+        "label": "Bend fit, fourth term",
+        "value": -0.35,
+        "unit": ""
+      },
+      {
+        "id": "oneHour",
+        "label": "One hour on the gold clock",
+        "value": 1,
+        "unit": "h"
+      },
+      {
+        "id": "lightKmS",
+        "label": "Speed of light",
+        "value": 300000,
+        "unit": "km/s"
+      },
+      {
+        "id": "bodyKm",
+        "label": "Height of the explorer",
+        "value": 0.002,
+        "unit": "km"
+      },
+      {
+        "id": "gravityKmS2",
+        "label": "Gravity on Earth",
+        "value": 0.0098,
+        "unit": "km/s²"
+      },
+      {
+        "id": "giantMass",
+        "label": "Mass of the giant",
+        "value": 4000000,
+        "unit": ""
+      }
+    ],
+    "provenance": {
+      "kind": "illustrative",
+      "disclosure": "Textbook formulas for a black hole that does not spin."
+    },
+    "limits": [
+      "Real black holes spin, which shifts the dark patch and the gas.",
+      "The colours of the gas are chosen for clarity. Real gas this hot shines mostly in X-rays.",
+      "The beam, clocks and explorer are drawn on top of the picture, so their own light is not bent."
+    ]
+  },
+  "variants": [
+    {
+      "name": "rest",
+      "label": "Black hole",
+      "defaults": {
+        "clockR": 2,
+        "massSuns": 10,
+        "gasPct": 100,
+        "giant": 0
+      }
+    },
+    {
+      "name": "close",
+      "label": "Closer clock",
+      "defaults": {
+        "clockR": 1.1,
+        "massSuns": 10,
+        "gasPct": 100,
+        "giant": 0
+      }
+    },
+    {
+      "name": "sun",
+      "label": "One Sun",
+      "defaults": {
+        "clockR": 2,
+        "massSuns": 1,
+        "gasPct": 100,
+        "giant": 0
+      }
+    },
+    {
+      "name": "nogas",
+      "label": "No gas",
+      "defaults": {
+        "clockR": 2,
+        "massSuns": 10,
+        "gasPct": 0,
+        "giant": 0
+      }
+    },
+    {
+      "name": "giant",
+      "label": "Giant",
+      "defaults": {
+        "clockR": 2,
+        "massSuns": 10,
+        "gasPct": 100,
+        "giant": 1
+      }
+    }
+  ],
+  "whatIfs": [
+    {
+      "id": "closer",
+      "question": "What if the clock goes closer?",
+      "asks": [
+        "the clock goes closer",
+        "the clock is closer",
+        "you move the clock closer",
+        "i move the clock closer",
+        "you go closer",
+        "i go closer",
+        "i hover near the edge",
+        "you hover near the edge",
+        "i get close to it",
+        "you stay close to it"
+      ],
+      "set": {
+        "clockR": 1.1
+      },
+      "variant": "close",
+      "chain": [
+        {
+          "observe": "aboveKm",
+          "part": "near_clock",
+          "moves": "down",
+          "text": "The clock now hovers just above the edge, where gravity is far stronger."
+        },
+        {
+          "observe": "clockRate",
+          "part": "near_clock",
+          "moves": "down",
+          "text": "Stronger gravity slows the clock down even more."
+        },
+        {
+          "observe": "farHours",
+          "part": "far_clock",
+          "moves": "up",
+          "text": "So more time passes far away during each hour there."
+        }
+      ],
+      "note": "To hover there you would need an engine far stronger than any we can build.",
+      "callouts": [
+        {
+          "target": "near_clock",
+          "label": "Slower here"
+        },
+        {
+          "target": "far_clock",
+          "label": "Far away, not to scale"
+        }
+      ]
+    },
+    {
+      "id": "sun",
+      "question": "What if it weighed as much as the Sun?",
+      "asks": [
+        "it weighed as much as the sun",
+        "the sun became a black hole",
+        "the sun turned into a black hole",
+        "our sun was a black hole",
+        "it is as heavy as the sun",
+        "it had the mass of the sun",
+        "it was lighter",
+        "it weighs less"
+      ],
+      "set": {
+        "massSuns": 1
+      },
+      "variant": "sun",
+      "chain": [
+        {
+          "observe": "radiusKm",
+          "part": "edge",
+          "moves": "down",
+          "text": "The edge shrinks with the mass, to a ball about 6 kilometres wide. The dashed ring shows the old dark patch."
+        },
+        {
+          "observe": "stretchX",
+          "part": "explorer",
+          "moves": "up",
+          "text": "At the edge you are now much closer to the centre, so your feet and head are pulled apart harder."
+        }
+      ],
+      "note": "The Sun is too light to become one. If it did, Earth would keep its orbit, because the pull this far out would be the same."
+    },
+    {
+      "id": "no-gas",
+      "question": "What if there is no gas?",
+      "asks": [
+        "there is no gas",
+        "there was no gas",
+        "you take the gas away",
+        "i take the gas away",
+        "the gas is gone",
+        "the disk is gone",
+        "there is no disk",
+        "it has nothing around it"
+      ],
+      "set": {
+        "gasPct": 0
+      },
+      "variant": "nogas",
+      "chain": [
+        {
+          "observe": "glowPct",
+          "part": "disk",
+          "moves": "down",
+          "text": "The hole makes no light of its own, so the glow goes out."
+        },
+        {
+          "observe": "archPct",
+          "part": "arch",
+          "moves": "down",
+          "text": "With no glowing ring there is no arch either. Only the stars behind it look bent."
+        }
+      ],
+      "note": "Black holes with no gas around them are dark like this, so they are very hard to find."
+    }
+  ],
+  "comparisons": [
+    {
+      "id": "giant",
+      "question": "How is a giant black hole different?",
+      "asks": [
+        "compare it with a giant one",
+        "compare it to a giant black hole",
+        "compare it with a bigger one",
+        "what about a giant black hole",
+        "what about a supermassive black hole",
+        "what about the one in our galaxy",
+        "show a bigger black hole",
+        "how is a big one different"
+      ],
+      "set": {
+        "giant": 1
+      },
+      "variant": "giant",
+      "camera": "versus",
+      "callouts": [
+        {
+          "target": "shadow",
+          "label": "Small hole"
+        },
+        {
+          "target": "giant",
+          "label": "4 million Suns"
+        }
+      ],
+      "a": "Small",
+      "b": "Giant",
+      "rows": [
+        {
+          "label": "Mass in Suns",
+          "a": "massNow",
+          "b": "giantMassNow",
+          "text": "The giant sits at the centre of our galaxy."
+        },
+        {
+          "label": "Centre to edge",
+          "a": "radiusKm",
+          "b": "giantRadiusKm",
+          "text": "The edge grows in step with the mass."
+        },
+        {
+          "label": "Pull apart at the edge",
+          "a": "stretchX",
+          "b": "giantStretchX",
+          "wins": "b",
+          "better": "low",
+          "text": "In units of your weight on Earth. At the giant's edge, feet and head feel almost the same pull."
+        },
+        {
+          "label": "One hour there lasts",
+          "a": "farHours",
+          "b": "giantFarHours",
+          "text": "Two edge distances from the centre, time slows by the same share for both."
+        }
+      ],
+      "verdicts": [
+        {
+          "text": "You would be torn apart before you reached the small one, and could cross the giant's edge in one piece."
+        }
+      ],
+      "note": "Both are drawn the same size. The giant is really 400,000 times wider."
+    }
+  ],
+  "learningLoop": {
+    "observe": "One hour on the gold clock lasts 1.41 hours far away. It hovers 2 edge distances from the centre.",
+    "predict": "Now the clock goes down to 1.1 edge distances, just above the edge. Decide what happens before you see it.",
+    "predictChoice": {
+      "prompt": "The clock drops from 2 edge distances to 1.1. How long does one hour there last far away?",
+      "options": [
+        "Still about 1.4 hours",
+        "About 3.3 hours",
+        "Forever, because time stops"
+      ],
+      "correctIndex": 1,
+      "whyNot": [
+        "Gravity gets stronger the closer you are, so the clock has to slow down further.",
+        null,
+        "Time there slows without limit only at the edge itself. The clock is still just above it."
+      ],
+      "explanation": "It lasts 3.32 hours. The clock runs at less than a third of its normal speed."
+    },
+    "manipulate": "Set Clock distance to 1.5 in Tune, then to 1.1. Watch both clocks.",
+    "discover": "One hour lasts 1.41 hours at 2, then 1.73 at 1.5 and 3.32 at 1.1. The last bit matters most.",
+    "explain": "Gravity slows time, and it grows quickly as you get near the edge. Far away, clocks run as usual.",
+    "test": "Make one hour on the gold clock last at least 2 hours far away. Use Clock distance in Tune.",
+    "transfer": "Now the explorer falls towards the giant at the centre of our galaxy, which weighs as much as 4 million Suns.",
+    "transferChoice": {
+      "prompt": "The giant is 400,000 times heavier. What happens to the explorer at its edge?",
+      "options": [
+        "The stretching is far worse",
+        "There is almost no stretching",
+        "It is exactly the same"
+      ],
+      "correctIndex": 1,
+      "whyNot": [
+        "It is heavier, but its edge is also 400,000 times further from the centre. Distance wins.",
+        null,
+        "The edge is much further from the centre, so feet and head feel nearly the same pull."
+      ],
+      "explanation": "The pull apart is about 0.0001 times your weight on Earth. You would not feel it."
+    }
+  },
+  "learningChecks": {
+    "version": 1,
+    "stages": {
+      "observe": "here",
+      "predict": "close",
+      "manipulate": "third",
+      "discover": "third",
+      "explain": "close-again",
+      "test": "half",
+      "transfer": "at-giant"
+    },
+    "scenarios": [
+      {
+        "id": "here",
+        "step": "Clocks run slow down there",
+        "preset": "rest",
+        "checks": [
+          {
+            "field": "farHours",
+            "eq": 1.41,
+            "unit": "h"
+          }
+        ]
+      },
+      {
+        "id": "close",
+        "step": "Clocks run slow down there",
+        "preset": "close",
+        "before": "here",
+        "checks": [
+          {
+            "field": "farHours",
+            "eq": 3.32,
+            "unit": "h"
+          }
+        ],
+        "choiceChecks": [
+          "farHours < 1.5",
+          "farHours > 3 && farHours < 3.6",
+          "farHours > 1000"
+        ]
+      },
+      {
+        "id": "third",
+        "step": "Clocks run slow down there",
+        "preset": "rest",
+        "params": {
+          "clockR": 1.5
+        },
+        "checks": [
+          {
+            "field": "farHours",
+            "eq": 1.73,
+            "unit": "h"
+          }
+        ]
+      },
+      {
+        "id": "close-again",
+        "step": "Clocks run slow down there",
+        "preset": "close",
+        "checks": [
+          {
+            "field": "clockRate",
+            "eq": 0.3015,
+            "unit": "x"
+          },
+          {
+            "field": "farHours",
+            "eq": 3.32,
+            "unit": "h"
+          }
+        ]
+      },
+      {
+        "id": "half",
+        "step": "Make time run at half speed",
+        "preset": "rest",
+        "params": {
+          "clockR": 1.3
+        },
+        "checks": [
+          {
+            "field": "farHours",
+            "eq": 2.08,
+            "unit": "h"
+          }
+        ],
+        "accepted": true
+      },
+      {
+        "id": "not-half",
+        "step": "Make time run at half speed",
+        "preset": "rest",
+        "params": {
+          "clockR": 1.4
+        },
+        "checks": [
+          {
+            "field": "farHours",
+            "eq": 1.87,
+            "unit": "h"
+          }
+        ],
+        "accepted": false
+      },
+      {
+        "id": "at-giant",
+        "step": "Falling in stretches you",
+        "preset": "giant",
+        "before": "here",
+        "checks": [
+          {
+            "field": "giantStretchX",
+            "eq": 0.0001,
+            "unit": "x"
+          },
+          {
+            "field": "giantRadiusKm",
+            "eq": 11800000,
+            "unit": "km"
+          }
+        ],
+        "choiceChecks": [
+          "giantStretchX > stretchX",
+          "giantStretchX < 0.01",
+          "giantStretchX == stretchX"
+        ]
+      }
+    ]
+  },
+  "depths": [
+    {
+      "id": "twelve",
+      "label": "Age 12",
+      "asks": [
+        "explain it like i am twelve",
+        "explain it like i m twelve",
+        "explain it like i m 12",
+        "explain it like i am 12",
+        "explain it to a twelve year old",
+        "explain it simply",
+        "explain it more simply",
+        "make it simpler",
+        "simpler",
+        "explain it to a kid",
+        "explain it like i m a kid",
+        "explain it like i m five",
+        "explain it like i m ten"
+      ],
+      "avoid": [
+        "radius",
+        "mass",
+        "geodesic",
+        "relativity",
+        "tidal",
+        "photon",
+        "accretion",
+        "singularity",
+        "dilation",
+        "lensing",
+        "spacetime"
+      ],
+      "sentenceWords": 16,
+      "units": [
+        "%",
+        "km",
+        "x",
+        "h",
+        "°",
+        "rad",
+        ""
+      ],
+      "labels": {
+        "aimX": "Aim of the beam",
+        "bendPct": "Light bending",
+        "clockR": "Clock distance",
+        "massSuns": "Weight in Suns",
+        "rest": "Black hole",
+        "close": "Closer clock",
+        "sun": "One Sun",
+        "nogas": "No gas",
+        "giant": "Giant",
+        "radiusKm": "Centre to edge",
+        "turnDeg": "Beam turns by",
+        "farHours": "One hour there lasts",
+        "aboveKm": "Height above the edge",
+        "clockRate": "Speed of the gold clock",
+        "stretchX": "Pull apart at the edge",
+        "glowPct": "Glow from the gas",
+        "archPct": "Light in the arch"
+      },
+      "parts": {
+        "edge": {
+          "label": "Event horizon",
+          "description": "The real edge. What goes in never comes back."
+        },
+        "disk": {
+          "label": "Hot gas",
+          "description": "Glowing gas that races around the hole. The left side looks brighter because it comes towards you."
+        },
+        "arch": {
+          "label": "Arch",
+          "description": "The back of the gas ring. Its light bends over the top to reach you."
+        },
+        "shadow": {
+          "label": "Dark patch",
+          "description": "No light gets to you from here. It is wider than the hole itself."
+        },
+        "beam": {
+          "label": "Beam of light",
+          "description": "A beam that you can aim. The dots show which way it flies."
+        },
+        "beams": {
+          "label": "Other beams",
+          "description": "More beams, each aimed at a different spot."
+        },
+        "near_clock": {
+          "label": "Gold clock",
+          "description": "Floats close to the black hole and runs slow."
+        },
+        "far_clock": {
+          "label": "Silver clock",
+          "description": "Far away, where gravity is weak."
+        },
+        "explorer": {
+          "label": "Explorer",
+          "description": "Falls in feet first. Drawn much bigger than a real person."
+        },
+        "giant": {
+          "label": "Giant black hole",
+          "description": "The one in the middle of our galaxy, drawn at the same size."
+        }
+      },
+      "answers": {
+        "closer": {
+          "question": "What if the clock goes closer?",
+          "chain": [
+            {
+              "text": "Now the clock floats just above the edge. Gravity is much stronger there."
+            },
+            {
+              "text": "Stronger gravity makes the clock run even slower."
+            },
+            {
+              "text": "So more time goes by far away for each hour there."
+            }
+          ],
+          "note": "To float there, you would need an engine stronger than any we can build.",
+          "callouts": [
+            "Slower here",
+            "Far away, not to scale"
+          ]
+        },
+        "sun": {
+          "question": "What if it weighed as much as the Sun?",
+          "chain": [
+            {
+              "text": "Less weight means a smaller edge. The dashed ring shows how big the dark patch was."
+            },
+            {
+              "text": "The edge is now much closer to the centre. So your feet and head are pulled apart harder."
+            }
+          ],
+          "note": "The Sun is too light to turn into one. If it did, Earth would stay in its orbit."
+        },
+        "no-gas": {
+          "question": "What if there is no gas?",
+          "chain": [
+            {
+              "text": "The hole makes no light, so the glow goes out."
+            },
+            {
+              "text": "No glowing ring means no arch. You can only see that the stars behind it look bent."
+            }
+          ],
+          "note": "With no gas around it, a black hole is very hard to find."
+        },
+        "giant": {
+          "question": "How is a giant black hole different?",
+          "a": "Small",
+          "b": "Giant",
+          "callouts": [
+            "Small hole",
+            "4 million Suns"
+          ],
+          "rows": [
+            {
+              "label": "Weight in Suns",
+              "text": "The giant sits in the middle of our galaxy."
+            },
+            {
+              "label": "Centre to edge",
+              "text": "Twice the weight means twice as far to the edge."
+            },
+            {
+              "label": "Pull apart at the edge",
+              "text": "In units of your weight. At the giant's edge, feet and head feel almost the same pull."
+            },
+            {
+              "label": "One hour there lasts",
+              "text": "At the same number of edge distances, time slows just as much for both."
+            }
+          ],
+          "verdicts": [
+            "The small one tears you apart before you get there. You could cross the giant's edge in one piece."
+          ],
+          "note": "Both are drawn the same size. The giant is really 400,000 times wider."
+        }
+      },
+      "guide": {
+        "observe": "One hour on the gold clock takes 1.41 hours far away. The clock floats 2 edge distances from the centre.",
+        "predict": "Now the clock goes down to 1.1, just above the edge. What do you think will happen?",
+        "predictChoice": {
+          "prompt": "The clock drops from 2 to 1.1. How long does one hour there last far away?",
+          "options": [
+            "Still about 1.4 hours",
+            "About 3.3 hours",
+            "Forever, because time stops"
+          ],
+          "whyNot": [
+            "Gravity gets stronger as you get closer. So the clock has to slow down more.",
+            null,
+            "Seen from far away, time slows without end only right at the edge. The clock is a little above it."
+          ],
+          "explanation": "It lasts 3.32 hours. The gold clock now runs at less than a third of its normal speed."
+        },
+        "manipulate": "Set Clock distance to 1.5 in Tune, then to 1.1. Watch both clocks.",
+        "discover": "One hour lasts 1.41 hours at 2, 1.73 at 1.5 and 3.32 at 1.1. The last bit matters most.",
+        "explain": "Gravity slows time down. It gets stronger very quickly as you come near the edge.",
+        "test": "Make one hour on the gold clock last at least 2 hours far away. Use Clock distance in Tune.",
+        "transfer": "Now the explorer falls towards the giant in the middle of our galaxy. It weighs as much as 4 million Suns.",
+        "transferChoice": {
+          "prompt": "The giant is 400,000 times heavier. What happens to the explorer at its edge?",
+          "options": [
+            "Much more stretching",
+            "Almost no stretching",
+            "Exactly the same"
+          ],
+          "whyNot": [
+            "It is heavier. But its edge is also 400,000 times further from the centre, and that matters more.",
+            null,
+            "The edge is much further from the centre. So feet and head feel nearly the same pull."
+          ],
+          "explanation": "The pull apart is about 0.0001 times your weight on Earth. You would not feel it at all."
+        }
+      },
+      "steps": [
+        {
+          "tab": "Dark",
+          "title": "A place light cannot leave",
+          "narration": "This is a black hole. It pulls so hard that nothing can get back out, not even light. The glow comes from hot gas that races around it.",
+          "callouts": [
+            "No light comes from here",
+            "Hot gas"
+          ],
+          "cues": [
+            {
+              "say": "a black hole",
+              "part": "shadow"
+            },
+            {
+              "say": "hot gas",
+              "part": "disk"
+            }
+          ]
+        },
+        {
+          "tab": "Bend",
+          "title": "Gravity bends light",
+          "narration": "Light flies straight until gravity bends it. Watch this beam turn as it flies past. Aim it closer and it turns more. Closer still, and it never comes out again.",
+          "callouts": [
+            "Beam of light",
+            "Black hole"
+          ],
+          "cues": [
+            {
+              "say": "this beam",
+              "part": "beam"
+            },
+            {
+              "say": "Aim it closer",
+              "set": {
+                "aimX": 3.2
+              }
+            },
+            {
+              "say": "Closer still",
+              "set": {
+                "aimX": 2.4
+              }
+            }
+          ]
+        },
+        {
+          "tab": "Arch",
+          "title": "You can see behind it",
+          "narration": "The gas is a flat ring, like the rings of Saturn. Take away the bending and it looks flat. Bring it back, and light from behind the hole climbs over the top.",
+          "callouts": [
+            "Gas behind the hole",
+            "Gas in front"
+          ],
+          "cues": [
+            {
+              "say": "The gas",
+              "part": "disk"
+            },
+            {
+              "say": "Take away the bending",
+              "set": {
+                "bendPct": 0
+              }
+            },
+            {
+              "say": "Bring it back",
+              "set": {
+                "bendPct": 100
+              }
+            },
+            {
+              "say": "light from behind",
+              "part": "arch"
+            }
+          ]
+        },
+        {
+          "tab": "Edge",
+          "title": "The dark patch is bigger than the hole",
+          "narration": "The white ring is the real edge. This hole is as heavy as 10 Suns, but only 59 kilometres across. The dark patch is 2.6 times as wide. The hole catches light that flies too close.",
+          "callouts": [
+            "The real edge",
+            "Dark patch"
+          ],
+          "cues": [
+            {
+              "say": "The white ring",
+              "part": "edge"
+            },
+            {
+              "say": "The dark patch",
+              "part": "shadow"
+            }
+          ]
+        },
+        {
+          "tab": "Time",
+          "title": "Clocks run slow down there",
+          "narration": "Strong gravity slows down time. The gold clock floats near the hole, and the silver one is far away. One hour on the gold clock takes 1.41 hours on the silver one.",
+          "callouts": [
+            "Near",
+            "Far away, not to scale"
+          ],
+          "cues": [
+            {
+              "say": "The gold clock",
+              "part": "near_clock"
+            },
+            {
+              "say": "the silver one",
+              "part": "far_clock"
+            }
+          ]
+        },
+        {
+          "tab": "Fall",
+          "title": "Falling in stretches you",
+          "narration": "This explorer falls in feet first. The feet are closer, so they get pulled harder than the head. That stretches the explorer like a noodle, even before the edge.",
+          "callouts": [
+            "Explorer",
+            "The real edge"
+          ],
+          "cues": [
+            {
+              "say": "This explorer",
+              "part": "explorer"
+            },
+            {
+              "say": "the edge",
+              "part": "edge"
+            }
+          ]
+        },
+        {
+          "tab": "Your turn",
+          "title": "Make time run at half speed",
+          "narration": "The closer the gold clock gets, the slower it runs. Move it until one hour there lasts at least 2 hours far away. How close must it go?",
+          "callouts": [
+            "Move this clock",
+            "Far away, not to scale"
+          ],
+          "prompt": "Make one hour on the gold clock last at least 2 hours far away. Use Clock distance in Tune.",
+          "success": "One hour there now lasts at least 2 hours far away.",
+          "cues": [
+            {
+              "say": "the gold clock",
+              "part": "near_clock"
+            },
+            {
+              "say": "far away",
+              "part": "far_clock"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "curious",
+      "label": "Curious",
+      "asks": [
+        "explain it normally",
+        "the normal version",
+        "the normal explanation",
+        "back to normal",
+        "as it was"
+      ]
+    },
+    {
+      "id": "engineer",
+      "label": "Engineer",
+      "asks": [
+        "explain it like an engineer",
+        "the engineer version",
+        "more technical",
+        "show me the equations",
+        "show me the maths",
+        "give me the details",
+        "go deeper"
+      ],
+      "labels": {
+        "aimX": "Impact parameter",
+        "bendPct": "Deflection",
+        "clockR": "Clock radius",
+        "massSuns": "Mass in Suns",
+        "radiusKm": "Horizon radius",
+        "turnDeg": "Deflection angle",
+        "farHours": "One local hour",
+        "aboveKm": "Coordinate height",
+        "clockRate": "Clock rate",
+        "stretchX": "Tidal acceleration",
+        "glowPct": "Disk emission",
+        "archPct": "Lensed emission"
+      },
+      "symbols": {
+        "massSuns": "M",
+        "radiusKm": "r_s",
+        "aimX": "b",
+        "closeness": "q",
+        "turnRad": "phi",
+        "turnDeg": "alpha",
+        "clockR": "rho",
+        "aboveKm": "h",
+        "clockRate": "k",
+        "farHours": "T",
+        "stretchX": "a_t"
+      },
+      "answers": {
+        "closer": {
+          "question": "What if the clock hovers lower?",
+          "chain": [
+            {
+              "text": "The clock now hovers just outside the horizon, deep in the potential."
+            },
+            {
+              "text": "A static clock runs at the square root of one minus the horizon radius over its own radius."
+            },
+            {
+              "text": "The far interval is the local one divided by that rate."
+            }
+          ],
+          "note": "This is for a hovering clock. One in free fall or in orbit also slows because of its speed.",
+          "callouts": [
+            "Hovering clock",
+            "Distant clock, not to scale"
+          ]
+        },
+        "sun": {
+          "question": "What if it had one solar mass?",
+          "chain": [
+            {
+              "text": "The horizon radius is proportional to mass."
+            },
+            {
+              "text": "Tidal acceleration at the horizon grows as the inverse square of mass."
+            }
+          ],
+          "note": "The Sun cannot collapse this way. Outside it, the field at Earth's distance would not change."
+        },
+        "no-gas": {
+          "question": "What if there is no accretion disk?",
+          "chain": [
+            {
+              "text": "The hole emits nothing itself, so the image loses its source of light."
+            },
+            {
+              "text": "The lensed image of the far side disappears with the disk. Only background stars show the deflection."
+            }
+          ],
+          "note": "Isolated black holes are found through their effect on light and matter near them."
+        },
+        "giant": {
+          "question": "How does a supermassive black hole differ?",
+          "a": "Stellar",
+          "b": "Supermassive",
+          "callouts": [
+            "Stellar mass",
+            "4 million solar masses"
+          ],
+          "rows": [
+            {
+              "label": "Mass",
+              "text": "The estimate for the object at the centre of the Milky Way."
+            },
+            {
+              "label": "Horizon radius",
+              "text": "Proportional to mass."
+            },
+            {
+              "label": "Tidal acceleration",
+              "text": "Across the explorer's height, in units of Earth gravity. It scales as the inverse square of mass."
+            },
+            {
+              "label": "One local hour",
+              "text": "At equal radius in units of the horizon radius, the rate is the same."
+            }
+          ],
+          "verdicts": [
+            "Tides are lethal well outside a stellar hole, and negligible at the horizon of a supermassive one."
+          ],
+          "note": "Both are drawn at the same scale in horizon radii."
+        }
+      },
+      "guide": {
+        "observe": "At 2 horizon radii, one local hour is 1.41 hours for a distant observer.",
+        "predict": "Lower the clock to 1.1 horizon radii. Work out the far interval first.",
+        "predictChoice": {
+          "prompt": "The clock moves from 2 to 1.1 horizon radii. What is one local hour far away?",
+          "options": [
+            "About 1.4 hours",
+            "About 3.3 hours",
+            "It diverges"
+          ],
+          "whyNot": [
+            "The rate depends on radius, so it cannot stay the same.",
+            null,
+            "It diverges only at one horizon radius."
+          ],
+          "explanation": "It is 3.32 hours. The clock runs at less than a third of the distant rate."
+        },
+        "manipulate": "Set Clock radius to 1.5 in Tune, then to 1.1. Compare the clocks.",
+        "discover": "1.41 hours at 2, 1.73 at 1.5 and 3.32 at 1.1. The change is steepest near the horizon.",
+        "explain": "The rate of a static clock falls to zero at the horizon and approaches one far away.",
+        "test": "Make one local hour last at least 2 hours far away. Use Clock radius in Tune.",
+        "transfer": "Apply the tidal formula to 4 million solar masses.",
+        "transferChoice": {
+          "prompt": "Mass rises by a factor of 400,000. What happens to the tide at the horizon?",
+          "options": [
+            "It rises",
+            "It becomes negligible",
+            "It is unchanged"
+          ],
+          "whyNot": [
+            "Mass raises the pull, but the horizon radius rises with it and enters as a cube.",
+            null,
+            "Only quantities scaled by the horizon radius stay the same. The body keeps its size."
+          ],
+          "explanation": "It is about 0.0001 times Earth gravity over the height of the explorer."
+        }
+      },
+      "steps": [
+        {
+          "tab": "Horizon",
+          "title": "No signal leaves the horizon",
+          "narration": "Inside the event horizon, every path forward in time leads further in, even for light. The hole itself is dark. The light comes from an accretion disk that is heated by friction.",
+          "callouts": [
+            "No emission",
+            "Accretion disk"
+          ],
+          "cues": [
+            {
+              "say": "the event horizon",
+              "part": "edge"
+            },
+            {
+              "say": "an accretion disk",
+              "part": "disk"
+            }
+          ]
+        },
+        {
+          "tab": "Deflection",
+          "title": "Deflection grows near the hole",
+          "narration": "This ray starts out parallel to a line through the centre. The gap between them is the impact parameter. Lower it and the deflection grows. Below a critical value, the ray is captured.",
+          "callouts": [
+            "Light ray",
+            "Horizon"
+          ],
+          "cues": [
+            {
+              "say": "This ray",
+              "part": "beam"
+            },
+            {
+              "say": "Lower it",
+              "set": {
+                "aimX": 3.2
+              }
+            },
+            {
+              "say": "Below a critical value",
+              "set": {
+                "aimX": 2.4
+              }
+            }
+          ]
+        },
+        {
+          "tab": "Lensing",
+          "title": "The arch is the far side",
+          "narration": "The disk is flat and thin. With straight rays, it projects to an ellipse. With real deflection, rays from the far side pass over the hole and form an arch.",
+          "callouts": [
+            "Far side",
+            "Near side"
+          ],
+          "cues": [
+            {
+              "say": "The disk",
+              "part": "disk"
+            },
+            {
+              "say": "With straight rays",
+              "set": {
+                "bendPct": 0
+              }
+            },
+            {
+              "say": "With real deflection",
+              "set": {
+                "bendPct": 100
+              }
+            },
+            {
+              "say": "the far side",
+              "part": "arch"
+            }
+          ]
+        },
+        {
+          "tab": "Shadow",
+          "title": "The shadow exceeds the horizon",
+          "narration": "The white ring marks the event horizon. At 10 solar masses, it is 59 kilometres across. The shadow is 2.6 times as wide, because it is set by the capture of rays and not by the horizon.",
+          "callouts": [
+            "Event horizon",
+            "Shadow"
+          ],
+          "show": [
+            "radiusKm"
+          ],
+          "cues": [
+            {
+              "say": "The white ring",
+              "part": "edge"
+            },
+            {
+              "say": "The shadow",
+              "part": "shadow"
+            }
+          ]
+        },
+        {
+          "tab": "Time",
+          "title": "Static clocks run slow",
+          "narration": "The gold clock hovers outside the horizon, and the silver one is far away. One hour of proper time on the gold clock corresponds to 1.41 hours on the silver one.",
+          "callouts": [
+            "Hovering clock",
+            "Distant clock, not to scale"
+          ],
+          "show": [
+            "farHours"
+          ],
+          "cues": [
+            {
+              "say": "The gold clock",
+              "part": "near_clock"
+            },
+            {
+              "say": "the silver one",
+              "part": "far_clock"
+            }
+          ]
+        },
+        {
+          "tab": "Tides",
+          "title": "Tides stretch a falling body",
+          "narration": "The field falls off with distance, so it is stronger at the feet than at the head. The difference stretches the body along the radius. For a stellar black hole, that is lethal before the horizon.",
+          "callouts": [
+            "Falling body",
+            "Event horizon"
+          ],
+          "show": [
+            "stretchX"
+          ],
+          "cues": [
+            {
+              "say": "the feet",
+              "part": "explorer"
+            },
+            {
+              "say": "the horizon",
+              "part": "edge"
+            }
+          ]
+        },
+        {
+          "tab": "Your turn",
+          "title": "Halve the clock rate",
+          "narration": "The rate depends only on radius measured in horizon radii. Find a hover radius where one local hour lasts at least 2 hours far away.",
+          "callouts": [
+            "Hovering clock",
+            "Distant clock, not to scale"
+          ],
+          "show": [
+            "clockRate"
+          ],
+          "prompt": "Make one local hour last at least 2 hours far away. Use Clock radius in Tune.",
+          "success": "One local hour now lasts at least 2 hours far away.",
+          "cues": [
+            {
+              "say": "The rate",
+              "part": "near_clock"
+            },
+            {
+              "say": "far away",
+              "part": "far_clock"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "tab": "Dark",
+      "title": "A place light cannot leave",
+      "narration": "This is a black hole. Its gravity is so strong that nothing gets back out, not even light. The glow you see comes from hot gas that circles around it.",
+      "camera": {
+        "preset": "hero",
+        "zoom": 1
+      },
+      "sim": {
+        "view": 0,
+        "aimX": 5,
+        "bendPct": 100
+      },
+      "focus": [],
+      "callouts": [
+        {
+          "target": "shadow",
+          "label": "No light comes from here"
+        },
+        {
+          "target": "disk",
+          "label": "Hot gas"
+        }
+      ],
+      "cues": [
+        {
+          "say": "a black hole",
+          "part": "shadow"
+        },
+        {
+          "say": "hot gas",
+          "part": "disk"
+        }
+      ]
+    },
+    {
+      "tab": "Bend",
+      "title": "Gravity bends light",
+      "narration": "Light flies straight until gravity bends it. Here a beam passes a black hole and turns. Aim it closer and it turns more. Closer still, and it never comes back out.",
+      "camera": {
+        "preset": "front",
+        "zoom": 1
+      },
+      "sim": {
+        "view": 1,
+        "aimX": 5,
+        "bendPct": 100
+      },
+      "focus": [],
+      "callouts": [
+        {
+          "target": "beam",
+          "label": "Beam of light"
+        },
+        {
+          "target": "edge",
+          "label": "Black hole"
+        }
+      ],
+      "cues": [
+        {
+          "say": "a beam",
+          "part": "beam"
+        },
+        {
+          "say": "Aim it closer",
+          "set": {
+            "aimX": 3.2
+          }
+        },
+        {
+          "say": "Closer still",
+          "set": {
+            "aimX": 2.4
+          }
+        }
+      ]
+    },
+    {
+      "tab": "Arch",
+      "title": "You can see behind it",
+      "narration": "The gas lies flat, like the rings of Saturn. Take away the bending and a flat ring is all you see. Bring it back, and light from behind the hole climbs over the top as an arch.",
+      "camera": {
+        "preset": "hero",
+        "zoom": 1
+      },
+      "sim": {
+        "view": 2,
+        "aimX": 5,
+        "bendPct": 100
+      },
+      "focus": [],
+      "callouts": [
+        {
+          "target": "arch",
+          "label": "Gas behind the hole"
+        },
+        {
+          "target": "disk",
+          "label": "Gas in front"
+        }
+      ],
+      "cues": [
+        {
+          "say": "The gas",
+          "part": "disk"
+        },
+        {
+          "say": "Take away the bending",
+          "set": {
+            "bendPct": 0
+          }
+        },
+        {
+          "say": "Bring it back",
+          "set": {
+            "bendPct": 100
+          }
+        },
+        {
+          "say": "light from behind",
+          "part": "arch"
+        }
+      ]
+    },
+    {
+      "tab": "Edge",
+      "title": "The dark patch is bigger than the hole",
+      "narration": "The white ring is the real edge, called the event horizon. This black hole weighs as much as 10 Suns, yet it is only 59 kilometres across. The dark patch is 2.6 times as wide, because light that passes too close gets caught as well.",
+      "camera": {
+        "preset": "hero",
+        "zoom": 1
+      },
+      "sim": {
+        "view": 3,
+        "aimX": 5,
+        "bendPct": 100
+      },
+      "focus": [],
+      "callouts": [
+        {
+          "target": "edge",
+          "label": "Event horizon"
+        },
+        {
+          "target": "shadow",
+          "label": "Dark patch"
+        }
+      ],
+      "cues": [
+        {
+          "say": "The white ring",
+          "part": "edge"
+        },
+        {
+          "say": "The dark patch",
+          "part": "shadow"
+        }
+      ]
+    },
+    {
+      "tab": "Time",
+      "title": "Clocks run slow down there",
+      "narration": "Strong gravity slows time itself. The gold clock hovers close to the hole, and the silver one is far away. While one hour passes on the gold clock, 1.41 hours pass on the silver one.",
+      "camera": {
+        "preset": "hero",
+        "zoom": 1
+      },
+      "sim": {
+        "view": 4,
+        "aimX": 5,
+        "bendPct": 100
+      },
+      "focus": [],
+      "callouts": [
+        {
+          "target": "near_clock",
+          "label": "Near"
+        },
+        {
+          "target": "far_clock",
+          "label": "Far away, not to scale"
+        }
+      ],
+      "cues": [
+        {
+          "say": "The gold clock",
+          "part": "near_clock"
+        },
+        {
+          "say": "the silver one",
+          "part": "far_clock"
+        }
+      ]
+    },
+    {
+      "tab": "Fall",
+      "title": "Falling in stretches you",
+      "narration": "This explorer falls in feet first. The feet are closer, so they are pulled harder than the head. Near a small black hole like this one, that stretches a body long and thin before it even gets to the edge.",
+      "camera": {
+        "preset": "hero",
+        "zoom": 1
+      },
+      "sim": {
+        "view": 5,
+        "aimX": 5,
+        "bendPct": 100
+      },
+      "focus": [],
+      "callouts": [
+        {
+          "target": "explorer",
+          "label": "Explorer"
+        },
+        {
+          "target": "edge",
+          "label": "Event horizon"
+        }
+      ],
+      "cues": [
+        {
+          "say": "This explorer",
+          "part": "explorer"
+        },
+        {
+          "say": "the edge",
+          "part": "edge"
+        }
+      ]
+    },
+    {
+      "tab": "Your turn",
+      "title": "Make time run at half speed",
+      "narration": "The closer the gold clock gets, the slower it runs. Move it until one hour there lasts at least 2 hours far away. How close does it have to go?",
+      "camera": {
+        "preset": "hero",
+        "zoom": 1
+      },
+      "sim": {
+        "view": 4,
+        "aimX": 5,
+        "bendPct": 100
+      },
+      "focus": [],
+      "callouts": [
+        {
+          "target": "near_clock",
+          "label": "Move this clock"
+        },
+        {
+          "target": "far_clock",
+          "label": "Far away, not to scale"
+        }
+      ],
+      "tryOut": {
+        "prompt": "Make one hour on the gold clock last at least 2 hours far away. Use Clock distance in Tune.",
+        "successText": "One hour there now lasts at least 2 hours far away.",
+        "expr": "farHours >= 2"
+      },
+      "cues": [
+        {
+          "say": "the gold clock",
+          "part": "near_clock"
+        },
+        {
+          "say": "far away",
+          "part": "far_clock"
+        }
+      ]
+    }
+  ],
+  "numbers": {
+    "kmPerSun": {
+      "source": "einstein",
+      "passage": "(1.99×10^30kg)(3.0×10^8m/s)^2=2.95×10^3m",
+      "calculated": "2.95e3 / 1000",
+      "why": "The radius for one Sun of mass, from metres to kilometres."
+    },
+    "catchAim": {
+      "calculated": "sqrt(27) / 2",
+      "why": "The closest aim that escapes is √27 ÷ 2 edge distances."
+    },
+    "fullTurn": {
+      "calculated": "2 * 3.14159265",
+      "why": "A full circle in radians."
+    },
+    "degPerRad": {
+      "calculated": "180 / 3.14159265",
+      "why": "Degrees in one radian."
+    },
+    "fit1": {
+      "chosen": "Fitted so the turn agrees with a step-by-step calculation of the ray's path."
+    },
+    "fit2": {
+      "chosen": "Fitted so the turn agrees with a step-by-step calculation of the ray's path."
+    },
+    "fit3": {
+      "chosen": "Fitted so the turn agrees with a step-by-step calculation of the ray's path."
+    },
+    "fit4": {
+      "chosen": "Fitted so the turn agrees with a step-by-step calculation of the ray's path."
+    },
+    "oneHour": {
+      "chosen": "One hour on the clock makes the other clock's reading easy to compare."
+    },
+    "lightKmS": {
+      "chosen": "The speed of light is 299,792 km/s, rounded to a number that is easy to follow."
+    },
+    "bodyKm": {
+      "chosen": "An explorer 2 metres tall, a round figure for an adult."
+    },
+    "gravityKmS2": {
+      "source": "earth-facts",
+      "passage": "Surface gravity (mean) (m/s^2) 9.820",
+      "calculated": "9.820 / 1000",
+      "why": "From metres to kilometres, rounded."
+    },
+    "giantMass": {
+      "source": "einstein",
+      "passage": "it is estimated that a black hole of about 4 million solar masses resides at the center"
+    }
+  },
+  "picture": {
+    "looked": {
+      "of": "f4653fe82a77",
+      "saw": "The dark patch stays black at every bending setting; it used to turn gold at about a fifth. The gas moving towards you is brighter, light from behind arches over the top, and the silver clock runs ahead of the gold one."
+    },
+    "parts": [
+      {
+        "part": "shadow",
+        "shows": "A dark patch that is larger than the event horizon.",
+        "claims": [
+          "shadow-source"
+        ],
+        "simplified": "The black hole in the model does not spin."
+      },
+      {
+        "part": "disk",
+        "shows": "A flat ring of hot gas. The side that moves towards you is brighter.",
+        "claims": [
+          "gas",
+          "bright-side"
+        ],
+        "simplified": "Its colours, its streaks and its two sharp edges are chosen."
+      },
+      {
+        "part": "arch",
+        "shows": "Light from the gas behind the hole, bent over the top.",
+        "claims": [
+          "arch"
+        ],
+        "simplified": "Each ray of light is worked out, but only for a hole that does not spin."
+      },
+      {
+        "part": "near_clock",
+        "shows": "A clock near the hole that runs slower than one far away.",
+        "claims": [
+          "slow-time"
+        ],
+        "simplified": "Both clocks are drawn far larger than life. The silver one stands for a clock very far away, much further than the picture reaches."
+      },
+      {
+        "part": "explorer",
+        "shows": "A falling explorer who is stretched along the way.",
+        "claims": [
+          "tides",
+          "ripped"
+        ],
+        "simplified": "Drawn far larger than life. The explorer only stretches here. Near a small black hole a person would be torn apart."
+      }
+    ]
+  },
+  "evidence": {
+    "trace": {
+      "checked": {
+        "step.0.labels": "ee75822552e8.b4b979",
+        "step.0.narration": "8f12f7759a1e.d4c223",
+        "step.1.labels": "eb2ee58c1c3a.d6b9ba",
+        "step.1.narration": "adb9adb7a1a5.35cf4a",
+        "step.2.labels": "34f70a4c7f7a.30f41c",
+        "step.2.narration": "4c6ed1ddc2cd.1afdf9",
+        "step.3.labels": "b23aa6dfdd3a.c24903",
+        "step.3.narration": "3560a60aa819.84aab4",
+        "step.4.labels": "49640c89dc24.36edb1",
+        "step.4.narration": "9b175e4d8ce5.46ac5a",
+        "step.5.labels": "9c6490fa9d52.4af31f",
+        "step.5.narration": "2d40596fef52.d4cec3",
+        "step.6.labels": "01438b3a6094.cb68e5",
+        "step.6.narration": "178da5c0ecfc.e85ee5",
+        "step.6.prompt": "3f5482d57fd6.4d91cf",
+        "step.6.success": "3f5482d57fd6.974df6",
+        "case.rest": "51e409b0d192.83c13b",
+        "case.patch": "03ff9714014f.8ea8cd",
+        "case.slow": "458cb200a3dc.0e487f",
+        "case.close": "5435db272859.0f08ed",
+        "case.sun": "2dfb3a8cc144.252e4e",
+        "case.dark": "19321ef42290.00e84e",
+        "case.giant": "1a8ef060d7a7.7cba5a",
+        "case.beam": "c84c6b7caec3.c03b07",
+        "case.caught": "8d8ecffda441.a92d66",
+        "case.half": "3c5ccea1cebe.d7d1ef",
+        "case.not-half": "a625b1712850.4c7068",
+        "controls": "8815fc1c43c9.3e5943",
+        "about": "a5b5fe3f61f2.75b438",
+        "parts": "84d8ededcda9.68d129",
+        "answer.closer": "b49bfe383891.81cc72",
+        "answer.sun": "f910a23f3726.8d8b66",
+        "answer.no-gas": "d2a36be500a6.342887",
+        "answer.giant": "3e25b6494d9a.b2afec",
+        "guide": "915c176b3fee.790ab0",
+        "twelve.step.0.labels": "ee75822552e8.7d2dd1",
+        "twelve.step.0.narration": "8f12f7759a1e.4a1204",
+        "twelve.step.1.labels": "eb2ee58c1c3a.46a233",
+        "twelve.step.1.narration": "adb9adb7a1a5.2c770b",
+        "twelve.step.2.labels": "34f70a4c7f7a.210cf9",
+        "twelve.step.2.narration": "4c6ed1ddc2cd.42aaa2",
+        "twelve.step.3.labels": "b23aa6dfdd3a.e7c4c7",
+        "twelve.step.3.narration": "3560a60aa819.7e8113",
+        "twelve.step.4.labels": "49640c89dc24.618937",
+        "twelve.step.4.narration": "9b175e4d8ce5.264ea0",
+        "twelve.step.5.labels": "9c6490fa9d52.6ed24e",
+        "twelve.step.5.narration": "f1b52b7faa3a.0f8811",
+        "twelve.step.6.labels": "01438b3a6094.5484b8",
+        "twelve.step.6.narration": "178da5c0ecfc.934fec",
+        "twelve.step.6.prompt": "3f5482d57fd6.4d91cf",
+        "twelve.step.6.success": "3f5482d57fd6.974df6",
+        "twelve.parts": "37606a047dd2.881f61",
+        "twelve.answer.closer": "fc465d3b9bd4.975e99",
+        "twelve.answer.sun": "03c652dbb0f3.8636d0",
+        "twelve.answer.no-gas": "600d31ed5b2e.127613",
+        "twelve.answer.giant": "5dabf5356b5b.275394",
+        "twelve.guide": "c0bf07724bae.cff049",
+        "engineer.step.0.labels": "ee75822552e8.a8bfab",
+        "engineer.step.0.narration": "8f12f7759a1e.998dfe",
+        "engineer.step.1.labels": "b545ab9bcd91.7b3b9a",
+        "engineer.step.1.narration": "e3551d17dfa0.a1f6f2",
+        "engineer.step.2.labels": "f2ee5199846f.47e701",
+        "engineer.step.2.narration": "c8eeeaecb328.0849bd",
+        "engineer.step.3.labels": "b23aa6dfdd3a.da7648",
+        "engineer.step.3.narration": "3560a60aa819.d2f571",
+        "engineer.step.4.labels": "49640c89dc24.0162c7",
+        "engineer.step.4.narration": "9b175e4d8ce5.752992",
+        "engineer.step.5.labels": "9c6490fa9d52.b6130c",
+        "engineer.step.5.narration": "f1b52b7faa3a.00fb47",
+        "engineer.step.6.labels": "01438b3a6094.560d87",
+        "engineer.step.6.narration": "178da5c0ecfc.7f6fe7",
+        "engineer.step.6.prompt": "3f5482d57fd6.65256b",
+        "engineer.step.6.success": "3f5482d57fd6.953745",
+        "engineer.answer.closer": "3898b35e0c92.de4596",
+        "engineer.answer.sun": "03c652dbb0f3.4fdc46",
+        "engineer.answer.no-gas": "600d31ed5b2e.08832a",
+        "engineer.answer.giant": "ac857e4ad9d9.3d9b62",
+        "engineer.guide": "41b227464925.e362fe",
+        "number.kmPerSun": "5365df3b5369",
+        "number.gravityKmS2": "fabfeaf08aa7",
+        "number.giantMass": "693a718a8841"
+      }
+    },
+    "version": 2,
+    "sources": [
+      {
+        "id": "anatomy",
+        "title": "NASA Science · Anatomy of a Black Hole",
+        "url": "https://science.nasa.gov/universe/black-holes/anatomy/",
+        "location": "Event horizon, disk, shadow and Doppler beaming",
+        "accessed": "2026-12-25",
+        "sha256": "3112ea5717f50ce10863a1132e4421ca08c2a4ee89752f5984886b568b3d1193",
+        "verified": "d69a1929ca84",
+        "recheckBy": "2027-12-25"
+      },
+      {
+        "id": "astronomy",
+        "title": "OpenStax Astronomy 2e · Black Holes",
+        "url": "https://openstax.org/books/astronomy-2e/pages/24-5-black-holes",
+        "location": "The event horizon and a trip into a black hole",
+        "accessed": "2026-12-25",
+        "sha256": "c06b2c476c3a8822105cc2f390cdb848d94ca2c3f6477876be05b58d395cb6c6",
+        "verified": "c97680a3a4ea",
+        "recheckBy": "2027-12-25"
+      },
+      {
+        "id": "einstein",
+        "title": "OpenStax University Physics 1 · Einstein's Theory of Gravity",
+        "url": "https://openstax.org/books/university-physics-volume-1/pages/13-7-einsteins-theory-of-gravity",
+        "location": "Schwarzschild radius and the centre of the Milky Way",
+        "accessed": "2026-12-25",
+        "sha256": "f8c7d14e66f1b3a37c70124f75944501796d132a31ddcca0d6af7bfd89c043d0",
+        "verified": "84c5aeb8428f",
+        "recheckBy": "2027-12-25"
+      },
+      {
+        "id": "time",
+        "title": "OpenStax Astronomy 2e · Time in General Relativity",
+        "url": "https://openstax.org/books/astronomy-2e/pages/24-4-time-in-general-relativity",
+        "location": "Gravity and the pace of time",
+        "accessed": "2026-12-25",
+        "sha256": "56f1c5964ad35414aea4196c2c3f45395189bf71661c66d644192c9d8bac2100",
+        "verified": "3cb0b70ade59",
+        "recheckBy": "2027-12-25"
+      },
+      {
+        "id": "shell-clock",
+        "title": "Exploring Black Holes · Curving",
+        "url": "https://www.eftaylor.com/pub/chapter2.pdf",
+        "location": "Chapter 2, section 9, clock at rest on a shell",
+        "type": "textbook",
+        "publisher": "Edwin F. Taylor and John Archibald Wheeler",
+        "why": "University textbook on general relativity by physicists at MIT and Princeton, published on the author's own site.",
+        "accessed": "2026-12-25",
+        "sha256": "a5ab2b489aecb5ba72b39195974d117748823fcbfa581a1b530815ca8c272812",
+        "verified": "b67bffb17670",
+        "recheckBy": "2027-12-25"
+      },
+      {
+        "id": "gas",
+        "title": "OpenStax Astronomy 2e · Evidence for Black Holes",
+        "url": "https://openstax.org/books/astronomy-2e/pages/24-6-evidence-for-black-holes",
+        "location": "The accretion disk",
+        "accessed": "2026-12-25",
+        "sha256": "f5caac0ce66232cdbc03a88d183d1dbaf97a3caaec7c50fa7ecdd5866effeccc",
+        "verified": "e4c99f606b1c",
+        "recheckBy": "2027-12-25"
+      },
+      {
+        "id": "earth-facts",
+        "title": "NASA · Earth Fact Sheet",
+        "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/earthfact.html",
+        "location": "Bulk parameters, surface gravity",
+        "accessed": "2026-12-25",
+        "sha256": "f37e183275b374b3ccefd7683b534d26f04789c485feada31aa60e3670d520cd",
+        "verified": "3badfa89baba",
+        "recheckBy": "2027-12-25"
+      }
+    ],
+    "coverage": [
+      {
+        "title": [
+          "no-escape",
+          "gas"
+        ],
+        "narration": [
+          "no-escape",
+          "gas"
+        ],
+        "callout.0": [
+          "no-escape",
+          "gas",
+          "drawing"
+        ],
+        "callout.1": [
+          "no-escape",
+          "gas",
+          "drawing"
+        ]
+      },
+      {
+        "title": [
+          "turn"
+        ],
+        "narration": [
+          "turn"
+        ],
+        "callout.0": [
+          "turn",
+          "drawing"
+        ],
+        "callout.1": [
+          "turn",
+          "drawing"
+        ]
+      },
+      {
+        "title": [
+          "arch",
+          "gas"
+        ],
+        "narration": [
+          "arch",
+          "gas"
+        ],
+        "callout.0": [
+          "arch",
+          "gas",
+          "drawing"
+        ],
+        "callout.1": [
+          "arch",
+          "gas",
+          "drawing"
+        ]
+      },
+      {
+        "title": [
+          "size",
+          "size-source",
+          "shadow",
+          "shadow-source"
+        ],
+        "narration": [
+          "size",
+          "size-source",
+          "shadow",
+          "shadow-source"
+        ],
+        "callout.0": [
+          "size",
+          "size-source",
+          "shadow",
+          "shadow-source",
+          "drawing"
+        ],
+        "callout.1": [
+          "size",
+          "size-source",
+          "shadow",
+          "shadow-source",
+          "drawing"
+        ]
+      },
+      {
+        "title": [
+          "clock",
+          "slow-time"
+        ],
+        "narration": [
+          "clock",
+          "slow-time"
+        ],
+        "callout.0": [
+          "clock",
+          "slow-time",
+          "drawing"
+        ],
+        "callout.1": [
+          "clock",
+          "slow-time",
+          "drawing"
+        ]
+      },
+      {
+        "title": [
+          "tides",
+          "ripped"
+        ],
+        "narration": [
+          "tides",
+          "ripped"
+        ],
+        "callout.0": [
+          "tides",
+          "ripped",
+          "drawing"
+        ],
+        "callout.1": [
+          "tides",
+          "ripped",
+          "drawing"
+        ]
+      },
+      {
+        "title": [
+          "goal",
+          "slow-time"
+        ],
+        "narration": [
+          "goal",
+          "slow-time"
+        ],
+        "callout.0": [
+          "goal",
+          "slow-time",
+          "drawing"
+        ],
+        "callout.1": [
+          "goal",
+          "slow-time",
+          "drawing"
+        ],
+        "prompt": [
+          "goal"
+        ],
+        "success": [
+          "goal"
+        ]
+      }
+    ],
+    "cases": [
+      {
+        "id": "rest",
+        "claim": "size",
+        "step": 3,
+        "variant": "rest",
+        "params": {
+          "view": 0,
+          "aimX": 5,
+          "bendPct": 100,
+          "clockR": 2,
+          "massSuns": 10,
+          "gasPct": 100,
+          "giant": 0
+        },
+        "basis": "2.95 km × 10 = 29.5 km from the centre to the edge, so 59 km across.",
+        "checks": [
+          {
+            "field": "massNow",
+            "eq": 10
+          },
+          {
+            "field": "radiusKm",
+            "eq": 29.5
+          },
+          {
+            "field": "widthKm",
+            "eq": 59
+          }
+        ]
+      },
+      {
+        "id": "patch",
+        "claim": "shadow",
+        "step": 3,
+        "variant": "rest",
+        "params": {
+          "view": 0,
+          "aimX": 5,
+          "bendPct": 100,
+          "clockR": 2,
+          "massSuns": 10,
+          "gasPct": 100,
+          "giant": 0
+        },
+        "basis": "√27 ÷ 2 = 2.598, shown as 2.6.",
+        "checks": [
+          {
+            "field": "shadowX",
+            "eq": 2.6
+          }
+        ]
+      },
+      {
+        "id": "slow",
+        "claim": "clock",
+        "step": 4,
+        "variant": "rest",
+        "params": {
+          "view": 0,
+          "aimX": 5,
+          "bendPct": 100,
+          "clockR": 2,
+          "massSuns": 10,
+          "gasPct": 100,
+          "giant": 0
+        },
+        "basis": "√(1 − 1/2) = 0.7071. 1 h ÷ 0.7071 = 1.41 h.",
+        "checks": [
+          {
+            "field": "clockRate",
+            "eq": 0.7071
+          },
+          {
+            "field": "farHours",
+            "eq": 1.41
+          }
+        ]
+      },
+      {
+        "id": "close",
+        "claim": "close",
+        "step": 4,
+        "variant": "close",
+        "params": {
+          "view": 0,
+          "aimX": 5,
+          "bendPct": 100,
+          "clockR": 1.1,
+          "massSuns": 10,
+          "gasPct": 100,
+          "giant": 0
+        },
+        "basis": "√(1 − 1/1.1) = 0.3015. 1 h ÷ 0.3015 = 3.32 h.",
+        "checks": [
+          {
+            "field": "clockRate",
+            "eq": 0.3015
+          },
+          {
+            "field": "farHours",
+            "eq": 3.32
+          }
+        ]
+      },
+      {
+        "id": "sun",
+        "claim": "sun",
+        "step": 3,
+        "variant": "sun",
+        "params": {
+          "view": 0,
+          "aimX": 5,
+          "bendPct": 100,
+          "clockR": 2,
+          "massSuns": 1,
+          "gasPct": 100,
+          "giant": 0
+        },
+        "basis": "2.95 km × 1 = 2.95 km. 90,000,000,000 × 0.002 ÷ 0.0098 ÷ 2.95² = 2,110,000,000.",
+        "checks": [
+          {
+            "field": "radiusKm",
+            "eq": 2.95
+          },
+          {
+            "field": "stretchX",
+            "eq": 2110582814
+          }
+        ]
+      },
+      {
+        "id": "dark",
+        "claim": "dark",
+        "step": 0,
+        "variant": "nogas",
+        "params": {
+          "view": 0,
+          "aimX": 5,
+          "bendPct": 100,
+          "clockR": 2,
+          "massSuns": 10,
+          "gasPct": 0,
+          "giant": 0
+        },
+        "basis": "No gas, so no glow.",
+        "checks": [
+          {
+            "field": "glowPct",
+            "eq": 0
+          },
+          {
+            "field": "archPct",
+            "eq": 0
+          }
+        ]
+      },
+      {
+        "id": "giant",
+        "claim": "giant",
+        "step": 5,
+        "variant": "giant",
+        "params": {
+          "view": 0,
+          "aimX": 5,
+          "bendPct": 100,
+          "clockR": 2,
+          "massSuns": 10,
+          "gasPct": 100,
+          "giant": 1
+        },
+        "basis": "2.95 km × 4,000,000 = 11,800,000 km. 90,000,000,000 × 0.002 ÷ 0.0098 ÷ 11,800,000² = 0.00013.",
+        "checks": [
+          {
+            "field": "giantRadiusKm",
+            "eq": 11800000
+          },
+          {
+            "field": "giantStretchX",
+            "eq": 0.0001
+          }
+        ]
+      },
+      {
+        "id": "beam",
+        "claim": "turn",
+        "step": 1,
+        "variant": "rest",
+        "params": {
+          "view": 1,
+          "aimX": 5,
+          "bendPct": 100,
+          "clockR": 2,
+          "massSuns": 10,
+          "gasPct": 100,
+          "giant": 0
+        },
+        "basis": "A step-by-step path of this ray turns 33.8°.",
+        "checks": [
+          {
+            "field": "turnDeg",
+            "eq": 34
+          }
+        ]
+      },
+      {
+        "id": "caught",
+        "claim": "turn",
+        "step": 1,
+        "variant": "rest",
+        "params": {
+          "view": 1,
+          "aimX": 2.4,
+          "bendPct": 100,
+          "clockR": 2,
+          "massSuns": 10,
+          "gasPct": 100,
+          "giant": 0
+        },
+        "basis": "2.4 is less than 2.6, so the ray falls in. Shown as a full turn.",
+        "checks": [
+          {
+            "field": "turnDeg",
+            "eq": 360
+          }
+        ]
+      },
+      {
+        "id": "half",
+        "claim": "goal",
+        "step": 6,
+        "variant": "rest",
+        "params": {
+          "view": 0,
+          "aimX": 5,
+          "bendPct": 100,
+          "clockR": 1.3,
+          "massSuns": 10,
+          "gasPct": 100,
+          "giant": 0
+        },
+        "basis": "√(1 − 1/1.3) = 0.4804. 1 ÷ 0.4804 = 2.08 h.",
+        "checks": [
+          {
+            "field": "farHours",
+            "eq": 2.08
+          }
+        ],
+        "accepted": true
+      },
+      {
+        "id": "not-half",
+        "claim": "goal",
+        "step": 6,
+        "variant": "rest",
+        "params": {
+          "view": 0,
+          "aimX": 5,
+          "bendPct": 100,
+          "clockR": 1.4,
+          "massSuns": 10,
+          "gasPct": 100,
+          "giant": 0
+        },
+        "basis": "√(1 − 1/1.4) = 0.5345. 1 ÷ 0.5345 = 1.87 h.",
+        "checks": [
+          {
+            "field": "farHours",
+            "eq": 1.87
+          }
+        ],
+        "accepted": false
+      }
+    ]
+  },
+  "claims": [
+    {
+      "id": "no-escape",
+      "kind": "sourced",
+      "steps": [
+        0
+      ],
+      "text": "Nothing that crosses the event horizon can get back out, not even light.",
+      "basis": "The dark patch in the picture sends out no light.",
+      "sources": [
+        "anatomy"
+      ],
+      "passages": {
+        "anatomy": "So whatever passes into the event horizon is doomed to stay inside it – even light"
+      }
+    },
+    {
+      "id": "gas",
+      "kind": "sourced",
+      "steps": [
+        0,
+        2
+      ],
+      "text": "The light comes from hot gas that circles the hole in a flat disk.",
+      "basis": "The gas ring is drawn flat and thin, from 3 to 7.5 edge distances.",
+      "sources": [
+        "gas"
+      ],
+      "passages": {
+        "gas": "The infalling gas whirls around the black hole in a pancake of matter called an accretion disk"
+      }
+    },
+    {
+      "id": "bright-side",
+      "kind": "sourced",
+      "steps": [
+        0,
+        2
+      ],
+      "text": "The side of the disk that moves towards you looks brighter and bluer.",
+      "basis": "Brightness follows the speed of a circular orbit at each distance.",
+      "sources": [
+        "anatomy"
+      ],
+      "passages": {
+        "anatomy": "becomes brighter and bluer, while light from the side the disk rotating away from us becomes dimmer and redder"
+      }
+    },
+    {
+      "id": "turn",
+      "kind": "simulated",
+      "steps": [
+        1
+      ],
+      "text": "A ray aimed 5 edge distances from the centre turns by 34 degrees. One aimed closer than 2.6 falls in.",
+      "basis": "The turn is a formula fitted to step-by-step paths of light rays. It stays within 0.5 degrees of them, up to a full circle. The number stops at 360, which also stands for light that falls in.",
+      "when": "preset",
+      "variant": "rest",
+      "checks": [
+        {
+          "field": "turnDeg",
+          "min": 33,
+          "max": 35
+        }
+      ]
+    },
+    {
+      "id": "arch",
+      "kind": "sourced",
+      "steps": [
+        2
+      ],
+      "text": "The arch over the hole is light from the back of the disk, bent over the top.",
+      "basis": "The picture follows each ray of light from your eye back to the gas. Switching off the bending is a thought experiment.",
+      "sources": [
+        "anatomy"
+      ],
+      "passages": {
+        "anatomy": "Light coming to us from the top of the disk behind the black hole appears to form into a hump above it"
+      }
+    },
+    {
+      "id": "size",
+      "kind": "simulated",
+      "steps": [
+        3
+      ],
+      "text": "A black hole of 10 Suns has an edge 29.5 km from its centre, so it is 59 km across.",
+      "basis": "2.95 km for each Sun of weight.",
+      "when": "preset",
+      "variant": "rest",
+      "checks": [
+        {
+          "field": "massNow",
+          "eq": 10
+        },
+        {
+          "field": "radiusKm",
+          "eq": 29.5
+        },
+        {
+          "field": "widthKm",
+          "eq": 59
+        }
+      ]
+    },
+    {
+      "id": "size-source",
+      "kind": "sourced",
+      "steps": [
+        3
+      ],
+      "text": "A black hole as heavy as the Sun would be only about 6 km across.",
+      "basis": "The model scales this with weight.",
+      "sources": [
+        "einstein"
+      ],
+      "passages": {
+        "einstein": "This is a diameter of only about 6 km"
+      }
+    },
+    {
+      "id": "shadow",
+      "kind": "simulated",
+      "steps": [
+        3
+      ],
+      "text": "The dark patch is 2.6 times as wide as a hole that does not spin.",
+      "basis": "Half the square root of 27 is 2.598. NASA gives roughly twice as a rule for black holes in general.",
+      "when": "preset",
+      "variant": "rest",
+      "checks": [
+        {
+          "field": "shadowX",
+          "eq": 2.6
+        }
+      ]
+    },
+    {
+      "id": "shadow-source",
+      "kind": "sourced",
+      "steps": [
+        3
+      ],
+      "text": "The dark patch is larger than the event horizon, because passing light is captured and redirected.",
+      "basis": "The picture draws both edges at their own size.",
+      "sources": [
+        "anatomy"
+      ],
+      "passages": {
+        "anatomy": "These two effects produce a dark zone that astronomers refer to as the event horizon shadow"
+      }
+    },
+    {
+      "id": "clock",
+      "kind": "simulated",
+      "steps": [
+        4
+      ],
+      "text": "At 2 edge distances from the centre, one hour lasts 1.41 hours far away.",
+      "basis": "One hour divided by the square root of 1 − 1/2.",
+      "when": "preset",
+      "variant": "rest",
+      "checks": [
+        {
+          "field": "clockRate",
+          "eq": 0.7071
+        },
+        {
+          "field": "farHours",
+          "eq": 1.41
+        }
+      ]
+    },
+    {
+      "id": "slow-time",
+      "kind": "sourced",
+      "steps": [
+        4,
+        6
+      ],
+      "text": "The stronger the gravity, the slower the pace of time, as seen from far away.",
+      "basis": "The model uses the formula for a clock that hovers in one place.",
+      "sources": [
+        "time",
+        "shell-clock"
+      ],
+      "passages": {
+        "time": "the stronger the gravity, the slower the pace of time",
+        "shell-clock": "the time dtshell between pulses emitted by the clock is smaller at emission than their red-shifted value dt when received at a great distance"
+      }
+    },
+    {
+      "id": "tides",
+      "kind": "sourced",
+      "steps": [
+        5
+      ],
+      "text": "A falling person is stretched, because gravity pulls harder on the feet than on the head. Near a black hole of a few Suns this is deadly before the edge.",
+      "basis": "The drawn stretching grows with the calculated pull but is not to scale.",
+      "sources": [
+        "astronomy"
+      ],
+      "passages": {
+        "astronomy": "The force of gravity that the singularity exerts on his feet is greater than on his head, so he will be stretched slightly"
+      }
+    },
+    {
+      "id": "ripped",
+      "kind": "sourced",
+      "steps": [
+        5
+      ],
+      "text": "Near a small black hole, a person is torn apart before the event horizon.",
+      "basis": "In the drawing the explorer only stretches.",
+      "sources": [
+        "astronomy"
+      ],
+      "passages": {
+        "astronomy": "For black holes with masses of a few solar masses, the astronaut will be stretched and ripped apart even before he reaches the event horizon"
+      }
+    },
+    {
+      "id": "goal",
+      "kind": "simulated",
+      "steps": [
+        6
+      ],
+      "text": "One hour lasts at least 2 hours only within about 1.3 edge distances of the centre.",
+      "basis": "The clock then runs at half speed or slower.",
+      "when": "success",
+      "checks": [
+        {
+          "field": "farHours",
+          "min": 2
+        }
+      ]
+    },
+    {
+      "id": "close",
+      "kind": "simulated",
+      "steps": [
+        4
+      ],
+      "text": "At 1.1 edge distances, one hour lasts 3.32 hours far away.",
+      "basis": "The square root of 1 − 1/1.1 is 0.3015.",
+      "when": "preset",
+      "variant": "close",
+      "checks": [
+        {
+          "field": "clockRate",
+          "eq": 0.3015
+        },
+        {
+          "field": "farHours",
+          "eq": 3.32
+        }
+      ]
+    },
+    {
+      "id": "sun",
+      "kind": "simulated",
+      "steps": [
+        3
+      ],
+      "text": "With the weight of one Sun, the edge is 2.95 km from the centre.",
+      "basis": "2.95 km times 1.",
+      "when": "preset",
+      "variant": "sun",
+      "checks": [
+        {
+          "field": "radiusKm",
+          "eq": 2.95
+        }
+      ]
+    },
+    {
+      "id": "far-pull",
+      "kind": "sourced",
+      "steps": [
+        3
+      ],
+      "text": "Far away, a black hole pulls no harder than a star of the same weight.",
+      "basis": "This is why Earth would keep its orbit.",
+      "sources": [
+        "astronomy"
+      ],
+      "passages": {
+        "astronomy": "The gravitational attraction far away from a black hole is the same as that of the star that collapsed"
+      }
+    },
+    {
+      "id": "dark",
+      "kind": "simulated",
+      "steps": [
+        0
+      ],
+      "text": "With no gas there is no glow.",
+      "basis": "The hole gives off no light of its own.",
+      "when": "preset",
+      "variant": "nogas",
+      "checks": [
+        {
+          "field": "glowPct",
+          "eq": 0
+        },
+        {
+          "field": "archPct",
+          "eq": 0
+        }
+      ]
+    },
+    {
+      "id": "dark-source",
+      "kind": "sourced",
+      "steps": [
+        0
+      ],
+      "text": "Black holes with no gas around them are very hard to find.",
+      "basis": "The model removes the gas completely.",
+      "sources": [
+        "anatomy"
+      ],
+      "passages": {
+        "anatomy": "do not possess an accretion disk and can be very difficult to find and study"
+      }
+    },
+    {
+      "id": "giant",
+      "kind": "simulated",
+      "steps": [
+        5
+      ],
+      "text": "A black hole of 4,000,000 Suns has an edge 11,800,000 km from its centre. The pull apart there is about 0.0001 times your weight.",
+      "basis": "Both follow from the same two formulas.",
+      "when": "preset",
+      "variant": "giant",
+      "checks": [
+        {
+          "field": "giantRadiusKm",
+          "eq": 11800000
+        },
+        {
+          "field": "giantStretchX",
+          "eq": 0.0001
+        }
+      ]
+    },
+    {
+      "id": "giant-source",
+      "kind": "sourced",
+      "steps": [
+        5
+      ],
+      "text": "The object at the centre of our galaxy weighs about 4 million Suns.",
+      "basis": "The comparison uses this weight.",
+      "sources": [
+        "einstein"
+      ],
+      "passages": {
+        "einstein": "it is estimated that a black hole of about 4 million solar masses resides at the center"
+      }
+    },
+    {
+      "id": "drawing",
+      "kind": "illustrative",
+      "steps": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "text": "The black hole, the gas, the near clock and the beam share one scale of distance. The silver clock stands for one very far away, so its place is not to scale. The clocks and the explorer are drawn far larger than life.",
+      "basis": "Gas colours, stars and the speed of falling are chosen to be easy to see. The far sky is a flat backdrop."
+    }
+  ]
+}

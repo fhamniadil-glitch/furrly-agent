@@ -1,0 +1,35 @@
+{
+  "schema": "visualize.domain/1",
+  "id": "schwarzschild",
+  "title": "Schwarzschild Horizon Scale",
+  "discipline": "astrophysics",
+  "version": "1.0.0",
+  "owner": "visualize-core",
+  "license": "MIT",
+  "scope": "Schwarzschild event-horizon radius in km using the rounded solar-mass coefficient (2.95 km/M_sun) across 5..50 M_sun and viewing elevations 5..85 deg.",
+  "assumptions": [
+    "Non-rotating (zero-spin), uncharged, spherically symmetric black hole in vacuum",
+    "Uses the rounded teaching coefficient 2.95 km per solar mass (exact 2GM_sun/c^2 ≈ 2.95325 km)"
+  ],
+  "limits": [
+    "Does not cover Kerr (spinning) or Reissner-Nordstrom (charged) black holes",
+    "Radius benchmark does not certify gravitational lensing ray-tracing imagery or accretion disk emission"
+  ],
+  "units": {
+    "mass": "M_sun",
+    "elevation": "deg",
+    "radiusKm": "km"
+  },
+  "terminology": [
+    { "term": "Schwarzschild radius", "definition": "Event-horizon coordinate radius r_s = 2GM/c^2 for a static spherical mass." },
+    { "term": "Viewing elevation", "definition": "Observer camera angle relative to the equatorial plane; has zero effect on physical radius." }
+  ],
+  "misconceptions": [
+    { "myth": "Diameter equals Schwarzschild radius", "correction": "The event-horizon diameter is 2 * r_s, twice the Schwarzschild radius." },
+    { "myth": "Changing camera viewing angle changes the horizon radius", "correction": "A Schwarzschild horizon is spherically symmetric; radius depends only on mass." }
+  ],
+  "adversarialFaults": [
+    { "id": "diameter-as-radius", "description": "Reports event-horizon diameter (2 * r_s) as radiusKm" },
+    { "id": "angle-dependent-radius", "description": "Varies radiusKm with viewing elevation angle" }
+  ]
+}

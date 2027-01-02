@@ -1,0 +1,24 @@
+{
+  "slug": "nvidia-rubin-nvl72",
+  "title": "Inside NVIDIA Vera Rubin NVL72",
+  "summary": "Explore the compute trays and switches in a 72-GPU rack, compare published bandwidth figures and experiment with a simplified cooling model.",
+  "prompt": "explain how the NVIDIA Vera Rubin NVL72 rack works",
+  "searchPhrases": ["datacenter cooling", "data center cooling", "gpu cooling", "liquid cooled rack"],
+  "wing": "computing",
+  "shelf": "datacenters",
+  "stage": "3d",
+  "variants": [
+    "NVLink 6",
+    "PCIe Gen6"
+  ],
+  "voiced": true,
+  "lesson": "lessons/nvidia-rubin-nvl72.html",
+  "preview": "previews/nvidia-rubin-nvl72.webp",
+  "author": {
+    "name": "Visualize",
+    "github": "Aaryan1524"
+  },
+  "source": "curated",
+  "added": "2026-12-04",
+  "order": 8
+}

@@ -1,0 +1,42 @@
+<evaluation>
+  <qa_pair>
+    <question>In the curated NVIDIA Rubin lesson, what claim is disputed and which two source IDs does it cite? Return claim ID followed by the source IDs in lesson order, comma separated.</question>
+    <answer>fabric,specs,architecture</answer>
+  </qa_pair>
+  <qa_pair>
+    <question>Find the NVIDIA Rubin memory claim. What zero-based step is it linked to?</question>
+    <answer>2</answer>
+  </qa_pair>
+  <qa_pair>
+    <question>Which simulated NVIDIA Rubin claims apply to the last step? Give the IDs in lesson order, comma separated.</question>
+    <answer>cooling,thermal</answer>
+  </qa_pair>
+  <qa_pair>
+    <question>What is the maximum coolant flow percentage allowed by the Rubin lesson's control? Give the number only.</question>
+    <answer>120</answer>
+  </qa_pair>
+  <qa_pair>
+    <question>Use the curated jet engine lesson with airliner and fighter variants. Which claim is explicitly illustrative on every step? Return the ID.</question>
+    <answer>drawing</answer>
+  </qa_pair>
+  <qa_pair>
+    <question>Find the turbofan claim citing both nasa and turbine. Give the claim ID and its two zero-based steps, comma separated.</question>
+    <answer>core,4,5</answer>
+  </qa_pair>
+  <qa_pair>
+    <question>Which turbofan control changes the ratio between the two airflow paths? Return its control ID.</question>
+    <answer>bypassRatio</answer>
+  </qa_pair>
+  <qa_pair>
+    <question>Find the orchestration lesson with team and solo variants. What engine and control ID does it use? Separate them with a comma.</question>
+    <answer>C,mergeSeconds</answer>
+  </qa_pair>
+  <qa_pair>
+    <question>Does the curated multiagent orchestration lesson carry a structured evidence record? Return the evidenceStatus value.</question>
+    <answer>missing</answer>
+  </qa_pair>
+  <qa_pair>
+    <question>Resolve the workspace-relative HTML path of the lesson with the disputed fabric claim. Return the path only.</question>
+    <answer>gallery/lessons/nvidia-rubin-nvl72.html</answer>
+  </qa_pair>
+</evaluation>

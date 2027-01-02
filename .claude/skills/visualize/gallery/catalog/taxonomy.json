@@ -1,0 +1,73 @@
+{
+  "about": "The controlled vocabulary of the Stacks. Wing → shelf → plate. Codes make call numbers (WING·SHELF·NNN) and never change once a plate uses them. Add a shelf by pull request.",
+  "wings": [
+    {
+      "id": "aerospace", "code": "AER", "name": "Aerospace",
+      "blurb": "Engines, wings and rockets: how things leave the ground and come back.",
+      "shelves": [
+        { "id": "propulsion", "code": "PRP", "name": "Propulsion", "blurb": "How jets and rockets turn fuel into thrust." },
+        { "id": "flight", "code": "FLT", "name": "Flight", "blurb": "Lift, rotors, wings and how aircraft hover and cruise." },
+        { "id": "launch-recovery", "code": "LCH", "name": "Launch & recovery", "blurb": "Getting vehicles up, and catching them on the way down." },
+        { "id": "spacecraft", "code": "SPC", "name": "Spacecraft", "blurb": "Capsules, satellites and the systems that keep them alive." }
+      ]
+    },
+    {
+      "id": "machines", "code": "MCH", "name": "Machines",
+      "blurb": "Engines, cars, instruments and mechanisms you could take apart.",
+      "shelves": [
+        { "id": "automotive", "code": "AUT", "name": "Automotive", "blurb": "Engines, drivetrains and the tricks inside cars." },
+        { "id": "instruments", "code": "INS", "name": "Instruments", "blurb": "Musical and scientific instruments, from the inside." },
+        { "id": "mechanisms", "code": "MEC", "name": "Mechanisms", "blurb": "Gears, escapements, locks and linkages." },
+        { "id": "robotics", "code": "ROB", "name": "Robotics", "blurb": "Arms, actuators and machines that move themselves." }
+      ]
+    },
+    {
+      "id": "computing", "code": "CMP", "name": "Computing",
+      "blurb": "From the chip fab to the agent: how computers are made and how they think.",
+      "shelves": [
+        { "id": "chips", "code": "CHP", "name": "Chips & fabrication", "blurb": "How chips are designed, printed and packaged." },
+        { "id": "datacenters", "code": "DCN", "name": "Data centers", "blurb": "Racks, cooling and the networks that tie GPUs together." },
+        { "id": "ai-agents", "code": "AIS", "name": "AI & agents", "blurb": "Models, agents and how they work together." },
+        { "id": "algorithms", "code": "ALG", "name": "Algorithms", "blurb": "Data structures and the steps that sort, search and schedule." },
+        { "id": "networks", "code": "NET", "name": "Networks", "blurb": "Protocols and how bytes cross the world." }
+      ]
+    },
+    {
+      "id": "energy", "code": "ENR", "name": "Energy",
+      "blurb": "Where power comes from, how it is stored and how it moves.",
+      "shelves": [
+        { "id": "batteries", "code": "BAT", "name": "Batteries", "blurb": "Cells, packs and the chemistry that stores charge." },
+        { "id": "grid", "code": "GRD", "name": "Power grid", "blurb": "Generators, transformers and keeping supply equal to demand." },
+        { "id": "nuclear-fusion", "code": "NUC", "name": "Nuclear & fusion", "blurb": "Fission reactors and the race to fusion." },
+        { "id": "solar-wind", "code": "SLW", "name": "Solar & wind", "blurb": "Panels, turbines and harvesting the weather." }
+      ]
+    },
+    {
+      "id": "life", "code": "LIF", "name": "Life & medicine",
+      "blurb": "The body, the cell and the devices that repair them.",
+      "shelves": [
+        { "id": "human-body", "code": "BOD", "name": "Human body", "blurb": "Organs and systems, working together." },
+        { "id": "medical-devices", "code": "MED", "name": "Medical devices", "blurb": "Implants, scanners and surgical machines." },
+        { "id": "cells", "code": "CEL", "name": "Cells & molecules", "blurb": "The machinery inside every living thing." }
+      ]
+    },
+    {
+      "id": "earth-space", "code": "ESC", "name": "Earth & space",
+      "blurb": "Planets, orbits, weather and the ground under our feet.",
+      "shelves": [
+        { "id": "orbits", "code": "ORB", "name": "Planets & orbits", "blurb": "Gravity, orbits and the solar system." },
+        { "id": "climate", "code": "CLI", "name": "Weather & climate", "blurb": "Storms, currents and the climate system." },
+        { "id": "geology", "code": "GEO", "name": "Geology", "blurb": "Plates, volcanoes and the rock cycle." }
+      ]
+    },
+    {
+      "id": "everyday", "code": "EVD", "name": "Everyday things",
+      "blurb": "The objects around you that you never looked inside.",
+      "shelves": [
+        { "id": "home", "code": "HOM", "name": "Home", "blurb": "Appliances and the machines in your house." },
+        { "id": "infrastructure", "code": "INF", "name": "Infrastructure", "blurb": "Bridges, elevators, water and the systems under the city." },
+        { "id": "tools", "code": "TLS", "name": "Tools", "blurb": "Hand tools, power tools and how they multiply force." }
+      ]
+    }
+  ]
+}

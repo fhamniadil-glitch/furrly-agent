@@ -1,0 +1,39 @@
+{
+  "reviewer": "independent",
+  "round": 2,
+  "htmlSha256": "d9f6f961e3d8c77df8d3f164e0f8ed4a709d97a054e669dd94e16fddc53d8c5a",
+  "modelSha256": "38b16a8093a6bd826d966a088a29ccae88183f32f7d4447ec5da3868b07e8b4c",
+  "shotSha256s": {
+    "step0-light.png": "3ea91d618ebe4433765de10c9dd66b0a9879df2ff3254281b574ccbb728d6e17",
+    "step0-dark.png": "a25333911f5c4846f47a044951fd640e784992a19741ceb9c6aafec5ce5aa5b0",
+    "mid-focus.png": "88801d375e19a52cb51c1c26da049f8626a60e61ea97df23ac5a4cdb5c19870a",
+    "final-step.png": "38869123cf677c9d3e9f77993de9206ce7ff3b577ce47ffee26043505f69a82c"
+  },
+  "sceneId": "asml-euv",
+  "conceptual": {
+    "status": "pass",
+    "summary": "Verified model.mjs (sha256 38b16a80), STUDIO_CONFIG, narration, tryOut contract, and the rendered light/dark/focus screenshots against real-world ASML TWINSCAN NXE (0.33 NA) and High-NA EXE (0.55 NA) physics and CAD topology. All governing equations (Rayleigh resolution, 10-bounce 0.70^10 Mo/Si Bragg attenuation, 50 kHz droplet kinematics, and symmetric nanosecond timing coupling), variant/slider bounds, and 3D hardware placement (CO2 laser through ellipsoidal collector central bore, top droplet generator to bottom tin catcher, H2 buffer gas sheath, FFM/PFM illuminator, face-down reflective reticle, 6-mirror Carl Zeiss POB with downward-facing M6, and 4x/8x counter-scanning TWINSCAN dual wafer chucks) are physically authentic and internally consistent.",
+    "verifiedFacts": [
+      "In ASML LPP EUV sources, a 10.6 um pulsed CO2 laser passes through a central bore in a concave ellipsoidal Mo/Si collector mirror to hit ~50 kHz molten tin droplets falling from a top nozzle toward an opposing bottom tin catcher; a pre-pulse pancakes each droplet radially perpendicular to the laser axis before a main pulse vaporizes it into plasma at focus F1, while H2 buffer gas scrubs debris and the collector focuses 13.5 nm EUV forward into the Intermediate Focus (IF) aperture.",
+      "Because air and refractive glass absorb 13.5 nm light, the entire optical train runs in vacuum using ~40-bilayer Mo/Si Bragg mirrors (~70% normal-incidence reflectivity, ~30% loss per bounce); across ~10 reflections (collector, illuminator facets, reflective reticle, and 6 Zeiss POB mirrors), ~0.70^10 = 2.82% survives, turning hundreds of watts at IF into single-to-low-double-digit watts at the wafer.",
+      "Imaging half-pitch resolution follows the Rayleigh criterion R = k1 * lambda / NA (lambda = 13.5 nm): ~13.1 nm at 0.33 NA (NXE, 4x isotropic) sharpening below 8 nm (~7.9 nm at k1 = 0.32) at 0.55 NA (High-NA EXE), where Carl Zeiss Starlith 5000 preserves a 6-mirror POB via 4x/8x anamorphic magnification and a centrally obscured wide final exit mirror M6.",
+      "The face-down reflective reticle and 300 mm silicon wafer on the exposure chuck scan in opposite directions on magnetically levitated linear stages at the exact demagnification speed ratio (4x in NXE, 8x along the scan axis in High-NA EXE), while a second TWINSCAN chuck aligns/measures the next wafer in parallel.",
+      "Laser-to-droplet temporal overlap governs plasma conversion efficiency symmetrically around 0 ns timing offset; shifts of +/-20 ns collapse plasma coupling, IF power, and wafer EUV power below 10% of nominal locked output."
+    ],
+    "blockers": [],
+    "nits": [
+      "Reticle bounce angle asymmetry in scene.mjs: while FFM, PFM, and Zeiss POB M1-M6 satisfy exact Law of Reflection via orientMirrorByReflection, the horizontal face-down reticle at [1.82, 1.62, 0] receives the ray from PFM at ~66.8 deg from normal and reflects it to M1 at ~43.0 deg from normal (wider than real ~6 deg near-normal EUV mask incidence to visually separate the illuminator and POB).",
+      "High-NA central obscuration loss in model.mjs: HIGH_NA_PUPIL_TRANSMISSION = 0.82 models an illustrative 18% pupil area loss stepping at NA >= 0.45, whereas real Starlith 5000 central obscuration is ~20% of pupil radius (~4% of pupil area).",
+      "Minor terminology & cone-fit polish: Step 2's callout '40-layer Mo/Si collector dish' refers to ~40 Mo/Si bilayer pairs (physical period ~6.9 nm vs vacuum lambda/2 = 6.75 nm)."
+    ]
+  },
+  "visual": {
+    "status": "pass",
+    "summary": "All four rendered views of the ASML EUV lithography scanner pass visual verification. The Engine A matte-clay 3D CAD cutaway renders cleanly in both warm light paper and dark obsidian modes with physically plausible scanner anatomy, grounded support struts for every housing and all six projection mirrors, unobstructed optical paths, crisp callout separation (max 2 per step), and zero clipping behind the subtitle card, bottom dock, or Step 07 challenge card.",
+    "blockers": [],
+    "nits": [
+      "In step0-light.png and step0-dark.png, the 'Zeiss all-reflective optics' callout pill overlaps the right vertical scanner pillar slightly rather than resting completely in the outer margin, though its border and shadow keep it crisp and legible.",
+      "In step0-dark.png, the thin vertical leader line for '50 kHz tin plasma source' is somewhat subtle against the dark obsidian backdrop."
+    ]
+  }
+}

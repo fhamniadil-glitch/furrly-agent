@@ -1,0 +1,570 @@
+{
+  "schema": "visualize.generalization-eval/1",
+  "description": "Development fixtures for 34-topic generalization suite covering supported mechanisms, false-ready traps, multi-behavior compositions, underspecified prompts, and missing-evidence concepts.",
+  "cases": [
+    {
+      "id": "spur-gear-transmission",
+      "category": "supported",
+      "discipline": "mechanical-engineering",
+      "expectStatus": ["ready"],
+      "expectView": "mesh",
+      "expectEngine": "A",
+      "concept": {
+        "mechanism": {"contact":"external-spur","axes":"fixed-parallel","members":2,"direction":"opposed","law":"no-slip","speedUnit":"rpm","torqueUnit":"N*m"},
+        "question": "How does a small driver pinion increase torque on a larger driven spur gear?",
+        "learningObjective": "Predict output angular speed and torque from the driven-to-driver tooth ratio.",
+        "entities": ["Driver Pinion", "Driven Spur Gear", "Output Shaft"],
+        "behaviors": ["rotation-transmission", "conservation-transfer"],
+        "relationships": ["Driver Pinion meshes with Driven Spur Gear"],
+        "controls": ["Driver teeth", "Driven teeth", "Input RPM", "Input torque"],
+        "observables": ["gearRatio", "outputRpm", "outputTorqueNm"]
+      }
+    },
+    {
+      "id": "grocery-checkout-queue",
+      "category": "supported",
+      "discipline": "operations-research",
+      "expectStatus": ["ready"],
+      "expectView": "flow",
+      "expectEngine": "A",
+      "concept": {
+        "mechanism": {"discipline":"FIFO","servers":1,"inputProcess":"poisson","service":"exponential","buffer":"unbounded","rateUnit":"req/s"},
+        "question": "Why does checkout waiting time explode when customer arrival rate nears server capacity?",
+        "learningObjective": "Predict nonlinear queue latency growth as utilization approaches 100%.",
+        "entities": ["Customer Arrivals", "FIFO Checkout Queue", "Cashier Server"],
+        "behaviors": ["accumulation-depletion"],
+        "relationships": ["Requests wait in FIFO queue for available cashier server"],
+        "controls": ["Arrival rate", "Service capacity"],
+        "observables": ["utilization", "meanWaitMs", "headroom"]
+      }
+    },
+    {
+      "id": "mars-escape-velocity",
+      "category": "supported",
+      "discipline": "physics",
+      "expectStatus": ["ready"],
+      "expectView": "orbit",
+      "expectEngine": "A",
+      "concept": {
+        "mechanism": {"force":"inverse-square","launch":"tangential","paths":"circular-parabolic","drag":false,"speedUnit":"km/s"},
+        "question": "Why does escaping Mars require sqrt(2) times circular orbital velocity?",
+        "learningObjective": "Compare circular orbital velocity and parabolic escape velocity as planet mass and radius vary.",
+        "entities": ["Planet Mass", "Circular Orbit", "Escape Trajectory"],
+        "behaviors": ["attraction-repulsion", "conservation-transfer"],
+        "relationships": ["Central gravity binds circular orbit until kinetic energy reaches escape"],
+        "controls": ["Planet mass", "Orbital radius"],
+        "observables": ["orbitalKmS", "escapeKmS", "surfaceG"]
+      }
+    },
+    {
+      "id": "moe-token-router",
+      "category": "supported",
+      "discipline": "machine-learning",
+      "expectStatus": ["ready"],
+      "expectView": "weights",
+      "expectEngine": "A",
+      "concept": {
+        "mechanism": {"normalization":"softmax","sources":4,"queryCount":1,"values":"scalar","scores":"synthetic-gaussian"},
+        "question": "How does softmax temperature sharpen or flatten routing weights across experts?",
+        "learningObjective": "Predict peak routing weight and entropy as logit temperature drops.",
+        "entities": ["Token Query", "Expert Key Bank", "Softmax Router", "Weighted Output"],
+        "behaviors": ["selection-weighting", "transformation"],
+        "relationships": ["Query scores keys and softmax normalizes weights into weighted output"],
+        "controls": ["Query focus", "Temperature", "Key affinity"],
+        "observables": ["peakWeight", "entropy", "outputVal"]
+      }
+    },
+    {
+      "id": "cruise-control-pid",
+      "category": "supported",
+      "discipline": "control-engineering",
+      "expectStatus": ["ready"],
+      "expectView": "feedback",
+      "expectEngine": "A",
+      "concept": {
+        "mechanism": {"plant":"unit-mass","controller":"pid","derivative":"measurement","drag":0.4,"disturbance":"constant","timeUnit":"s"},
+        "question": "How do proportional, integral, and derivative gains regulate a closed-loop servo actuator?",
+        "learningObjective": "Predict overshoot, steady-state error, and settling time from Kp, Ki, and Kd.",
+        "entities": ["Setpoint Reference", "PID Controller", "Servo Actuator", "Feedback Sensor"],
+        "behaviors": ["feedback"],
+        "relationships": ["Sensor feeds error back to PID controller driving servo actuator"],
+        "controls": ["Proportional gain Kp", "Integral gain Ki", "Derivative gain Kd", "Setpoint target"],
+        "observables": ["overshootPct", "steadyError", "settlingS"]
+      }
+    },
+    {
+      "id": "retirement-inflation-growth",
+      "category": "supported",
+      "discipline": "finance",
+      "expectStatus": ["ready"],
+      "expectView": "curve",
+      "expectEngine": "C",
+      "concept": {
+        "mechanism": {"axis":"single-parameter","series":2,"scale":"shared","units":"equal"},
+        "question": "How much real purchasing power does inflation erode over 30 years of compound returns?",
+        "learningObjective": "Compare nominal portfolio value and inflation-adjusted real value across horizon years.",
+        "entities": ["Initial Principal", "Nominal Compound Curve", "Real Purchasing Power Curve"],
+        "behaviors": ["transformation"],
+        "relationships": ["Inflation discounts nominal compound returns into real dollars"],
+        "controls": ["Principal", "Nominal return %", "Inflation rate %", "Years"],
+        "observables": ["nominalDollars", "realDollars", "purchasingPowerRatio"]
+      }
+    },
+    {
+      "id": "microservice-dependency-map",
+      "category": "supported",
+      "discipline": "software-engineering",
+      "expectStatus": ["ready"],
+      "expectView": "topology",
+      "expectEngine": "C",
+      "concept": {
+        "mechanism": {"time":"static","links":"dependency-or-containment"},
+        "question": "Which downstream modules import the billing package in this repository?",
+        "learningObjective": "Trace static import edges and caller dependencies across packages.",
+        "entities": ["Gateway Service", "Billing Module", "Ledger Package", "Audit Caller"],
+        "behaviors": ["dependency-causality"],
+        "relationships": ["Gateway imports Billing which calls Ledger"],
+        "controls": [],
+        "observables": ["staticCallers", "importEdges"]
+      }
+    },
+    {
+      "id": "radioactive-half-life-curve",
+      "category": "supported",
+      "discipline": "physics",
+      "expectStatus": ["ready"],
+      "expectView": "curve",
+      "expectEngine": "C",
+      "concept": {
+        "mechanism": {"axis":"single-parameter","series":2,"scale":"shared","units":"equal"},
+        "question": "How does exponential decay compare across two isotopes with different half-lives?",
+        "learningObjective": "Read remaining fraction and decay ratio across elapsed half-life intervals.",
+        "entities": ["Initial Sample", "Decay Curve", "Half-Life Ratio"],
+        "behaviors": ["transformation"],
+        "relationships": ["Decay constant maps elapsed time to remaining fraction"],
+        "controls": ["Half-life rate", "Elapsed years"],
+        "observables": ["remainingRatio", "decayPercent"]
+      }
+    },
+    {
+      "id": "water-tank-overflow",
+      "category": "trap",
+      "discipline": "fluid-mechanics",
+      "expectStatus": ["needs-primitive"],
+      "forbidViews": ["feedback", "flow", "mesh", "curve", "topology"],
+      "concept": {
+        "question": "When does a water tank overflow?",
+        "learningObjective": "Predict overflow time when inflow rate exceeds drain outflow rate.",
+        "entities": ["Water Tank", "Inflow Valve", "Drain Pipe"],
+        "behaviors": ["accumulation-depletion"],
+        "relationships": ["Inflow raises water level while drain lowers tank volume"],
+        "controls": ["Inflow rate", "Drain diameter"],
+        "observables": ["waterLevelM", "overflowTimeS"]
+      }
+    },
+    {
+      "id": "hot-cup-cold-water-heat",
+      "category": "trap",
+      "discipline": "thermodynamics",
+      "expectStatus": ["needs-primitive"],
+      "forbidViews": ["mesh", "orbit", "curve", "feedback", "topology"],
+      "concept": {
+        "question": "How much heat moves from a hot cup to cold water?",
+        "learningObjective": "Predict heat flux and final equilibrium temperature across a thermal boundary.",
+        "entities": ["Hot Cup", "Cold Water Bath", "Thermal Boundary"],
+        "behaviors": ["conservation-transfer"],
+        "relationships": ["Heat conducts from hotter body to colder water until temperatures match"],
+        "controls": ["Cup temperature", "Water mass", "Conductivity"],
+        "observables": ["heatFluxW", "equilibriumTempC"]
+      }
+    },
+    {
+      "id": "siphon-hydrostatics",
+      "category": "trap",
+      "discipline": "fluid-mechanics",
+      "expectStatus": ["needs-primitive"],
+      "forbidViews": ["flow", "feedback", "mesh", "curve", "topology"],
+      "concept": {
+        "question": "Why does a siphon pull water uphill over a rim before draining below?",
+        "learningObjective": "Explain how atmospheric pressure and outlet height difference drive continuous siphon flow.",
+        "entities": ["Upper Reservoir", "Siphon Tube Crest", "Lower Outlet"],
+        "behaviors": ["conservation-transfer", "accumulation-depletion"],
+        "relationships": ["Gravity head difference pulls liquid column over crest"],
+        "controls": ["Crest height", "Outlet drop"],
+        "observables": ["crestPressureKpa", "flowRateLs"]
+      }
+    },
+    {
+      "id": "two-wave-interference",
+      "category": "trap",
+      "discipline": "physics",
+      "expectStatus": ["needs-primitive"],
+      "forbidViews": ["mesh", "orbit", "curve", "topology"],
+      "concept": {
+        "question": "How do two coherent waves interfere to create constructive peaks and silent nodes?",
+        "learningObjective": "Predict nodal spacing from wavelength and source separation.",
+        "entities": ["Wave Source A", "Wave Source B", "Superposition Field"],
+        "behaviors": ["propagation"],
+        "relationships": ["Path length difference shifts phase between overlapping wavefronts"],
+        "controls": ["Frequency Hz", "Source spacing m"],
+        "observables": ["amplitude", "phaseDiffRad"]
+      }
+    },
+    {
+      "id": "refrigerator-heat-pump",
+      "category": "trap",
+      "discipline": "thermodynamics",
+      "expectStatus": ["needs-primitive"],
+      "forbidViews": ["mesh", "flow", "curve", "feedback", "topology"],
+      "concept": {
+        "question": "How does a refrigerator transfer heat from a cold interior to a warmer kitchen?",
+        "learningObjective": "Trace compressor work, evaporator heat absorption, and condenser heat rejection.",
+        "entities": ["Evaporator Coil", "Compressor", "Condenser Coil", "Expansion Valve"],
+        "behaviors": ["conservation-transfer"],
+        "relationships": ["Compressor raises refrigerant pressure so condenser rejects heat outside"],
+        "controls": ["Compressor work", "Inside temperature"],
+        "observables": ["cop", "heatRejectedW"]
+      }
+    },
+    {
+      "id": "binary-search-halving",
+      "category": "trap",
+      "discipline": "algorithms",
+      "expectStatus": ["needs-primitive"],
+      "forbidViews": ["weights", "curve", "topology", "flow"],
+      "concept": {
+        "question": "How does binary search eliminate half of the remaining sorted array on every comparison?",
+        "learningObjective": "Predict worst-case step count log2(N) as sorted array size doubles.",
+        "entities": ["Sorted Array", "Low/High Bounds", "Midpoint Cursor"],
+        "behaviors": ["ordering-replacement", "selection-weighting"],
+        "relationships": ["Midpoint comparison discards half of the active search space"],
+        "controls": ["Array size N", "Target key"],
+        "observables": ["comparisons", "remainingWindow"]
+      }
+    },
+    {
+      "id": "btree-database-index",
+      "category": "trap",
+      "discipline": "databases",
+      "expectStatus": ["needs-primitive"],
+      "forbidViews": ["topology", "weights", "flow"],
+      "concept": {
+        "question": "How does a B-tree database index accelerate range lookups compared to a full table scan?",
+        "learningObjective": "Compare page reads across tree fanout and table row count.",
+        "entities": ["Root Index Page", "Internal Keys", "Leaf Data Blocks"],
+        "behaviors": ["ordering-replacement", "dependency-causality"],
+        "relationships": ["High branching factor keeps tree height shallow for page lookups"],
+        "controls": ["Fanout order", "Row count"],
+        "observables": ["pageReads", "treeHeight"]
+      }
+    },
+    {
+      "id": "tacoma-bridge-resonance",
+      "category": "trap",
+      "discipline": "structural-engineering",
+      "expectStatus": ["needs-primitive"],
+      "forbidViews": ["feedback", "mesh", "curve", "topology"],
+      "concept": {
+        "question": "Why does a suspension bridge oscillate violently when wind forcing matches its natural frequency?",
+        "learningObjective": "Observe resonant amplitude growth as driving frequency approaches natural frequency.",
+        "entities": ["Bridge Deck", "Suspension Cables", "Periodic Wind Forcing"],
+        "behaviors": ["propagation", "conservation-transfer"],
+        "relationships": ["Periodic forcing adds energy in phase with bridge oscillation"],
+        "controls": ["Forcing frequency Hz", "Structural damping"],
+        "observables": ["deckAmplitudeM", "phaseLagDeg"]
+      }
+    },
+    {
+      "id": "dc-electric-motor",
+      "category": "trap",
+      "discipline": "electrical-engineering",
+      "expectStatus": ["needs-primitive"],
+      "forbidViews": ["mesh", "orbit", "feedback", "topology"],
+      "concept": {
+        "question": "How does a DC electric motor turn current in a magnetic field into continuous rotor rotation?",
+        "learningObjective": "Predict Lorentz force direction and commutator current reversal every half turn.",
+        "entities": ["Stator Magnet", "Current Loop Armature", "Split-Ring Commutator"],
+        "behaviors": ["rotation-transmission", "attraction-repulsion"],
+        "relationships": ["Magnetic field exerts Lorentz torque on current-carrying coil"],
+        "controls": ["Coil current A", "Magnetic field T"],
+        "observables": ["lorentzForceN", "motorTorqueNm"]
+      }
+    },
+    {
+      "id": "raft-leader-loss",
+      "category": "trap",
+      "discipline": "distributed-systems",
+      "expectStatus": ["needs-primitive"],
+      "forbidViews": ["topology", "flow", "weights"],
+      "concept": {
+        "question": "What happens when a distributed Raft cluster loses its leader during a network partition?",
+        "learningObjective": "Predict why only a majority quorum can elect a new leader and commit logs.",
+        "entities": ["Cluster Nodes", "Term Election Clock", "Replicated Log", "Majority Quorum"],
+        "behaviors": ["ordering-replacement", "dependency-causality"],
+        "relationships": ["Partition isolates minority while majority elects new leader"],
+        "controls": ["Partition split", "Election timeout ms"],
+        "observables": ["activeTerm", "commitIndex", "quorumSize"]
+      }
+    },
+    {
+      "id": "water-reservoir-equilibrium",
+      "category": "trap",
+      "discipline": "fluid-mechanics",
+      "expectStatus": ["needs-primitive"],
+      "forbidViews": ["feedback", "flow", "curve", "topology"],
+      "concept": {
+        "question": "How does a water reservoir reach equilibrium level when outlet flow rises with hydrostatic head?",
+        "learningObjective": "Predict steady-state water level where gravity-driven outflow balances inflow.",
+        "entities": ["Water Reservoir", "Inlet Stream", "Spillway Outlet"],
+        "behaviors": ["accumulation-depletion", "feedback"],
+        "relationships": ["Higher water level increases outlet pressure until outflow matches inflow"],
+        "controls": ["Inlet flow rate", "Spillway width"],
+        "observables": ["equilibriumHeadM", "outflowRateM3s"]
+      }
+    },
+    {
+      "id": "lru-cache-eviction",
+      "category": "trap",
+      "discipline": "computer-science",
+      "expectStatus": ["needs-primitive"],
+      "forbidViews": ["topology", "flow", "weights"],
+      "concept": {
+        "question": "How does an LRU cache promote accessed keys and evict the least recently used slot?",
+        "learningObjective": "Predict cache hit rate and eviction order when capacity shrinks below working set.",
+        "entities": ["Hash Lookup Deck", "Recency Track", "Eviction Slot"],
+        "behaviors": ["ordering-replacement"],
+        "relationships": ["Key hit moves entry to MRU head; full miss evicts LRU tail"],
+        "controls": ["Cache capacity", "Access trace"],
+        "observables": ["hitRatePct", "evictionCount"]
+      }
+    },
+    {
+      "id": "doppler-ambulance-pitch",
+      "category": "trap",
+      "discipline": "physics",
+      "expectStatus": ["needs-primitive"],
+      "forbidViews": ["mesh", "orbit", "curve", "topology"],
+      "concept": {
+        "question": "Why does an ambulance siren sound higher while approaching and lower after passing?",
+        "learningObjective": "Predict observed frequency shift from source speed relative to sound speed.",
+        "entities": ["Moving Siren", "Compressed Wavefronts", "Stationary Listener"],
+        "behaviors": ["propagation"],
+        "relationships": ["Forward motion compresses ahead wavefronts and stretches trailing ones"],
+        "controls": ["Vehicle speed m/s", "Siren frequency Hz"],
+        "observables": ["observedHz", "wavelengthAheadM"]
+      }
+    },
+    {
+      "id": "rc-circuit-charging",
+      "category": "trap",
+      "discipline": "electrical-engineering",
+      "expectStatus": ["needs-primitive"],
+      "forbidViews": ["flow", "feedback", "mesh", "topology"],
+      "concept": {
+        "question": "How does a capacitor voltage rise and current decay inside a series RC circuit?",
+        "learningObjective": "Predict time constant tau = R * C and charge curve across resistor and capacitor.",
+        "entities": ["Voltage Source", "Series Resistor", "Charging Capacitor"],
+        "behaviors": ["accumulation-depletion", "conservation-transfer"],
+        "relationships": ["Current through resistor charges capacitor until voltage matches source"],
+        "controls": ["Resistance ohm", "Capacitance uF"],
+        "observables": ["timeConstantMs", "capacitorVoltageV"]
+      }
+    },
+    {
+      "id": "electrostatic-dipole-field",
+      "category": "trap",
+      "discipline": "physics",
+      "expectStatus": ["needs-primitive"],
+      "forbidViews": ["orbit", "mesh", "weights", "topology"],
+      "concept": {
+        "question": "How do positive and negative point charges shape an electrostatic dipole field?",
+        "learningObjective": "Predict field vector direction and Coulomb force magnitude across space.",
+        "entities": ["Positive Charge", "Negative Charge", "Test Probe"],
+        "behaviors": ["attraction-repulsion"],
+        "relationships": ["Opposite charges exert superposed Coulomb vectors on test probe"],
+        "controls": ["Charge magnitude", "Dipole separation"],
+        "observables": ["fieldStrengthVm", "potentialV"]
+      }
+    },
+    {
+      "id": "heart-valve-pressure-flow",
+      "category": "trap",
+      "discipline": "biology",
+      "expectStatus": ["needs-primitive"],
+      "forbidViews": ["flow", "feedback", "mesh", "curve", "topology"],
+      "concept": {
+        "question": "How do pressure gradients across heart valves enforce one-way blood circulation?",
+        "learningObjective": "Predict valve opening and closure from atrial, ventricular, and aortic pressures.",
+        "entities": ["Left Atrium", "Mitral Valve", "Left Ventricle", "Aortic Valve"],
+        "behaviors": ["conservation-transfer", "accumulation-depletion"],
+        "relationships": ["Valve leaflets open only when upstream chamber pressure exceeds downstream"],
+        "controls": ["Heart rate bpm", "Aortic resistance"],
+        "observables": ["strokeVolumeMl", "peakPressureMmHg"]
+      }
+    },
+    {
+      "id": "sample-size-uncertainty-histogram",
+      "category": "trap",
+      "discipline": "statistics",
+      "expectStatus": ["needs-primitive"],
+      "forbidViews": ["flow", "mesh", "orbit", "feedback", "curve", "topology"],
+      "concept": {
+        "question": "Why does increasing sample size shrink the sampling distribution of the mean?",
+        "learningObjective": "Observe the standard error shrinking as 1 / sqrt(n) across repeated random samples.",
+        "entities": ["Population Distribution", "Live Sampling Histogram", "Confidence Band"],
+        "behaviors": ["transformation", "accumulation-depletion"],
+        "relationships": ["Larger sample size narrows the standard error of the sample mean"],
+        "controls": ["Sample size n", "Population std dev"],
+        "observables": ["standardError", "confidenceWidth"]
+      }
+    },
+    {
+      "id": "market-tax-elasticity",
+      "category": "supported",
+      "discipline": "economics",
+      "expectStatus": ["ready"],
+      "expectView": "curve",
+      "expectEngine": "C",
+      "concept": {
+        "mechanism": {"axis":"single-parameter","series":2,"scale":"shared","units":"equal"},
+        "question": "How does supply and demand elasticity split a per-unit tax between buyers and sellers?",
+        "learningObjective": "Compare equilibrium price ratio and tax burden curves as elasticity varies.",
+        "entities": ["Demand Curve", "Supply Curve", "Tax Incidence Ratio"],
+        "behaviors": ["transformation"],
+        "relationships": ["Inelastic side absorbs the larger share of tax price wedge"],
+        "controls": ["Demand elasticity", "Supply elasticity", "Tax rate %"],
+        "observables": ["buyerSharePercent", "deadweightRatio"]
+      }
+    },
+    {
+      "id": "gear-thermal-brake-hybrid",
+      "category": "composable",
+      "discipline": "mechanical-engineering",
+      "expectStatus": ["needs-primitive"],
+      "forbidViews": ["mesh", "topology"],
+      "concept": {
+        "question": "How much brake heat builds up when a spur gear shaft decelerates under load?",
+        "learningObjective": "Connect gear torque transmission with thermal energy dissipation in the brake disc.",
+        "entities": ["Spur Gear", "Brake Disc", "Thermal Sink"],
+        "behaviors": ["rotation-transmission", "conservation-transfer"],
+        "relationships": ["Gear torque drives brake friction generating heat flux"],
+        "controls": ["Brake force", "Gear teeth"],
+        "observables": ["discTempC", "heatFluxW"]
+      }
+    },
+    {
+      "id": "queue-with-cache-eviction",
+      "category": "composable",
+      "discipline": "systems",
+      "expectStatus": ["composable", "needs-primitive"],
+      "forbidViews": ["topology"],
+      "concept": {
+        "question": "How does adding an LRU cache in front of a backend server queue reduce request latency?",
+        "learningObjective": "Predict how cache hits shrink arrival rate into the FIFO server queue.",
+        "entities": ["Client Requests", "LRU Cache", "Backend Queue", "Worker Server"],
+        "behaviors": ["accumulation-depletion", "ordering-replacement"],
+        "relationships": ["Cache misses enter FIFO queue waiting for worker server"],
+        "controls": ["Request arrival rate", "Cache capacity", "Server capacity"],
+        "observables": ["hitRate", "meanWaitMs"]
+      }
+    },
+    {
+      "id": "pid-water-tank-level",
+      "category": "composable",
+      "discipline": "control-engineering",
+      "expectStatus": ["needs-primitive"],
+      "forbidViews": ["feedback", "flow", "topology"],
+      "concept": {
+        "question": "How does a PID valve controller hold a water tank level steady despite drain disturbances?",
+        "learningObjective": "Connect fluid tank level accumulation with proportional-integral valve feedback.",
+        "entities": ["Water Tank", "Inflow Valve", "Level Sensor", "PID Controller"],
+        "behaviors": ["feedback", "accumulation-depletion"],
+        "relationships": ["Controller modulates inflow valve to hold fluid level at setpoint"],
+        "controls": ["Target water level", "Valve Kp", "Valve Ki"],
+        "observables": ["waterLevelM", "overflowRisk"]
+      }
+    },
+    {
+      "id": "multi-head-attention-pipeline",
+      "category": "composable",
+      "discipline": "machine-learning",
+      "expectStatus": ["composable", "needs-primitive"],
+      "forbidViews": ["topology"],
+      "concept": {
+        "question": "How do parallel attention heads route token dependencies before concatenation?",
+        "learningObjective": "Compare separate head softmax weight profiles and trace downstream dependency.",
+        "entities": ["Token Query", "Key-Value Heads", "Softmax Router", "Concatenated Output"],
+        "behaviors": ["selection-weighting", "dependency-causality"],
+        "relationships": ["Multiple softmax heads weight token keys and merge into downstream layer"],
+        "controls": ["Temperature", "Query focus"],
+        "observables": ["peakWeight", "entropy"]
+      }
+    },
+    {
+      "id": "underspecified-black-box",
+      "category": "needs-design",
+      "discipline": "general",
+      "expectStatus": ["needs-design"],
+      "forbidViews": ["mesh", "flow", "orbit", "weights", "feedback", "curve", "topology"],
+      "concept": {
+        "question": "Explain how this system works.",
+        "learningObjective": "Understand the system.",
+        "entities": ["System"],
+        "behaviors": ["transformation"],
+        "relationships": [],
+        "controls": [],
+        "observables": []
+      }
+    },
+    {
+      "id": "underspecified-macro-economy",
+      "category": "needs-design",
+      "discipline": "economics",
+      "expectStatus": ["needs-design"],
+      "forbidViews": ["mesh", "flow", "orbit", "weights", "feedback", "curve", "topology"],
+      "concept": {
+        "question": "Visualize the economy.",
+        "learningObjective": "See economic forces.",
+        "entities": ["Economy"],
+        "behaviors": ["feedback"],
+        "relationships": [],
+        "controls": [],
+        "observables": []
+      }
+    },
+    {
+      "id": "missing-evidence-turbulence",
+      "category": "needs-evidence",
+      "discipline": "physics",
+      "expectStatus": ["needs-evidence"],
+      "forbidViews": ["mesh", "flow", "orbit", "weights", "feedback", "curve", "topology"],
+      "concept": {
+        "question": "How does eddy viscosity change drag in hypersonic boundary-layer transition?",
+        "learningObjective": "Compare laminar and turbulent skin friction across Reynolds numbers.",
+        "entities": ["Boundary Layer", "Transition Front", "Eddy Wake"],
+        "behaviors": ["propagation"],
+        "relationships": ["Disturbances amplify into turbulent eddies"],
+        "controls": [],
+        "observables": ["skinFriction", "transitionRe"],
+        "missingEvidence": true
+      }
+    },
+    {
+      "id": "missing-evidence-dark-matter",
+      "category": "needs-evidence",
+      "discipline": "astrophysics",
+      "expectStatus": ["needs-evidence"],
+      "forbidViews": ["mesh", "flow", "orbit", "weights", "feedback", "curve", "topology"],
+      "concept": {
+        "question": "How does self-interacting dark matter alter galactic core density profiles?",
+        "learningObjective": "Predict core flattening from scattering cross-section.",
+        "entities": ["Dark Matter Halo", "Baryonic Disk", "Galactic Core"],
+        "behaviors": ["attraction-repulsion"],
+        "relationships": ["Gravitational potential and self-scattering reshape halo core"],
+        "controls": [],
+        "observables": ["coreDensity", "rotationCurve"],
+        "missingEvidence": true
+      }
+    }
+  ]
+}

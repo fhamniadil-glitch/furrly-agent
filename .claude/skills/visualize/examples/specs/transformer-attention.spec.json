@@ -1,0 +1,578 @@
+{
+  "schema": "visualize.spec/1",
+  "schemaVersion": "1.0",
+  "id": "transformer-attention",
+  "title": "How Softmax Attention Focuses on Tokens",
+  "about": "Explore how query alignment and temperature scaling redistribute synthetic attention weights and change the weighted output vector.",
+  "intent": "simulate",
+  "domain": "general",
+  "selfContained": "The numbers are invented for the lesson, and every result is calculated from them.",
+  "engine": "A",
+  "mode": "interactive",
+  "requiredCapabilities": [
+    "expressions-v1",
+    "visual-plan-v1",
+    "session-v1"
+  ],
+  "concept": {
+    "schema": "visualize.concept/1",
+    "mechanism": {
+      "normalization": "softmax",
+      "sources": 4,
+      "queryCount": 1,
+      "values": "scalar",
+      "scores": "synthetic-gaussian"
+    },
+    "question": "How does temperature scaling sharpen or flatten attention weights across tokens?",
+    "learningObjective": "Predict how lowering temperature concentrates probability mass onto the highest-similarity token while reducing entropy.",
+    "entities": [
+      "Query Vector",
+      "Key-Value Bank",
+      "Softmax Router",
+      "Weighted Output"
+    ],
+    "behaviors": [
+      "selection-weighting",
+      "transformation"
+    ],
+    "relationships": [
+      "Query compares against Keys",
+      "Softmax normalizes similarity scores into weights",
+      "Weights combine Values into Output"
+    ],
+    "state": [
+      "Normalized weights w0..w3",
+      "Peak weight",
+      "Entropy (bits)",
+      "Weighted output"
+    ],
+    "transformations": [
+      "exp(score / temperature) / sum(exp(score / temperature))"
+    ],
+    "constraints": [
+      "Weights stay in [0, 1] and sum to 1",
+      "Temperature must stay strictly positive",
+      "Synthetic token vectors are illustrative only"
+    ],
+    "controls": [
+      "Query focus",
+      "Temperature",
+      "Key affinity"
+    ],
+    "observables": [
+      "w0",
+      "w1",
+      "w2",
+      "w3",
+      "peakWeight",
+      "entropy",
+      "outputVal"
+    ],
+    "syntheticInputs": true
+  },
+  "learningChecks": {
+    "observationFields": [
+      "temperature",
+      "queryFocus"
+    ],
+    "prediction": {
+      "caseId": "peak-pass",
+      "answer": "Weights stay summing to 1, while mass concentrates sharply onto 'cat'"
+    }
+  },
+  "learningLoop": {
+    "observe": "At temperature 1.0 and focus 1.0, token 'cat' receives the largest attention weight while neighboring tokens still share probability mass.",
+    "predict": "Before dragging Temperature from 1.0 down to 0.25, predict whether total weight sum changes or only how sharply weight concentrates on 'cat'.",
+    "predictChoice": {
+      "prompt": "If Temperature drops from 1.0 to 0.25, what happens to the attention weights?",
+      "options": [
+        "All weights spread evenly toward 25% each",
+        "Weights stay summing to 1, while mass concentrates sharply onto 'cat'",
+        "Total weight sum grows above 1.0 as scores are amplified"
+      ],
+      "correctIndex": 1,
+      "explanation": "Softmax always normalizes probabilities to sum to 1. Dividing logits by a smaller temperature magnifies gaps before exp(), concentrating mass on the top token."
+    },
+    "manipulate": "Lower Temperature toward 0.25, then raise it toward 3.0 while watching the 3D arcs, matrix bars, and entropy readout.",
+    "discover": "At focus 1 and affinity 2, lowering temperature from 1 to 0.25 raises the peak from 0.565 to 0.981. The underlying probabilities still sum to 1. Displayed values are rounded.",
+    "explain": "Dividing similarity logits by a smaller temperature magnifies differences before exponentiation inside softmax.",
+    "test": "Tune Temperature and Affinity until the peak attention weight reaches at least 85% and entropy drops below 0.9 bits.",
+    "transfer": "For d_k = 16, dropping the divisor sqrt(d_k) multiplies each scaled score by 4. What temperature change has the same effect?",
+    "transferChoice": {
+      "prompt": "Which change multiplies all scores by 4 before softmax?",
+      "options": [
+        "Lower temperature from 1 to 0.25",
+        "Raise temperature from 1 to 3",
+        "Keep temperature fixed and move the focus"
+      ],
+      "correctIndex": 0,
+      "explanation": "Softmax divides scores by temperature. Dividing by 0.25 multiplies each score by 4, just like removing a divisor of 4. Here the largest weight rises to 0.981."
+    }
+  },
+  "visual": {
+    "shortTitle": "Attention weights",
+    "question": "How does temperature scaling sharpen or flatten attention weights across tokens?",
+    "view": "weights",
+    "strategy": "structural",
+    "syntheticInputs": true,
+    "tokenLabels": [
+      "The",
+      "cat",
+      "sat",
+      "quietly"
+    ],
+    "why": "3D weighted arcs from the moving Query emitter to the four Key-Value pillars make redistribution directly visible, synchronized with the exact softmax matrix.",
+    "alternatives": [
+      {
+        "strategy": "mathematical",
+        "reason": "A static table of probabilities hides how query position redirects information flow into the output vector."
+      }
+    ],
+    "bindings": {
+      "query": "query",
+      "keys": "keys",
+      "softmax": "softmax",
+      "output": "output",
+      "focus": "queryFocus",
+      "temperature": "temperature",
+      "affinity": "affinity",
+      "w0": "w0",
+      "w1": "w1",
+      "w2": "w2",
+      "w3": "w3",
+      "peakWeight": "peakWeight",
+      "entropy": "entropy",
+      "outputVal": "outputVal"
+    },
+    "experiment": {
+      "control": "temperature",
+      "observe": "peakWeight"
+    }
+  },
+  "entities": [
+    {
+      "id": "query",
+      "kind": "stage",
+      "label": "Query Vector",
+      "description": "Active token query comparing similarity against every key vector."
+    },
+    {
+      "id": "keys",
+      "kind": "reservoir",
+      "label": "Key-Value Bank",
+      "description": "Four synthetic context tokens with fixed illustrative scalar values (0.20, 0.90, 0.55, 0.35).",
+      "props": {
+        "metric": "peakWeight"
+      },
+      "claimIds": [
+        "softmax-norm"
+      ]
+    },
+    {
+      "id": "softmax",
+      "kind": "transform",
+      "label": "Softmax Router",
+      "description": "Converts scaled similarity scores into a normalized probability distribution summing to 1.",
+      "props": {
+        "metric": "entropy"
+      },
+      "claimIds": [
+        "temperature-sharpness"
+      ]
+    },
+    {
+      "id": "output",
+      "kind": "metric-card",
+      "label": "Weighted Output",
+      "description": "Convex combination of synthetic token values weighted by the softmax probabilities.",
+      "props": {
+        "metric": "outputVal"
+      },
+      "claimIds": [
+        "convex-output"
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "from": "query",
+      "to": "keys",
+      "kind": "drives",
+      "label": "similarity score"
+    },
+    {
+      "from": "keys",
+      "to": "softmax",
+      "kind": "transforms",
+      "label": "scale / temp"
+    },
+    {
+      "from": "softmax",
+      "to": "output",
+      "kind": "flows-to",
+      "label": "weighted sum"
+    }
+  ],
+  "parameters": [
+    {
+      "id": "queryFocus",
+      "label": "Query focus",
+      "min": 0,
+      "max": 3,
+      "step": 0.5,
+      "default": 1,
+      "unit": ""
+    },
+    {
+      "id": "temperature",
+      "label": "Temperature",
+      "min": 0.25,
+      "max": 3,
+      "step": 0.25,
+      "default": 1,
+      "unit": ""
+    },
+    {
+      "id": "affinity",
+      "label": "Key affinity",
+      "min": 0.5,
+      "max": 4,
+      "step": 0.5,
+      "default": 2,
+      "unit": ""
+    }
+  ],
+  "model": {
+    "id": "ml/softmax-attention-1d",
+    "version": "1.0.0",
+    "provenance": {
+      "kind": "synthetic",
+      "origin": "generated",
+      "disclosure": "Synthetic inputs generated by the lesson model.",
+      "limitation": "Synthetic illustrative single-head example only; attention weights are not definitive causal explanations of model decisions."
+    },
+    "assumptions": [
+      "Synthetic inputs generated by the lesson model.",
+      "Synthetic 4-token illustrative similarity scores and scalar values (0.20, 0.90, 0.55, 0.35) for single-head intuition",
+      "Exact softmax normalization w_i = exp(s_i / T) / sum_j exp(s_j / T)"
+    ],
+    "equations": [
+      {
+        "id": "w0",
+        "label": "w(The)",
+        "unit": "",
+        "expr": "round(exp(affinity*exp(-((0-queryFocus)^2)/1.15)/temperature)/(exp(affinity*exp(-((0-queryFocus)^2)/1.15)/temperature)+exp(affinity*exp(-((1-queryFocus)^2)/1.15)/temperature)+exp(affinity*exp(-((2-queryFocus)^2)/1.15)/temperature)+exp(affinity*exp(-((3-queryFocus)^2)/1.15)/temperature)),3)"
+      },
+      {
+        "id": "w1",
+        "label": "w(cat)",
+        "unit": "",
+        "expr": "round(exp(affinity*exp(-((1-queryFocus)^2)/1.15)/temperature)/(exp(affinity*exp(-((0-queryFocus)^2)/1.15)/temperature)+exp(affinity*exp(-((1-queryFocus)^2)/1.15)/temperature)+exp(affinity*exp(-((2-queryFocus)^2)/1.15)/temperature)+exp(affinity*exp(-((3-queryFocus)^2)/1.15)/temperature)),3)"
+      },
+      {
+        "id": "w2",
+        "label": "w(sat)",
+        "unit": "",
+        "expr": "round(exp(affinity*exp(-((2-queryFocus)^2)/1.15)/temperature)/(exp(affinity*exp(-((0-queryFocus)^2)/1.15)/temperature)+exp(affinity*exp(-((1-queryFocus)^2)/1.15)/temperature)+exp(affinity*exp(-((2-queryFocus)^2)/1.15)/temperature)+exp(affinity*exp(-((3-queryFocus)^2)/1.15)/temperature)),3)"
+      },
+      {
+        "id": "w3",
+        "label": "w(quietly)",
+        "unit": "",
+        "expr": "round(max(0, 1 - w0 - w1 - w2), 3)"
+      },
+      {
+        "id": "peakWeight",
+        "label": "Peak",
+        "unit": "",
+        "expr": "round(max(w0, w1, w2, w3), 3)"
+      },
+      {
+        "id": "entropy",
+        "label": "Entropy",
+        "unit": "",
+        "expr": "round(-( (w0>0.0001?w0*log(w0)/log(2):0) + (w1>0.0001?w1*log(w1)/log(2):0) + (w2>0.0001?w2*log(w2)/log(2):0) + (w3>0.0001?w3*log(w3)/log(2):0) ), 2)"
+      },
+      {
+        "id": "outputVal",
+        "label": "Output",
+        "unit": "",
+        "expr": "round(0.2*w0 + 0.9*w1 + 0.55*w2 + 0.35*w3, 3)"
+      }
+    ],
+    "limits": [
+      "Synthetic illustrative single-head example only; attention weights are not definitive causal explanations of model decisions.",
+      "Scalar value projection simplifies high-dimensional vector subspaces and omits causal masking and multi-head concatenation."
+    ]
+  },
+  "variants": [
+    {
+      "name": "balanced",
+      "label": "Balanced (T=1.0)",
+      "defaults": {
+        "queryFocus": 1,
+        "temperature": 1,
+        "affinity": 2
+      }
+    },
+    {
+      "name": "sharp",
+      "label": "Sharp (T=0.25)",
+      "defaults": {
+        "queryFocus": 1,
+        "temperature": 0.25,
+        "affinity": 2
+      }
+    }
+  ],
+  "steps": [
+    {
+      "tab": "Weights",
+      "title": "Softmax turns similarity scores into a probability budget",
+      "narration": "Predict what happens when Temperature drops from 1.0 to 0.25. All four weights still sum to 1, but lower temperature concentrates weight sharply on the closest key.",
+      "focus": [
+        "query",
+        "keys",
+        "softmax"
+      ],
+      "callouts": [
+        {
+          "target": "keys",
+          "label": "Key-value bank"
+        }
+      ]
+    },
+    {
+      "tab": "Sharpness",
+      "title": "Lower temperature sharpens focus and cuts entropy",
+      "narration": "Move Query focus across tokens or adjust Temperature. Watch the weighted output shift toward the highlighted token's value.",
+      "focus": [
+        "softmax",
+        "output"
+      ],
+      "callouts": [
+        {
+          "target": "output",
+          "label": "Weighted output"
+        }
+      ],
+      "tryOut": {
+        "prompt": "Sharpen attention until Peak weight reaches at least 0.85 and Entropy drops below 0.9.",
+        "successText": "Attention focused cleanly: peak weight reached 85%+ with low entropy.",
+        "expr": "peakWeight >= 0.85 && entropy < 0.9"
+      }
+    }
+  ],
+  "numbers": {
+    "3": {
+      "calculated": "4 - 1",
+      "why": "The place of the last of four words, counting from 0.",
+      "in": [
+        "w0",
+        "w1",
+        "w2"
+      ]
+    },
+    "1.15": {
+      "chosen": "Sets how quickly the invented scores fall away from the word in focus.",
+      "in": [
+        "w0",
+        "w1",
+        "w2"
+      ]
+    },
+    "0.0001": {
+      "chosen": "Leaves out shares too small to matter, because the logarithm of zero does not exist.",
+      "in": [
+        "entropy"
+      ]
+    },
+    "0.2": {
+      "chosen": "An invented value for the first word, so the average can be followed by hand.",
+      "in": [
+        "outputVal"
+      ]
+    },
+    "0.9": {
+      "chosen": "An invented value for the second word, so the average can be followed by hand.",
+      "in": [
+        "outputVal"
+      ]
+    },
+    "0.55": {
+      "chosen": "An invented value for the third word, so the average can be followed by hand.",
+      "in": [
+        "outputVal"
+      ]
+    },
+    "0.35": {
+      "chosen": "An invented value for the fourth word, so the average can be followed by hand.",
+      "in": [
+        "outputVal"
+      ]
+    }
+  },
+  "evidence": {
+    "trace": {
+      "checked": {
+        "step.0.labels": "4ac85667a07b.522366",
+        "step.0.narration": "d057a4b8db70.909a54",
+        "step.1.labels": "0b72278202a5.962894",
+        "step.1.narration": "0b72278202a5.501f00",
+        "step.1.prompt": "5f3a5405e7c4.254116",
+        "step.1.success": "4e78b3a68450.3e294b",
+        "case.peak-pass": "d7f37a8b147e.ae089a",
+        "case.peak-fail": "b5b207fd2154.9386c4",
+        "controls": "260eb6eac4d3.9a386d",
+        "about": "21dcc8cef2a8.5b31ce",
+        "parts": "834b54ac3f87.baf3a5",
+        "guide": "6f49873656b3.14ad49"
+      }
+    },
+    "version": 2,
+    "sources": [],
+    "coverage": [
+      {
+        "title": [
+          "softmax-norm",
+          "temperature-sharpness"
+        ],
+        "narration": [
+          "softmax-norm",
+          "temperature-sharpness"
+        ],
+        "callout.0": [
+          "softmax-norm"
+        ]
+      },
+      {
+        "title": [
+          "convex-output",
+          "temperature-sharpness"
+        ],
+        "narration": [
+          "convex-output",
+          "temperature-sharpness"
+        ],
+        "callout.0": [
+          "convex-output"
+        ],
+        "prompt": [
+          "focused"
+        ],
+        "success": [
+          "focused"
+        ]
+      }
+    ],
+    "cases": [
+      {
+        "id": "peak-pass",
+        "claim": "focused",
+        "step": 1,
+        "variant": "sharp",
+        "params": {
+          "queryFocus": 1,
+          "temperature": 0.25,
+          "affinity": 2
+        },
+        "checks": [
+          {
+            "field": "peakWeight",
+            "eq": 0.981
+          },
+          {
+            "field": "entropy",
+            "eq": 0.16
+          }
+        ],
+        "accepted": true,
+        "basis": "Normalize exp(score / 0.25) at the second key and evaluate entropy in bits."
+      },
+      {
+        "id": "peak-fail",
+        "claim": "focused",
+        "step": 1,
+        "variant": "balanced",
+        "params": {
+          "queryFocus": 1,
+          "temperature": 1,
+          "affinity": 2
+        },
+        "checks": [
+          {
+            "field": "peakWeight",
+            "eq": 0.565
+          },
+          {
+            "field": "entropy",
+            "eq": 1.64
+          }
+        ],
+        "accepted": false,
+        "basis": "At unit temperature normalize the four exponentials and sum the information contributions."
+      }
+    ]
+  },
+  "claims": [
+    {
+      "id": "focused",
+      "kind": "simulated",
+      "steps": [
+        1
+      ],
+      "text": "Peak weight is at least 0.85 (85%) and entropy is below 0.9 bits.",
+      "basis": "Entropy is compared at the displayed precision of 0.01 bits.",
+      "when": "success",
+      "checks": [
+        {
+          "field": "peakWeight",
+          "min": 0.85
+        },
+        {
+          "field": "entropy",
+          "max": 0.89
+        }
+      ]
+    },
+    {
+      "id": "softmax-norm",
+      "kind": "derived",
+      "text": "Softmax weights are non-negative and sum to 1 across all keys.",
+      "basis": "Definition of normalized exponential distribution.",
+      "steps": [
+        0,
+        1
+      ],
+      "entityIds": [
+        "keys",
+        "softmax"
+      ]
+    },
+    {
+      "id": "temperature-sharpness",
+      "kind": "derived",
+      "text": "Reducing temperature from 1.0 to 0.25 concentrates weight on the highest scores. Tied scores share the peak.",
+      "basis": "Exponential scaling of score gaps by 1 / T.",
+      "steps": [
+        0,
+        1
+      ],
+      "entityIds": [
+        "softmax"
+      ]
+    },
+    {
+      "id": "convex-output",
+      "kind": "derived",
+      "text": "The output lies within the convex hull [0.20, 0.90] of the synthetic token values.",
+      "basis": "Convex combination with non-negative weights summing to 1.",
+      "steps": [
+        1
+      ],
+      "entityIds": [
+        "output"
+      ]
+    }
+  ]
+}

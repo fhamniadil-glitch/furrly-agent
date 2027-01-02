@@ -1,0 +1,42 @@
+{
+  "reviewer": "independent",
+  "round": 2,
+  "htmlSha256": "81ca0cf1f77cafd0a6364734b5c2332b61098cc208509d47afcdcb37f40b6634",
+  "modelSha256": "558273747102a38e2e347e57d974d773f8f6e930f0ddb84f36c12596df33de6d",
+  "shotSha256s": {
+    "step0-light.png": "213290b05d9ab88df4169fd118b99bfd0e1928027bf2aaa2b34ebdf7267c2ed0",
+    "step0-dark.png": "8c549b1acfb9f353c9f714b025b0be40798601d5ea7b7af4a6fa2121875d86d2",
+    "mid-focus.png": "a9b33c485bc16dcaac5ba0de4136d2c6ff17e112c50c8fb316a0fefbf861e37c",
+    "final-step.png": "7da79b1a46064994ef7a676b99429d133d7ad32d05e22df91f3fcd2cdeebdee6"
+  },
+  "sceneId": "helion-polaris",
+  "conceptual": {
+    "status": "pass",
+    "summary": "Every dated or numbered claim checks against Helion's own pages and named press (19 m, 50+ MJ, 15+ T; 150 M°C / >13 keV and measurable D-T on 2026-02-13; 10–20 M°C merge; >95% round trip on an early no-plasma test system; Orion 50 MW, WA DOH licences 2026-06-16), the math and Bosch–Hale reactivities are exact, a 72,000-case simModel sweep found no NaN/Infinity with correct signs, and narration, telemetry and the tryOut predicate agree at every step. Round 1 blockers (step 6 coupling width vs drawn coils and callout position; tryOut passing without fusion) are fixed.",
+    "blockers": [],
+    "nits": [
+      "Step 2: Helion's wording is 'to 1 million mph', not 'up to'; prefer 'about a million miles per hour'.",
+      "Step 3: 'well under a millisecond' is stronger than the source's 'less than a millisecond'.",
+      "Capacitor bank is drawn as one row of 11 racks beside the machine; the real bank's arrangement is unpublished (illustrative, labelled as such in scene.mjs).",
+      "tryOut passes for any in-sync D-T pulse from 12 T to 20 T, while the prompt names 15 T; the success text holds in every passing case.",
+      "Step 4 callout 'Neutrons: 80% of D-T energy' stays on screen in the D-He³ variant.",
+      "Step 4 'about thirteen keV' vs Helion's 'exceeding 13 keV'."
+    ]
+  },
+  "visual": {
+    "status": "pass",
+    "summary": "Correct Engine A matte-clay quadrant cutaway; the hourglass vessel, ring coils, clamshell compression pack, end plates and cabled capacitor banks read as Helion's linear machine with no floating parts or broken joints, at most 2 non-overlapping callouts per step, legible text in both themes, and nothing in the subject clipped by the caption, dock or challenge card. Round 1 blocker (truncated header subtitle) is fixed.",
+    "blockers": [],
+    "nits": [
+      "mid-focus: 'Field lines pinch inward' label touches the right end of the upper compression pack and its anchor sits east of the visible pinch.",
+      "mid-focus: '15+ T compression coils' label nearly touches the upper pack's end cap.",
+      "mid-focus: dimmed cables and capacitor cans run behind the caption card and dock; coil arches run under the top-right controls.",
+      "final-step: 'Where the rings merge' label sits on the far tube rim and its leader crosses the plasma glow.",
+      "final-step: 'Coils fire for a dead-centre hit' reads as contradicting the off-centre miss shown.",
+      "step0-light: one-sided orange cable glow reads as a colour fringe on light paper.",
+      "step0-light / mid-focus: ground shadow and floor-ellipse edge run off the frame as stray arcs.",
+      "Field lines show small S-jogs at vessel section seams.",
+      "final-step: about 38 px between capacitor banks and the five-line caption card."
+    ]
+  }
+}

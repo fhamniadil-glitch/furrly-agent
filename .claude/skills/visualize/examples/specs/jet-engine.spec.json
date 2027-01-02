@@ -1,0 +1,3256 @@
+{
+  "schema": "visualize.spec/1",
+  "schemaVersion": "1.0",
+  "id": "jet-engine",
+  "title": "How a Jet Engine Works",
+  "about": "Cutaway turbofan. Follow the air around the core and through it.",
+  "intent": "explain",
+  "domain": "turbofan-split",
+  "engine": "A",
+  "mode": "interactive",
+  "requiredCapabilities": [
+    "expressions-v1",
+    "conditional-readouts-v1",
+    "visual-plan-v1",
+    "custom-scene-v1",
+    "what-ifs-v1",
+    "comparisons-v1",
+    "depths-v1",
+    "session-v1",
+    "evidence-v2"
+  ],
+  "mechanism": {
+    "cycle": "open Brayton",
+    "architecture": "separate-flow turbofan",
+    "streams": 2,
+    "fanDrive": "turbine through shaft",
+    "combustion": "continuous"
+  },
+  "visual": {
+    "shortTitle": "Jet engine",
+    "question": "How does a turbofan push an aircraft forward?",
+    "view": "scene",
+    "strategy": "literal",
+    "why": "A cutaway shows the two air paths and the shaft that links the turbine to the fan in their real order.",
+    "alternatives": [
+      {
+        "strategy": "mathematical",
+        "reason": "A thrust chart gives the split but hides where the air goes and what drives the fan."
+      }
+    ],
+    "scene": {
+      "cameras": [
+        "hero",
+        "intake",
+        "bypass_side",
+        "bypass_cutaway",
+        "core_burner",
+        "turbine_shaft",
+        "compare",
+        "versus"
+      ],
+      "reads": [
+        "throttlePct",
+        "bypassRatio",
+        "fanSpeed",
+        "burnerGlow",
+        "fanShare",
+        "coreShare",
+        "airflowPct",
+        "turbineGasK",
+        "pushPct",
+        "shaftSpeedPct",
+        "intakeOpenPct",
+        "turboprop",
+        "flightKmh"
+      ]
+    },
+    "experiment": {
+      "control": "bypassRatio",
+      "observe": "fanShare"
+    }
+  },
+  "entities": [
+    {
+      "id": "nacelle",
+      "kind": "boundary",
+      "label": "Bypass cowling",
+      "description": "Outer casing that forms the bypass duct around the core."
+    },
+    {
+      "id": "fan",
+      "kind": "rotor",
+      "label": "Front fan",
+      "description": "Draws in air and accelerates most of it around the core.",
+      "props": {
+        "metric": "fanPushPct"
+      }
+    },
+    {
+      "id": "core_casing",
+      "kind": "boundary",
+      "label": "Core casing",
+      "description": "Inner casing that holds the compressor, burner and turbines."
+    },
+    {
+      "id": "compressor",
+      "kind": "rotor",
+      "label": "Compressor",
+      "description": "Raises the pressure of the air entering the core.",
+      "props": {
+        "metric": "squeezeFactor"
+      }
+    },
+    {
+      "id": "combustor",
+      "kind": "stage",
+      "label": "Combustor",
+      "description": "Burns fuel continuously in the compressed air."
+    },
+    {
+      "id": "turbine",
+      "kind": "rotor",
+      "label": "Turbine",
+      "description": "Extracts power from the hot gas to drive the compressor and fan.",
+      "props": {
+        "metric": "turbineExtractPct"
+      }
+    },
+    {
+      "id": "shaft",
+      "kind": "stage",
+      "label": "Drive shaft",
+      "description": "Carries turbine power forward to the compressor and fan."
+    },
+    {
+      "id": "bypass_flow",
+      "kind": "stage",
+      "label": "Bypass stream",
+      "description": "Cool air that passes around the core.",
+      "props": {
+        "metric": "fanPushPct"
+      }
+    },
+    {
+      "id": "core_flow",
+      "kind": "stage",
+      "label": "Core stream",
+      "description": "Hot gas that leaves through the core nozzle.",
+      "props": {
+        "metric": "corePushPct"
+      }
+    },
+    {
+      "id": "propeller",
+      "kind": "rotor",
+      "label": "Propeller",
+      "description": "Moves a very large amount of air, but only a little faster."
+    },
+    {
+      "id": "gearbox",
+      "kind": "stage",
+      "label": "Gearbox",
+      "description": "Lets the big propeller turn much slower than the turbine."
+    },
+    {
+      "id": "prop_core",
+      "kind": "stage",
+      "label": "Turboprop core",
+      "description": "A gas turbine whose power goes almost entirely into the shaft."
+    },
+    {
+      "id": "prop_stream",
+      "kind": "stage",
+      "label": "Propeller stream",
+      "description": "The wide, gentle stream of air behind the propeller."
+    }
+  ],
+  "relationships": [
+    {
+      "from": "fan",
+      "to": "bypass_flow",
+      "kind": "drives",
+      "label": "accelerates"
+    },
+    {
+      "from": "fan",
+      "to": "compressor",
+      "kind": "flows-to",
+      "label": "core air"
+    },
+    {
+      "from": "compressor",
+      "to": "combustor",
+      "kind": "flows-to",
+      "label": "compressed air"
+    },
+    {
+      "from": "combustor",
+      "to": "turbine",
+      "kind": "flows-to",
+      "label": "hot gas"
+    },
+    {
+      "from": "turbine",
+      "to": "shaft",
+      "kind": "drives",
+      "label": "turns"
+    },
+    {
+      "from": "shaft",
+      "to": "fan",
+      "kind": "drives",
+      "label": "turns"
+    },
+    {
+      "from": "shaft",
+      "to": "compressor",
+      "kind": "drives",
+      "label": "turns"
+    },
+    {
+      "from": "turbine",
+      "to": "core_flow",
+      "kind": "flows-to",
+      "label": "exhaust"
+    },
+    {
+      "from": "nacelle",
+      "to": "bypass_flow",
+      "kind": "surrounds",
+      "label": "guides"
+    },
+    {
+      "from": "core_casing",
+      "to": "compressor",
+      "kind": "contains",
+      "label": "holds"
+    }
+  ],
+  "parameters": [
+    {
+      "id": "throttlePct",
+      "label": "Throttle",
+      "min": 20,
+      "max": 100,
+      "step": 1,
+      "default": 85,
+      "unit": "%",
+      "showWhen": "turboprop == 0"
+    },
+    {
+      "id": "bypassRatio",
+      "label": "Bypass ratio",
+      "min": 1,
+      "max": 10,
+      "step": 1,
+      "default": 8,
+      "unit": "x",
+      "showWhen": "turboprop == 0"
+    },
+    {
+      "id": "inletBlockedPct",
+      "label": "Intake blocked",
+      "min": 0,
+      "max": 60,
+      "step": 5,
+      "default": 0,
+      "unit": "%",
+      "showWhen": "turboprop == 0"
+    },
+    {
+      "id": "turbineJamPct",
+      "label": "Turbine jammed",
+      "min": 0,
+      "max": 100,
+      "step": 10,
+      "default": 0,
+      "unit": "%",
+      "showWhen": "turboprop == 0"
+    },
+    {
+      "id": "turboprop",
+      "label": "Show the turboprop",
+      "min": 0,
+      "max": 1,
+      "step": 1,
+      "default": 0,
+      "unit": "",
+      "slider": false
+    },
+    {
+      "id": "flightKmh",
+      "label": "Flight speed",
+      "min": 200,
+      "max": 900,
+      "step": 50,
+      "default": 500,
+      "unit": "km/h",
+      "showWhen": "turboprop > 0"
+    }
+  ],
+  "model": {
+    "id": "propulsion/turbofan-teaching-split",
+    "version": "1.0.0",
+    "assumptions": [
+      "The bypass ratio alone sets the thrust split.",
+      "Throttle scales the total push, compression and rotor speed.",
+      "One shaft links the turbine, compressor and fan.",
+      "A blocked intake lets in less air by the same share for the fan and the core. The shaft holds its speed and compression.",
+      "The control keeps the fuel steady until the turbine reaches its temperature limit, then cuts it.",
+      "The same share of the fuel's energy always goes into the air's motion.",
+      "Air flow follows the speed of the shaft, and push follows its square."
+    ],
+    "equations": [
+      {
+        "id": "turbineSpeedPct",
+        "label": "Turbine speed",
+        "unit": "%",
+        "readout": false,
+        "expr": "100 - turbineJamPct"
+      },
+      {
+        "id": "shaftSpeedPct",
+        "label": "Fan and compressor speed",
+        "unit": "%",
+        "readout": false,
+        "expr": "turbineSpeedPct"
+      },
+      {
+        "id": "intakeOpenPct",
+        "label": "Air entering",
+        "unit": "%",
+        "readout": false,
+        "expr": "100 - inletBlockedPct"
+      },
+      {
+        "id": "airflowPct",
+        "label": "Air through the engine",
+        "unit": "%",
+        "readout": false,
+        "expr": "intakeOpenPct * shaftSpeedPct / 100"
+      },
+      {
+        "id": "fanShare",
+        "label": "Fan share",
+        "unit": "%",
+        "readout": false,
+        "expr": "round(100 * bypassRatio / (bypassRatio + 1.86 + 0.018 * (bypassRatio - 1)))"
+      },
+      {
+        "id": "coreShare",
+        "label": "Core share",
+        "unit": "%",
+        "readout": false,
+        "expr": "100 - fanShare"
+      },
+      {
+        "id": "fanPushPct",
+        "label": "Fan push",
+        "unit": "%",
+        "expr": "fanShare",
+        "definedWhen": "airflowPct > 0",
+        "unavailable": "none"
+      },
+      {
+        "id": "corePushPct",
+        "label": "Core jet",
+        "unit": "%",
+        "expr": "coreShare",
+        "definedWhen": "airflowPct > 0",
+        "unavailable": "none"
+      },
+      {
+        "id": "squeezeFactor",
+        "label": "Squeeze",
+        "unit": "x",
+        "expr": "round(1 + (max(6, round(30 * throttlePct / 100)) - 1) * (shaftSpeedPct / 100) ^ 2)"
+      },
+      {
+        "id": "turbineExtractPct",
+        "label": "Power to shaft",
+        "unit": "%",
+        "expr": "round(100 * (0.55 + 0.29 * (1 - exp(-0.285 * (bypassRatio - 1)))))",
+        "definedWhen": "airflowPct > 0",
+        "unavailable": "none"
+      },
+      {
+        "id": "burnerGlow",
+        "label": "Burner glow",
+        "unit": "",
+        "readout": false,
+        "expr": "round(0.2 + 0.8 * throttlePct / 100, 2)"
+      },
+      {
+        "id": "fanSpeed",
+        "label": "Relative fan speed",
+        "unit": "",
+        "readout": false,
+        "expr": "round(0.35 + 0.65 * throttlePct / 100, 2)"
+      },
+      {
+        "id": "compressorExitK",
+        "label": "Air leaving the compressor",
+        "unit": "K",
+        "readout": false,
+        "expr": "intakeK * (1 + (squeezeFactor ^ (0.4 / 1.4) - 1) / 0.87)"
+      },
+      {
+        "id": "fuelPerAirG",
+        "label": "Fuel per kg of air",
+        "unit": "g/kg",
+        "readout": false,
+        "expr": "round(designFuelG * (0.4 + 0.6 * throttlePct / 100) / (intakeOpenPct / 100), 1)"
+      },
+      {
+        "id": "gasUncutK",
+        "label": "Gas would reach",
+        "unit": "K",
+        "readout": false,
+        "expr": "round((compressorExitK + fuelPerAirG / 1000 * 0.99 * fuelHeat / gasHeatCapacity) / (1 + fuelPerAirG / 1000))"
+      },
+      {
+        "id": "fuelFlowPct",
+        "label": "Fuel flow",
+        "unit": "%",
+        "readout": false,
+        "expr": "gasUncutK > turbineLimitK ? round(100 * (turbineLimitK - compressorExitK) / (0.99 * fuelHeat / gasHeatCapacity - turbineLimitK) / (fuelPerAirG / 1000)) : 100"
+      },
+      {
+        "id": "turbineGasK",
+        "label": "Gas at the turbine",
+        "unit": "K",
+        "readout": false,
+        "expr": "min(gasUncutK, turbineLimitK)"
+      },
+      {
+        "id": "pushPct",
+        "label": "Push",
+        "unit": "%",
+        "readout": false,
+        "expr": "round(sqrt(intakeOpenPct * fuelFlowPct) * (airflowPct / intakeOpenPct) ^ 2)"
+      },
+      {
+        "id": "fanOutMs",
+        "label": "Turbofan leaving speed",
+        "unit": "m/s",
+        "readout": false,
+        "expr": "sqrt((flightKmh / 3.6) ^ 2 + 2 * comparePush / (airDensity * 0.7854 * fanDiameter ^ 2))"
+      },
+      {
+        "id": "fanAirKgS",
+        "label": "Turbofan air moved",
+        "unit": "kg/s",
+        "readout": false,
+        "expr": "round(airDensity * 0.7854 * fanDiameter ^ 2 * (flightKmh / 3.6 + fanOutMs) / 2)"
+      },
+      {
+        "id": "fanGainKmh",
+        "label": "Turbofan speed added",
+        "unit": "km/h",
+        "readout": false,
+        "expr": "round(3.6 * fanOutMs - flightKmh)"
+      },
+      {
+        "id": "fanUsefulPct",
+        "label": "Turbofan useful power",
+        "unit": "%",
+        "readout": false,
+        "expr": "round(100 * flightKmh / ((flightKmh + 3.6 * fanOutMs) / 2))"
+      },
+      {
+        "id": "propOutMs",
+        "label": "Turboprop leaving speed",
+        "unit": "m/s",
+        "readout": false,
+        "expr": "sqrt((flightKmh / 3.6) ^ 2 + 2 * comparePush / (airDensity * 0.7854 * propDiameter ^ 2))"
+      },
+      {
+        "id": "propAirKgS",
+        "label": "Turboprop air moved",
+        "unit": "kg/s",
+        "readout": false,
+        "expr": "round(airDensity * 0.7854 * propDiameter ^ 2 * (flightKmh / 3.6 + propOutMs) / 2)"
+      },
+      {
+        "id": "propGainKmh",
+        "label": "Turboprop speed added",
+        "unit": "km/h",
+        "readout": false,
+        "expr": "round(3.6 * propOutMs - flightKmh)"
+      },
+      {
+        "id": "propUsefulPct",
+        "label": "Turboprop useful power",
+        "unit": "%",
+        "readout": false,
+        "expr": "round(100 * flightKmh / ((flightKmh + 3.6 * propOutMs) / 2))"
+      },
+      {
+        "id": "propTipPct",
+        "label": "Propeller tips",
+        "unit": "%",
+        "readout": false,
+        "expr": "round(100 * sqrt(propTipSpin ^ 2 + flightKmh ^ 2) / soundKmh)"
+      }
+    ],
+    "limits": [
+      "The cutaway combines components for clarity. Blade count, proportions and shaft layout are illustrative.",
+      "The two presets use a teaching curve. Actual thrust depends on flight conditions and engine design. The sliders do not predict performance for a particular aircraft.",
+      "The blocked intake case is a steady, simplified estimate. Uneven air can also stall a real compressor, which this model leaves out. The fuel, temperature limit and efficiencies are typical round numbers.",
+      "One shaft joins every rotor here. Many airliner engines use two or three, so a jam can stop one set while another keeps turning."
+    ],
+    "provenance": {
+      "kind": "illustrative",
+      "disclosure": "Teaching model. Proportions and thrust shares are illustrative."
+    },
+    "constants": [
+      {
+        "id": "intakeK",
+        "label": "Intake air temperature",
+        "value": 288.15,
+        "unit": "K"
+      },
+      {
+        "id": "turbineLimitK",
+        "label": "Turbine temperature limit",
+        "value": 1700,
+        "unit": "K"
+      },
+      {
+        "id": "fuelHeat",
+        "label": "Heat released by jet fuel",
+        "value": 43000000,
+        "unit": "J/kg"
+      },
+      {
+        "id": "gasHeatCapacity",
+        "label": "Specific heat of the gas",
+        "value": 1148,
+        "unit": "J/(kg*K)"
+      },
+      {
+        "id": "designFuelG",
+        "label": "Fuel per kilogram of air at full throttle",
+        "value": 24.5,
+        "unit": "g/kg"
+      },
+      {
+        "id": "comparePush",
+        "label": "Push from each engine",
+        "value": 12000,
+        "unit": "N"
+      },
+      {
+        "id": "airDensity",
+        "label": "Air density at about 7 km",
+        "value": 0.59,
+        "unit": "kg/m^3"
+      },
+      {
+        "id": "soundKmh",
+        "label": "Speed of sound at about 7 km",
+        "value": 1124,
+        "unit": "km/h"
+      },
+      {
+        "id": "fanDiameter",
+        "label": "Fan diameter",
+        "value": 1.3,
+        "unit": "m"
+      },
+      {
+        "id": "propDiameter",
+        "label": "Propeller diameter",
+        "value": 3.9,
+        "unit": "m"
+      },
+      {
+        "id": "propTipSpin",
+        "label": "Propeller tip speed from spinning",
+        "value": 880,
+        "unit": "km/h"
+      }
+    ]
+  },
+  "variants": [
+    {
+      "name": "airliner",
+      "label": "Airliner (8:1)",
+      "defaults": {
+        "bypassRatio": 8
+      }
+    },
+    {
+      "name": "fighter",
+      "label": "Fighter (1:1)",
+      "defaults": {
+        "bypassRatio": 1
+      }
+    },
+    {
+      "name": "blocked",
+      "label": "Blocked intake",
+      "defaults": {
+        "bypassRatio": 8,
+        "inletBlockedPct": 30
+      }
+    },
+    {
+      "name": "stopped",
+      "label": "Jammed turbine",
+      "defaults": {
+        "bypassRatio": 8,
+        "turbineJamPct": 100
+      }
+    },
+    {
+      "name": "turboprop",
+      "label": "Turboprop",
+      "defaults": {
+        "bypassRatio": 8,
+        "turboprop": 1
+      }
+    }
+  ],
+  "whatIfs": [
+    {
+      "id": "restricted-air",
+      "question": "What if the intake is blocked?",
+      "asks": [
+        "airflow is restricted",
+        "air is restricted",
+        "airflow is blocked",
+        "intake is blocked",
+        "inlet is blocked",
+        "less air gets in",
+        "something blocks the air",
+        "block the intake",
+        "restrict the airflow"
+      ],
+      "set": {
+        "inletBlockedPct": 30
+      },
+      "variant": "blocked",
+      "chain": [
+        {
+          "observe": "intakeOpenPct",
+          "part": "fan",
+          "moves": "down",
+          "text": "The cover hides part of the intake, so less air gets in."
+        },
+        {
+          "observe": "fuelPerAirG",
+          "part": "combustor",
+          "moves": "up",
+          "text": "The burner still gets the same fuel, now with less air."
+        },
+        {
+          "observe": "gasUncutK",
+          "part": "turbine",
+          "moves": "up",
+          "text": "More fuel in each kilogram of air makes hotter gas. The turbine can take 1,700 K."
+        },
+        {
+          "observe": "fuelFlowPct",
+          "part": "combustor",
+          "moves": "down",
+          "text": "That is too hot, so the control cuts fuel to protect the turbine.",
+          "still": "The gas stays within the limit, so the fuel stays as it was."
+        },
+        {
+          "observe": "pushPct",
+          "part": "core_flow",
+          "moves": "down",
+          "text": "With less air to throw backwards, the engine pushes less.",
+          "still": "The engine has already stopped, so there is no push left to lose."
+        }
+      ],
+      "note": "A steady, simplified model. A real compressor can also stall."
+    },
+    {
+      "id": "stopped-turbine",
+      "question": "What if the turbine stops?",
+      "asks": [
+        "the turbine stops moving",
+        "one of the turbines stops moving",
+        "the turbine stops turning",
+        "the turbine stops spinning",
+        "the turbine stops working",
+        "the turbine fails",
+        "the turbine breaks",
+        "the turbine jams",
+        "the turbine is jammed",
+        "stop the turbine",
+        "jam the turbine"
+      ],
+      "set": {
+        "turbineJamPct": 100
+      },
+      "variant": "stopped",
+      "chain": [
+        {
+          "observe": "turbineSpeedPct",
+          "part": "turbine",
+          "moves": "down",
+          "text": "The jam holds the turbine back against the hot gas."
+        },
+        {
+          "observe": "shaftSpeedPct",
+          "part": "shaft",
+          "moves": "down",
+          "text": "The same shaft turns the fan and compressor, so they slow with it."
+        },
+        {
+          "observe": "airflowPct",
+          "part": "fan",
+          "moves": "down",
+          "text": "The blades pull in less air. When they stop, none is drawn in."
+        },
+        {
+          "observe": "pushPct",
+          "part": "core_flow",
+          "moves": "down",
+          "text": "Less air leaves the back, so push falls. With none, the fire goes out too."
+        }
+      ],
+      "note": "One shaft here. Airliners often have two or three, so some parts could keep turning.",
+      "callouts": [
+        {
+          "target": "turbine",
+          "label": "Held back here"
+        },
+        {
+          "target": "fan",
+          "label": "Slows with it"
+        }
+      ]
+    }
+  ],
+  "comparisons": [
+    {
+      "id": "turboprop",
+      "question": "Turbofan or turboprop?",
+      "asks": [
+        "compare with a turboprop",
+        "compare it to a turboprop",
+        "compare it against a turboprop",
+        "turbofan vs turboprop",
+        "turbofan versus turboprop",
+        "turbofan or turboprop",
+        "show me a turboprop",
+        "how is a turboprop different"
+      ],
+      "set": {
+        "turboprop": 1
+      },
+      "variant": "turboprop",
+      "camera": "versus",
+      "callouts": [
+        {
+          "target": "fan",
+          "label": "1.3 m fan in a casing"
+        },
+        {
+          "target": "propeller",
+          "label": "3.9 m open propeller"
+        }
+      ],
+      "a": "Turbofan",
+      "b": "Turboprop",
+      "rows": [
+        {
+          "label": "Air moved",
+          "a": "fanAirKgS",
+          "b": "propAirKgS",
+          "text": "Every second. The propeller reaches nine times the area."
+        },
+        {
+          "label": "Speed added",
+          "a": "fanGainKmh",
+          "b": "propGainKmh",
+          "text": "The same push, so the engine with less air must throw it back faster."
+        },
+        {
+          "label": "Useful power",
+          "a": "fanUsefulPct",
+          "b": "propUsefulPct",
+          "wins": "b",
+          "better": "high",
+          "text": "Faster air carries more energy away. That part does not move the plane.",
+          "holds": "propTipPct < 98",
+          "none": "shock losses"
+        },
+        {
+          "label": "Blade tips",
+          "b": "propTipPct",
+          "text": "Compared with the speed of sound. Open blades meet the full speed of flight.",
+          "none": "in a casing"
+        }
+      ],
+      "verdicts": [
+        {
+          "when": "propTipPct < 98",
+          "text": "At this speed the propeller needs less power for the same push."
+        },
+        {
+          "text": "The propeller tips are near the speed of sound and lose power to it. A fan inside a casing stays efficient at higher speeds."
+        }
+      ],
+      "note": "Both push with 12 kN at about 7 km up, drawn to the same scale. Ideal flow, before losses."
+    }
+  ],
+  "learningLoop": {
+    "observe": "8 times as much air goes around the core as through it. That cool air gives 80% of the push. The hot core jet gives 20%.",
+    "predict": "Now send only as much air around the core as through it. Decide what happens to the fan's share of the push before you see it.",
+    "predictChoice": {
+      "prompt": "The air around the core drops to an eighth of what it was, so both streams are now equal. What share of the push does the fan give?",
+      "options": [
+        "About 10%, an eighth of 80%",
+        "35%",
+        "50%, because the streams are equal"
+      ],
+      "correctIndex": 1,
+      "whyNot": [
+        "The fan does lose most of its air. But it began with four times the push of the core, so its share falls less than its air does.",
+        null,
+        "Equal air does not mean equal push. Air leaves the core much faster, so each kilogram pushes harder."
+      ],
+      "explanation": "The fan's share falls to 35%. With the same amount of air on each side, the faster core jet gives the larger part."
+    },
+    "manipulate": "Set Bypass ratio to 2 in Tune. Watch which stream pushes more.",
+    "discover": "At 2 the fan gives 52% and the core 48%. The fan needed twice the air to pull level with the faster core jet.",
+    "explain": "Push depends on how much air you throw back and how much speed you add to it. The core throws a little air fast. The fan throws a lot of air more slowly.",
+    "test": "Choose Fighter (1:1), then raise the throttle to at least 90%. See which stream gives most of the push.",
+    "transfer": "The same idea decides which engine suits a slower plane. Judge a fan in a casing against an open propeller.",
+    "transferChoice": {
+      "prompt": "At 500 km/h a turbofan and an open propeller give a plane the same push. The propeller reaches nine times the area. Which one wastes less power?",
+      "options": [
+        "The turbofan, because its air leaves faster",
+        "The propeller, because it moves more air more gently",
+        "Neither, because the push is the same"
+      ],
+      "correctIndex": 1,
+      "whyNot": [
+        "Faster air does push harder per kilogram. It also carries away more energy that never moves the plane.",
+        null,
+        "The same push does not cost the same power. Energy grows with the square of speed, so a little fast air costs more than a lot of slow air."
+      ],
+      "explanation": "At this speed 96% of the propeller's power moves the plane, against 77% for the fan. From about 700 km/h its fast tips waste more than this ideal number shows."
+    }
+  },
+  "learningChecks": {
+    "version": 1,
+    "stages": {
+      "observe": "airliner-opening",
+      "predict": "equal-streams",
+      "manipulate": "twice-the-air",
+      "discover": "twice-the-air",
+      "explain": "twice-the-air",
+      "test": "fighter-power",
+      "transfer": "open-propeller"
+    },
+    "scenarios": [
+      {
+        "id": "airliner-opening",
+        "step": "Two air streams inside one cutaway",
+        "preset": "airliner",
+        "checks": [
+          {
+            "field": "fanPushPct",
+            "eq": 80,
+            "unit": "%"
+          },
+          {
+            "field": "corePushPct",
+            "eq": 20,
+            "unit": "%"
+          }
+        ]
+      },
+      {
+        "id": "equal-streams",
+        "step": "How the bypass ratio changes thrust",
+        "preset": "fighter",
+        "before": "airliner-opening",
+        "checks": [
+          {
+            "field": "fanPushPct",
+            "eq": 35,
+            "unit": "%"
+          },
+          {
+            "field": "corePushPct",
+            "eq": 65,
+            "unit": "%"
+          }
+        ],
+        "choiceChecks": [
+          "fanPushPct > 5 && fanPushPct < 15",
+          "fanPushPct == 35",
+          "fanPushPct == 50"
+        ]
+      },
+      {
+        "id": "twice-the-air",
+        "step": "How the bypass ratio changes thrust",
+        "preset": "airliner",
+        "params": {
+          "bypassRatio": 2
+        },
+        "checks": [
+          {
+            "field": "fanPushPct",
+            "eq": 52,
+            "unit": "%"
+          },
+          {
+            "field": "corePushPct",
+            "eq": 48,
+            "unit": "%"
+          }
+        ]
+      },
+      {
+        "id": "fighter-power",
+        "step": "Compare modeled thrust shares",
+        "preset": "fighter",
+        "params": {
+          "throttlePct": 90
+        },
+        "checks": [
+          {
+            "field": "fanPushPct",
+            "eq": 35,
+            "unit": "%"
+          },
+          {
+            "field": "corePushPct",
+            "eq": 65,
+            "unit": "%"
+          }
+        ],
+        "accepted": true
+      },
+      {
+        "id": "airliner-power",
+        "step": "Compare modeled thrust shares",
+        "preset": "airliner",
+        "params": {
+          "throttlePct": 90
+        },
+        "checks": [
+          {
+            "field": "fanPushPct",
+            "eq": 80,
+            "unit": "%"
+          },
+          {
+            "field": "corePushPct",
+            "eq": 20,
+            "unit": "%"
+          }
+        ],
+        "accepted": false
+      },
+      {
+        "id": "open-propeller",
+        "step": "Two air streams inside one cutaway",
+        "preset": "turboprop",
+        "before": "airliner-opening",
+        "checks": [
+          {
+            "field": "propUsefulPct",
+            "eq": 96,
+            "unit": "%"
+          },
+          {
+            "field": "fanUsefulPct",
+            "eq": 77,
+            "unit": "%"
+          }
+        ],
+        "choiceChecks": [
+          "fanUsefulPct > propUsefulPct",
+          "propUsefulPct > fanUsefulPct",
+          "fanUsefulPct == propUsefulPct"
+        ]
+      }
+    ]
+  },
+  "depths": [
+    {
+      "id": "twelve",
+      "label": "Age 12",
+      "asks": [
+        "explain it like i am twelve",
+        "explain it like i m twelve",
+        "explain it like i m 12",
+        "explain it like i am 12",
+        "explain it to a twelve year old",
+        "explain it simply",
+        "explain it more simply",
+        "make it simpler",
+        "simpler",
+        "explain it to a kid",
+        "explain it like i m a kid",
+        "explain it like i m five",
+        "explain it like i m ten"
+      ],
+      "avoid": [
+        "bypass",
+        "ratio",
+        "thrust",
+        "turbofan",
+        "turboprop",
+        "compressor",
+        "combustor",
+        "combustion",
+        "turbine",
+        "nozzle",
+        "duct",
+        "annular",
+        "cowling",
+        "axial",
+        "schematic",
+        "throttle",
+        "intake",
+        "inlet",
+        "shaft",
+        "core",
+        "stream",
+        "casing",
+        "kilogram",
+        "efficient",
+        "momentum"
+      ],
+      "sentenceWords": 16,
+      "units": [
+        "%",
+        "x",
+        "kg/s",
+        "km/h"
+      ],
+      "labels": {
+        "throttlePct": "Power",
+        "bypassRatio": "Air around",
+        "inletBlockedPct": "Front covered",
+        "turbineJamPct": "Wheels stuck",
+        "airliner": "Passenger jet",
+        "fighter": "Fighter jet",
+        "blocked": "Covered front",
+        "stopped": "Stuck wheels",
+        "turboprop": "Propeller",
+        "fanPushPct": "Fan push",
+        "corePushPct": "Hot gas push",
+        "squeezeFactor": "Squeeze",
+        "turbineExtractPct": "Spin power",
+        "intakeOpenPct": "Air getting in",
+        "fuelPerAirG": "Fuel in the air",
+        "gasUncutK": "Heat of the gas",
+        "fuelFlowPct": "Fuel burned",
+        "pushPct": "Push",
+        "turbineSpeedPct": "Back wheels",
+        "shaftSpeedPct": "Fan and squeezer",
+        "airflowPct": "Air going through"
+      },
+      "parts": {
+        "nacelle": {
+          "label": "Outer cover",
+          "description": "The big round cover. Cool air flows between it and the middle."
+        },
+        "fan": {
+          "label": "Front fan",
+          "description": "Pulls air in and pushes most of it around the middle."
+        },
+        "core_casing": {
+          "label": "Inner cover",
+          "description": "Holds the squeezer, the fire and the back wheels."
+        },
+        "compressor": {
+          "label": "Air squeezer",
+          "description": "Spinning blades that pack the air in tightly."
+        },
+        "combustor": {
+          "label": "Ring of fire",
+          "description": "Burns fuel in the squeezed air, without stopping."
+        },
+        "turbine": {
+          "label": "Back wheels",
+          "description": "Hot gas spins them, like wind on a pinwheel."
+        },
+        "shaft": {
+          "label": "Long rod",
+          "description": "Joins the back wheels to the fan, so they turn together."
+        },
+        "bypass_flow": {
+          "label": "Cool air",
+          "description": "Air that goes around the middle."
+        },
+        "core_flow": {
+          "label": "Hot gas",
+          "description": "Hot gas that rushes out of the back."
+        },
+        "propeller": {
+          "label": "Propeller",
+          "description": "Moves a huge amount of air, but only a little faster."
+        },
+        "gearbox": {
+          "label": "Gears",
+          "description": "Let the big propeller turn slower than the wheels inside."
+        },
+        "prop_core": {
+          "label": "Engine in the middle",
+          "description": "Burns fuel to turn the propeller."
+        },
+        "prop_stream": {
+          "label": "Air behind the propeller",
+          "description": "A wide, gentle flow of air."
+        }
+      },
+      "steps": [
+        {
+          "tab": "The big idea",
+          "title": "Cool air and hot gas both push",
+          "narration": "How does a jet engine push a plane forward? A big fan at the front pulls air in. Some of it goes through a fire in the middle. The rest goes around.",
+          "callouts": [
+            "Big front fan",
+            "Fire inside"
+          ],
+          "cues": [
+            {
+              "say": "big fan",
+              "part": "fan"
+            },
+            {
+              "say": "fire in the middle",
+              "part": "combustor"
+            },
+            {
+              "say": "goes around",
+              "part": "bypass_flow"
+            }
+          ]
+        },
+        {
+          "tab": "The fan",
+          "title": "The fan splits the air into two paths",
+          "narration": "Some air goes through the middle of the engine. The rest goes around it. Open Tune and move the slider to send more air around the middle.",
+          "callouts": [
+            "Spinning fan",
+            "Path around the middle"
+          ],
+          "cues": [
+            {
+              "say": "through the middle",
+              "part": "core_flow"
+            },
+            {
+              "say": "goes around",
+              "part": "bypass_flow"
+            },
+            {
+              "say": "move the slider",
+              "set": {
+                "bypassRatio": 10
+              }
+            }
+          ]
+        },
+        {
+          "tab": "Cool and hot",
+          "title": "A cool river and a hot jet",
+          "narration": "Both kinds of air shoot out backwards. That pushes the plane forwards, like a balloon when you let it go. Which one do you think pushes more?",
+          "callouts": [
+            "Cool air",
+            "Hot gas"
+          ],
+          "cues": [
+            {
+              "say": "Both kinds",
+              "part": "bypass_flow"
+            },
+            {
+              "say": "Which one",
+              "part": "core_flow"
+            }
+          ]
+        },
+        {
+          "tab": "Who pushes?",
+          "title": "See who pushes the most",
+          "narration": "The fan gives this much of the push now: {fanPushPct}. Send less air around the middle and watch that number change.",
+          "callouts": [
+            "Push from the fan",
+            "Outer cover"
+          ],
+          "cues": [
+            {
+              "say": "The fan gives",
+              "part": "fan"
+            },
+            {
+              "say": "Send less air",
+              "set": {
+                "bypassRatio": 2
+              }
+            }
+          ]
+        },
+        {
+          "tab": "Squeeze and burn",
+          "title": "Squeeze the air, then burn fuel in it",
+          "narration": "Spinning blades squeeze the air tightly. Then fuel burns in it, like a gas stove that stays on. The hot gas swells up and rushes through the back wheels.",
+          "callouts": [
+            "Air squeezer",
+            "Ring of fire"
+          ],
+          "cues": [
+            {
+              "say": "Spinning blades",
+              "part": "compressor"
+            },
+            {
+              "say": "fuel burns",
+              "part": "combustor"
+            },
+            {
+              "say": "hot gas",
+              "part": "core_flow"
+            },
+            {
+              "say": "back wheels",
+              "part": "turbine"
+            }
+          ]
+        },
+        {
+          "tab": "Back to front",
+          "title": "The hot gas turns the fan",
+          "narration": "Hot gas spins the wheels at the back, like wind on a pinwheel. A long rod joins them to the front. So they turn the fan and the air squeezer.",
+          "callouts": [
+            "Back wheels",
+            "Long rod"
+          ],
+          "cues": [
+            {
+              "say": "wheels at the back",
+              "part": "turbine"
+            },
+            {
+              "say": "long rod",
+              "part": "shaft"
+            },
+            {
+              "say": "turn the fan",
+              "part": "fan"
+            },
+            {
+              "say": "air squeezer",
+              "part": "compressor"
+            }
+          ]
+        },
+        {
+          "tab": "Your turn",
+          "title": "Passenger jet or fighter jet?",
+          "narration": "A passenger jet gets most of its push from the fan. A fighter jet gets more from the hot gas. Can you make the hot gas do 65% of the push?",
+          "callouts": [
+            "Cool air",
+            "Hot gas"
+          ],
+          "prompt": "Move “Air around” down to 1x. Then turn the power up to at least 90%.",
+          "success": "You did it. Now the hot gas does 65% of the push.",
+          "cues": [
+            {
+              "say": "passenger jet",
+              "part": "fan"
+            },
+            {
+              "say": "fighter jet",
+              "set": {
+                "bypassRatio": 3
+              }
+            },
+            {
+              "say": "hot gas do",
+              "part": "core_flow"
+            }
+          ]
+        }
+      ],
+      "answers": {
+        "restricted-air": {
+          "question": "What if something covers the front?",
+          "chain": [
+            {
+              "text": "The cover blocks part of the front, so less air gets in."
+            },
+            {
+              "text": "The same fuel now mixes with less air."
+            },
+            {
+              "text": "So the gas gets hotter. The back wheels can only take so much heat."
+            },
+            {
+              "text": "The engine burns less fuel to keep the wheels safe.",
+              "still": "It is not too hot, so the fuel stays the same."
+            },
+            {
+              "text": "Less air shoots out of the back, so there is less push.",
+              "still": "The engine has already stopped, so there is no push left to lose."
+            }
+          ],
+          "note": "A simple version. Real engines can also choke on uneven air."
+        },
+        "stopped-turbine": {
+          "question": "What if the back wheels stop?",
+          "chain": [
+            {
+              "text": "Something holds the wheels while the hot gas tries to spin them."
+            },
+            {
+              "text": "One long rod joins them all, so they slow down together."
+            },
+            {
+              "text": "The blades pull in less air. When they stop, none comes in."
+            },
+            {
+              "text": "Less air shoots out of the back. With none, the fire goes out too."
+            }
+          ],
+          "note": "This engine has one rod. Real ones often have two or three, so some parts could keep turning.",
+          "callouts": [
+            "Held back here",
+            "Slows with it"
+          ]
+        },
+        "turboprop": {
+          "question": "Fan or propeller?",
+          "a": "Fan",
+          "b": "Propeller",
+          "callouts": [
+            "1.3 m fan in a cover",
+            "3.9 m propeller"
+          ],
+          "rows": [
+            {
+              "label": "Air moved",
+              "text": "Every second. The propeller sweeps nine times the area."
+            },
+            {
+              "label": "Speed added",
+              "text": "Both push equally hard. Less air has to be thrown back faster."
+            },
+            {
+              "label": "Useful power",
+              "none": "wastes power",
+              "text": "Fast air carries energy away. That part does not move the plane."
+            },
+            {
+              "label": "Blade tips",
+              "none": "in a cover",
+              "text": "Compared with the speed of sound. The plane’s own speed adds to the spin."
+            }
+          ],
+          "verdicts": [
+            "At this speed the propeller needs less power for the same push.",
+            "The propeller tips are near the speed of sound, so they waste power. A fan inside a cover still works well this fast."
+          ],
+          "note": "Both push with the same force and are drawn to the same scale. Real engines lose a bit more."
+        }
+      },
+      "guide": {
+        "observe": "Most of the air goes around the fire in the middle. That cool air gives 80% of the push. The hot gas gives 20%.",
+        "predict": "Now send much less air around the middle. What happens to the fan's part of the push? Guess before you look.",
+        "predictChoice": {
+          "prompt": "Now the same amount of air goes around the middle as through it. How much of the push does the fan give?",
+          "options": [
+            "About 10%",
+            "35%",
+            "50%, because both get the same air"
+          ],
+          "whyNot": [
+            "The fan does lose a lot of air. But it pushed far more than the middle before. So its part shrinks less.",
+            null,
+            "The hot gas shoots out much faster. The same amount of faster air pushes harder."
+          ],
+          "explanation": "The fan now gives 35% of the push. The hot gas moves faster, so it gives the bigger part."
+        },
+        "manipulate": "Open Tune. Set Air around to 2. Watch who pushes more.",
+        "discover": "At 2 the fan gives 52% and the hot gas gives 48%. The fan needed twice the air to catch up.",
+        "explain": "You can push by throwing a little air very fast. Or you can throw a lot of air more slowly. This engine does both.",
+        "test": "Pick Fighter jet. Then turn Power up to at least 90%. Who gives most of the push?",
+        "transfer": "The same idea helps you pick an engine for a slower plane.",
+        "transferChoice": {
+          "prompt": "A plane flies at 500 km/h. A fan and a big propeller push it just as hard. Which one wastes less energy?",
+          "options": [
+            "The fan, because its air leaves faster",
+            "The propeller, because it moves more air gently",
+            "Neither, because the push is the same"
+          ],
+          "whyNot": [
+            "Fast air pushes hard, but it also carries energy away. That energy never moves the plane.",
+            null,
+            "The push is the same, but the cost is not. Making air go very fast takes a lot more energy."
+          ],
+          "explanation": "The propeller turns 96% of its power into moving the plane. The fan turns 77%. When planes fly much faster, a real propeller wastes more."
+        }
+      }
+    },
+    {
+      "id": "curious",
+      "label": "Curious",
+      "asks": [
+        "explain it normally",
+        "the normal version",
+        "the normal explanation",
+        "back to normal",
+        "as it was"
+      ]
+    },
+    {
+      "id": "engineer",
+      "label": "Engineer",
+      "asks": [
+        "explain it like i m an engineer",
+        "explain it like i am an engineer",
+        "explain it to an engineer",
+        "show me the equations",
+        "show the equations",
+        "show me the math",
+        "show me the maths",
+        "more technical",
+        "make it more technical",
+        "go deeper",
+        "more detail"
+      ],
+      "labels": {
+        "fanPushPct": "Fan thrust",
+        "corePushPct": "Core thrust",
+        "squeezeFactor": "Pressure ratio",
+        "turbineExtractPct": "Shaft",
+        "intakeOpenPct": "Inlet mass flow",
+        "fuelPerAirG": "Fuel-air ratio",
+        "gasUncutK": "Turbine inlet temp.",
+        "pushPct": "Thrust",
+        "turbineSpeedPct": "Turbine speed",
+        "shaftSpeedPct": "Fan and compressor speed",
+        "airflowPct": "Engine mass flow",
+        "fanShare": "Fan thrust share",
+        "coreShare": "Core thrust share"
+      },
+      "symbols": {
+        "fanShare": "S_fan",
+        "coreShare": "S_core",
+        "bypassRatio": "B",
+        "compressorExitK": "T_exit",
+        "intakeK": "T_intake",
+        "squeezeFactor": "π",
+        "turbineExtractPct": "W_shaft"
+      },
+      "steps": [
+        {
+          "tab": "Overview",
+          "title": "Two streams, one core",
+          "narration": "The fan feeds two streams. One bypasses the core. The other is compressed, heated by combustion and expanded through the turbines. The model splits thrust between them using the bypass ratio alone.",
+          "callouts": [
+            "Fan",
+            "Combustor"
+          ],
+          "show": [
+            "coreShare"
+          ],
+          "cues": [
+            {
+              "say": "The fan",
+              "part": "fan"
+            },
+            {
+              "say": "bypasses",
+              "part": "bypass_flow"
+            },
+            {
+              "say": "The other",
+              "part": "core_flow"
+            },
+            {
+              "say": "combustion",
+              "part": "combustor"
+            },
+            {
+              "say": "turbines",
+              "part": "turbine"
+            }
+          ]
+        },
+        {
+          "tab": "Bypass ratio",
+          "title": "Bypass ratio compares mass flows",
+          "narration": "Bypass ratio B is the mass flow around the core divided by the mass flow through it. It compares flow rates, not duct areas. It is now {bypassRatio}.",
+          "callouts": [
+            "Fan blades (schematic)",
+            "Bypass duct"
+          ],
+          "show": [
+            "fanShare"
+          ],
+          "cues": [
+            {
+              "say": "around the core",
+              "part": "bypass_flow"
+            },
+            {
+              "say": "through it",
+              "part": "core_flow"
+            }
+          ]
+        },
+        {
+          "tab": "Each stream",
+          "title": "Thrust share of each stream",
+          "narration": "Both streams leave faster than they arrive, and each adds thrust. At this bypass ratio the model gives the fan {fanShare} and the core {coreShare}.",
+          "callouts": [
+            "Bypass stream",
+            "Core jet"
+          ],
+          "show": [
+            "fanShare",
+            "coreShare"
+          ],
+          "cues": [
+            {
+              "say": "Both streams",
+              "part": "bypass_flow"
+            },
+            {
+              "say": "the core",
+              "part": "core_flow"
+            }
+          ]
+        },
+        {
+          "tab": "Thrust split",
+          "title": "Thrust share against bypass ratio",
+          "narration": "The fan’s share rises with B and then levels off. This is an illustrative fit, not a cycle calculation. Throttle changes the total thrust and leaves the split alone.",
+          "callouts": [
+            "Fan contribution",
+            "Bypass cowling"
+          ],
+          "show": [
+            "fanShare"
+          ],
+          "cues": [
+            {
+              "say": "rises with B",
+              "set": {
+                "bypassRatio": 10
+              }
+            },
+            {
+              "say": "Throttle changes",
+              "set": {
+                "throttlePct": 100
+              }
+            }
+          ]
+        },
+        {
+          "tab": "Compression",
+          "title": "Compression heats the air",
+          "narration": "The compressor now reaches a pressure ratio of {squeezeFactor}. The exit temperature follows from the pressure ratio and a typical compressor efficiency. Fuel then burns in the compressed air.",
+          "callouts": [
+            "Axial compressor",
+            "Annular combustor"
+          ],
+          "show": [
+            "compressorExitK"
+          ],
+          "cues": [
+            {
+              "say": "compressor",
+              "part": "compressor"
+            },
+            {
+              "say": "Fuel then burns",
+              "part": "combustor"
+            }
+          ]
+        },
+        {
+          "tab": "Turbine work",
+          "title": "Turbine work drives the fan",
+          "narration": "The turbines extract work from the hot gas. The shaft carries it to the compressor and fan. In this model {turbineExtractPct} of the power goes to the shaft, and the share rises with bypass ratio.",
+          "callouts": [
+            "Power turbine",
+            "Drive shaft"
+          ],
+          "show": [
+            "turbineExtractPct"
+          ],
+          "cues": [
+            {
+              "say": "turbines",
+              "part": "turbine"
+            },
+            {
+              "say": "shaft",
+              "part": "shaft"
+            },
+            {
+              "say": "compressor",
+              "part": "compressor"
+            },
+            {
+              "say": "fan",
+              "part": "fan"
+            }
+          ]
+        },
+        {
+          "tab": "Challenge",
+          "title": "Shift thrust to the core",
+          "narration": "A lower bypass ratio moves thrust from the fan to the core. Find the setting where the core supplies 65%.",
+          "callouts": [
+            "Bypass stream",
+            "Core exhaust"
+          ],
+          "prompt": "Set the bypass ratio to 1:1 and the throttle to at least 90%.",
+          "success": "At 1:1 bypass and ≥90% throttle, the core supplies 65% of modeled thrust.",
+          "show": [
+            "coreShare",
+            "fanShare"
+          ],
+          "cues": [
+            {
+              "say": "lower bypass ratio",
+              "set": {
+                "bypassRatio": 3
+              }
+            },
+            {
+              "say": "core supplies",
+              "part": "core_flow"
+            }
+          ]
+        }
+      ],
+      "answers": {
+        "restricted-air": {
+          "question": "What if the intake is blocked?",
+          "chain": [
+            {
+              "text": "Open intake area falls, and the model cuts mass flow by the same share."
+            },
+            {
+              "text": "Fuel flow has not changed yet, so the fuel-air ratio rises."
+            },
+            {
+              "text": "From the burner energy balance, before any fuel cut. The limit is 1,700 K."
+            },
+            {
+              "text": "The control trims fuel until turbine inlet temperature meets the limit.",
+              "still": "Turbine inlet temperature is within the limit, so fuel is not trimmed."
+            },
+            {
+              "text": "Thrust follows the square root of mass flow times fuel flow.",
+              "still": "Mass flow is already zero, so there is no thrust left to lose."
+            }
+          ],
+          "note": "Steady state only. Compressor stall is left out."
+        },
+        "stopped-turbine": {
+          "question": "What if the turbine stops?",
+          "chain": [
+            {
+              "text": "An external brake torque opposes the turbine torque."
+            },
+            {
+              "text": "A single spool, so every rotor turns at the turbine’s speed."
+            },
+            {
+              "text": "Mass flow is proportional to shaft speed, as in the fan laws."
+            },
+            {
+              "text": "Thrust follows shaft speed squared. With no mass flow the flame goes out."
+            }
+          ],
+          "note": "One spool here. Airliners often have two or three, so some parts could keep turning.",
+          "callouts": [
+            "Retarding torque",
+            "Same shaft, same speed"
+          ]
+        },
+        "turboprop": {
+          "question": "Turbofan or turboprop?",
+          "a": "Turbofan",
+          "b": "Turboprop",
+          "callouts": [
+            "1.3 m fan in a casing",
+            "3.9 m open propeller"
+          ],
+          "rows": [
+            {
+              "label": "Mass flow",
+              "text": "Density times disk area times the mean of the entry and exit speeds."
+            },
+            {
+              "label": "Velocity added",
+              "text": "Thrust divided by mass flow. Nine times the area needs far less."
+            },
+            {
+              "label": "Ideal efficiency",
+              "none": "shock losses",
+              "text": "Propulsive: flight speed over the mean of the entry and exit speeds."
+            },
+            {
+              "label": "Helical tip speed",
+              "none": "in a casing",
+              "text": "Rotation and flight speed add as a right triangle. An inlet slows the air before the fan."
+            }
+          ],
+          "verdicts": [
+            "At this speed the propeller needs less power for the same thrust.",
+            "Compressibility losses rise fast near sonic tips. A fan enclosed by its inlet stays efficient at higher speeds."
+          ],
+          "note": "Both at 12 kN and about 7 km. Simple momentum theory, before losses."
+        }
+      },
+      "guide": {
+        "observe": "At a bypass ratio of 8, the fan stream gives 80% of the thrust and the core jet gives 20%.",
+        "predict": "Make both mass flows equal. Decide what happens to the fan's thrust share before you run it.",
+        "predictChoice": {
+          "prompt": "Bypass mass flow drops until it equals the core mass flow. What is the fan's share of the thrust?",
+          "options": [
+            "About 10%, in proportion to mass flow",
+            "35%",
+            "50%, because the mass flows match"
+          ],
+          "whyNot": [
+            "A share is a ratio. The fan began at four times the core's thrust, so its share falls more slowly than its mass flow.",
+            null,
+            "Thrust is mass flow times velocity added. The core jet gains more velocity, so equal mass flow gives unequal thrust."
+          ],
+          "explanation": "The fan's share falls to 35%. At equal mass flow the difference is specific thrust, which is higher in the core."
+        },
+        "manipulate": "Set Bypass ratio to 2 in Tune and compare both shares.",
+        "discover": "At 2 the fan gives 52% and the core 48%. In this model the core's specific thrust is close to twice the fan's.",
+        "explain": "Thrust is mass flow times the velocity added. The energy spent rises with velocity squared, so a large slow stream is the cheaper way to make it.",
+        "test": "Choose Fighter (1:1) and set the throttle to at least 90%. Confirm that the core gives most of the thrust.",
+        "transfer": "Apply the same momentum balance to a propeller at equal thrust.",
+        "transferChoice": {
+          "prompt": "At 500 km/h a turbofan and an open propeller make equal thrust. The propeller disc has nine times the area. Which has the higher propulsive efficiency?",
+          "options": [
+            "The turbofan, because its jet is faster",
+            "The propeller, because it adds less velocity to more air",
+            "Neither, because the thrust is equal"
+          ],
+          "whyNot": [
+            "A faster jet raises specific thrust. It also leaves more kinetic energy in the wake.",
+            null,
+            "The useful power is equal. The power left in the wake is not, because it grows with the velocity added."
+          ],
+          "explanation": "Ideal propulsive efficiency is 96% for the propeller and 77% for the fan. From about 700 km/h the tips near the speed of sound, with losses this ideal figure leaves out."
+        }
+      }
+    }
+  ],
+  "steps": [
+    {
+      "tab": "Overview",
+      "title": "Two air streams inside one cutaway",
+      "narration": "How does a turbofan push an aircraft forward? The fan divides the incoming air between a bypass duct and a central core.",
+      "camera": {
+        "preset": "hero",
+        "zoom": 1.02
+      },
+      "sim": {
+        "throttlePct": 85
+      },
+      "callouts": [
+        {
+          "target": "fan",
+          "label": "Giant front fan"
+        },
+        {
+          "target": "combustor",
+          "label": "Burning core"
+        }
+      ],
+      "cues": [
+        {
+          "say": "The fan",
+          "part": "fan"
+        },
+        {
+          "say": "bypass duct",
+          "part": "bypass_flow"
+        },
+        {
+          "say": "central core",
+          "part": "core_flow"
+        }
+      ]
+    },
+    {
+      "tab": "Giant fan",
+      "title": "Splitting incoming air into two paths",
+      "narration": "The bypass ratio compares the mass of air going around the core to the mass flowing through it in the same time. Try changing the ratio in Tune.",
+      "camera": {
+        "preset": "intake",
+        "zoom": 1.24
+      },
+      "sim": {
+        "throttlePct": 85
+      },
+      "callouts": [
+        {
+          "target": "fan",
+          "label": "Fan blades (schematic)"
+        },
+        {
+          "target": "bypass_flow",
+          "label": "Cool outer bypass duct"
+        }
+      ],
+      "focus": [
+        "fan",
+        "bypass_flow"
+      ],
+      "accents": {
+        "fan": "orange",
+        "bypass_flow": "cobalt"
+      },
+      "cues": [
+        {
+          "say": "going around the core",
+          "part": "bypass_flow"
+        },
+        {
+          "say": "flowing through it",
+          "part": "core_flow"
+        },
+        {
+          "say": "Try changing",
+          "set": {
+            "bypassRatio": 3
+          }
+        }
+      ]
+    },
+    {
+      "tab": "Bypass vs core",
+      "title": "Cool outer river vs blazing core jet",
+      "narration": "Both streams accelerate air backwards. Which one supplies more forward thrust in the airliner preset?",
+      "camera": {
+        "preset": "bypass_side",
+        "zoom": 1.06
+      },
+      "sim": {
+        "throttlePct": 85
+      },
+      "callouts": [
+        {
+          "target": "bypass_flow",
+          "label": "Cool bypass stream"
+        },
+        {
+          "target": "core_flow",
+          "label": "Compact hot core jet"
+        }
+      ],
+      "focus": [
+        "bypass_flow",
+        "core_flow"
+      ],
+      "accents": {
+        "bypass_flow": "cobalt",
+        "core_flow": "ember"
+      },
+      "cues": [
+        {
+          "say": "Both streams",
+          "part": "bypass_flow"
+        },
+        {
+          "say": "Which one",
+          "part": "core_flow"
+        }
+      ]
+    },
+    {
+      "tab": "Cool push",
+      "title": "How the bypass ratio changes thrust",
+      "narration": "In the airliner preset, the model assigns eighty percent of the thrust to the fan. Change the bypass ratio to see how the split changes.",
+      "camera": {
+        "preset": "bypass_cutaway",
+        "zoom": 1.18
+      },
+      "sim": {
+        "throttlePct": 85
+      },
+      "callouts": [
+        {
+          "target": "fan",
+          "label": "Fan contribution"
+        },
+        {
+          "target": "nacelle",
+          "label": "Bypass cowling"
+        }
+      ],
+      "focus": [
+        "bypass_flow",
+        "fan",
+        "nacelle"
+      ],
+      "accents": {
+        "bypass_flow": "cobalt",
+        "fan": "cobalt",
+        "nacelle": "cobalt"
+      },
+      "cues": [
+        {
+          "say": "to the fan",
+          "part": "fan"
+        },
+        {
+          "say": "Change the bypass ratio",
+          "set": {
+            "bypassRatio": 2
+          }
+        }
+      ]
+    },
+    {
+      "tab": "Squeeze & burn",
+      "title": "Compression and combustion",
+      "narration": "Inside the core, the compressor raises the pressure of the air. Fuel burns in the compressed air and the resulting hot gas expands through the turbines.",
+      "camera": {
+        "preset": "core_burner",
+        "zoom": 1.52
+      },
+      "sim": {
+        "throttlePct": 100
+      },
+      "callouts": [
+        {
+          "target": "compressor",
+          "label": "Axial compressor"
+        },
+        {
+          "target": "combustor",
+          "label": "Steady annular burner"
+        }
+      ],
+      "focus": [
+        "compressor",
+        "combustor",
+        "core_flow"
+      ],
+      "accents": {
+        "compressor": "gold",
+        "combustor": "ember",
+        "core_flow": "ember"
+      },
+      "reveal": [
+        "fan",
+        "core_casing",
+        "compressor",
+        "combustor",
+        "turbine",
+        "shaft",
+        "core_flow"
+      ],
+      "cues": [
+        {
+          "say": "compressor",
+          "part": "compressor"
+        },
+        {
+          "say": "Fuel burns",
+          "part": "combustor"
+        },
+        {
+          "say": "turbines",
+          "part": "turbine"
+        }
+      ]
+    },
+    {
+      "tab": "Turbine shaft",
+      "title": "Hot exhaust powers the front fan",
+      "narration": "The turbines extract power from the hot gas. The shaft carries that power to the compressor and the front fan.",
+      "camera": {
+        "preset": "turbine_shaft",
+        "zoom": 1.26
+      },
+      "sim": {
+        "throttlePct": 100
+      },
+      "callouts": [
+        {
+          "target": "turbine",
+          "label": "Rear power turbine"
+        },
+        {
+          "target": "shaft",
+          "label": "Center drive shaft"
+        }
+      ],
+      "focus": [
+        "turbine",
+        "shaft",
+        "fan"
+      ],
+      "accents": {
+        "turbine": "gold",
+        "shaft": "orange",
+        "fan": "orange"
+      },
+      "reveal": [
+        "fan",
+        "core_casing",
+        "compressor",
+        "combustor",
+        "turbine",
+        "shaft",
+        "core_flow"
+      ],
+      "cues": [
+        {
+          "say": "turbines",
+          "part": "turbine"
+        },
+        {
+          "say": "The shaft",
+          "part": "shaft"
+        },
+        {
+          "say": "compressor",
+          "part": "compressor"
+        },
+        {
+          "say": "front fan",
+          "part": "fan"
+        }
+      ]
+    },
+    {
+      "tab": "Airliner vs fighter",
+      "title": "Compare modeled thrust shares",
+      "narration": "Compare the two presets. In this model the bypass ratio determines the split. Changing the throttle adjusts the total push. Try making the core contribute sixty-five percent.",
+      "camera": {
+        "preset": "compare",
+        "zoom": 0.96
+      },
+      "sim": {
+        "throttlePct": 85
+      },
+      "callouts": [
+        {
+          "target": "bypass_flow",
+          "label": "Cool bypass stream"
+        },
+        {
+          "target": "core_flow",
+          "label": "Hot core exhaust"
+        }
+      ],
+      "tryOut": {
+        "prompt": "Set bypass to 1:1 and raise throttle to at least 90% in Tune.",
+        "successText": "At 1:1 bypass and ≥90% throttle, the model assigns 65% of thrust to the core.",
+        "expr": "bypassRatio == 1 && throttlePct >= 90 && airflowPct > 0"
+      },
+      "cues": [
+        {
+          "say": "bypass ratio",
+          "set": {
+            "bypassRatio": 3
+          }
+        },
+        {
+          "say": "Changing the throttle",
+          "set": {
+            "throttlePct": 40
+          }
+        },
+        {
+          "say": "the core",
+          "part": "core_flow"
+        }
+      ]
+    }
+  ],
+  "numbers": {
+    "6": {
+      "chosen": "The lowest compression the model allows, so the engine keeps running at idle.",
+      "in": [
+        "squeezeFactor"
+      ]
+    },
+    "30": {
+      "chosen": "An illustrative compression at full throttle. Engines differ.",
+      "in": [
+        "squeezeFactor"
+      ]
+    },
+    "1000": {
+      "calculated": "1000",
+      "why": "Grams in a kilogram.",
+      "in": [
+        "gasUncutK",
+        "fuelFlowPct"
+      ]
+    },
+    "intakeK": {
+      "calculated": "273.15 + 15",
+      "why": "15 °C, about the average at sea level."
+    },
+    "turbineLimitK": {
+      "chosen": "A round limit for the lesson. The source says there is a limit set by the material, and it differs between engines."
+    },
+    "fuelHeat": {
+      "chosen": "A round figure for jet fuel. The source says it depends on the fuel."
+    },
+    "gasHeatCapacity": {
+      "chosen": "A common textbook value for hot exhaust gas. The model uses it for the whole range."
+    },
+    "designFuelG": {
+      "chosen": "Set so that full throttle just reaches the turbine limit of 1700 K."
+    },
+    "comparePush": {
+      "chosen": "The same push for both engines, so only the way they make it differs."
+    },
+    "airDensity": {
+      "source": "atmosphere",
+      "passage": "T = 15.04 - .00649 * h p = 101.29 * [(T + 273.1)/288.08]^5.256",
+      "calculated": "101.29 * ((15.04 - 0.00649 * 7000 + 273.1) / 288.08) ^ 5.256 / (0.2869 * (15.04 - 0.00649 * 7000 + 273.1))",
+      "why": "Pressure at 7,000 metres, divided by the gas constant for air and the temperature there."
+    },
+    "soundKmh": {
+      "source": "atmosphere",
+      "passage": "T = 15.04 - .00649 * h p = 101.29 * [(T + 273.1)/288.08]^5.256",
+      "calculated": "3.6 * sqrt(1.4 * 286.9 * (15.04 - 0.00649 * 7000 + 273.1))",
+      "why": "The speed of sound at the temperature 7,000 metres up, in kilometres an hour."
+    },
+    "fanDiameter": {
+      "chosen": "A size in the range of a small airliner's fan, chosen for the comparison."
+    },
+    "propDiameter": {
+      "calculated": "3 * 1.3",
+      "why": "Three times the fan, chosen for the comparison."
+    },
+    "propTipSpin": {
+      "chosen": "Set so that the tips near the speed of sound at about Mach 0.59, close to the limit the source gives for older propellers."
+    },
+    "1.86": {
+      "chosen": "Shaped so that a bypass ratio of 1 gives 35% of the push from the fan, and 8 gives 80%. Illustrative.",
+      "in": [
+        "fanShare"
+      ]
+    },
+    "0.018": {
+      "chosen": "Shaped so that a bypass ratio of 1 gives 35% of the push from the fan, and 8 gives 80%. Illustrative.",
+      "in": [
+        "fanShare"
+      ]
+    },
+    "0.55": {
+      "chosen": "Shaped so that the turbine passes on more of the power as the fan grows, from 55% to about 80%. Illustrative.",
+      "in": [
+        "turbineExtractPct"
+      ]
+    },
+    "0.29": {
+      "chosen": "Shaped so that the turbine passes on more of the power as the fan grows, from 55% to about 80%. Illustrative.",
+      "in": [
+        "turbineExtractPct"
+      ]
+    },
+    "0.285": {
+      "chosen": "Shaped so that the turbine passes on more of the power as the fan grows, from 55% to about 80%. Illustrative.",
+      "in": [
+        "turbineExtractPct"
+      ]
+    },
+    "0.2": {
+      "chosen": "Sets how bright the burner is drawn. It is not a measurement.",
+      "in": [
+        "burnerGlow"
+      ]
+    },
+    "0.8": {
+      "chosen": "Sets how bright the burner is drawn. It is not a measurement.",
+      "in": [
+        "burnerGlow"
+      ]
+    },
+    "0.35": {
+      "chosen": "Sets how fast the fan is drawn. It is not a measurement.",
+      "in": [
+        "fanSpeed"
+      ]
+    },
+    "0.65": {
+      "chosen": "Sets how fast the fan is drawn. It is not a measurement.",
+      "in": [
+        "fanSpeed"
+      ]
+    },
+    "0.4": {
+      "chosen": "In the compressor formula it is the heat ratio of air, 1.4, less 1. In the fuel formula it is the idle share, chosen for the lesson.",
+      "in": [
+        "compressorExitK",
+        "fuelPerAirG"
+      ]
+    },
+    "1.4": {
+      "chosen": "The ratio of specific heats of air, a standard textbook value.",
+      "in": [
+        "compressorExitK"
+      ]
+    },
+    "0.87": {
+      "chosen": "A typical compressor efficiency, chosen for the lesson.",
+      "in": [
+        "compressorExitK"
+      ]
+    },
+    "0.6": {
+      "chosen": "The rest of the fuel above idle, so full throttle uses all of it.",
+      "in": [
+        "fuelPerAirG"
+      ]
+    },
+    "0.99": {
+      "chosen": "Nearly all the fuel burns. The source applies a factor like this for losses.",
+      "in": [
+        "gasUncutK",
+        "fuelFlowPct"
+      ]
+    },
+    "3.6": {
+      "calculated": "3600 / 1000",
+      "why": "Kilometres an hour in one metre a second.",
+      "in": [
+        "fanOutMs",
+        "fanAirKgS",
+        "fanGainKmh",
+        "fanUsefulPct",
+        "propOutMs",
+        "propAirKgS",
+        "propGainKmh",
+        "propUsefulPct"
+      ]
+    },
+    "0.7854": {
+      "calculated": "3.14159265 / 4",
+      "why": "Turns a diameter squared into the area of a circle.",
+      "in": [
+        "fanOutMs",
+        "fanAirKgS",
+        "propOutMs",
+        "propAirKgS"
+      ]
+    },
+    "throttlePct": {
+      "chosen": "A strong setting that still leaves room to move the slider up."
+    },
+    "bypassRatio": {
+      "chosen": "An example of an airliner engine with a large fan. Engines differ."
+    },
+    "flightKmh": {
+      "chosen": "A speed at which both kinds of engine work well, so they can be compared."
+    },
+    "fighter.bypassRatio": {
+      "chosen": "An example of an engine that sends as much air through the core as around it."
+    },
+    "blocked.inletBlockedPct": {
+      "chosen": "Enough of the intake to show the effect clearly."
+    }
+  },
+  "picture": {
+    "looked": {
+      "of": "f36a3c003ceb",
+      "saw": "Fan, compressor, burner and turbine turn on one shaft, with cool air around the core and hot gas at the back. The red cover grows with the blocked share. When the turbine jams, the flame and both streams stop."
+    },
+    "parts": [
+      {
+        "part": "fan",
+        "shows": "A large fan at the front, driven by the turbine at the back.",
+        "claims": [
+          "core"
+        ],
+        "simplified": "Blade count and blade shape are drawing choices."
+      },
+      {
+        "part": "bypass_flow",
+        "shows": "Air that goes around the core, and air that goes through it.",
+        "claims": [
+          "streams"
+        ],
+        "simplified": "The streams are drawn as coloured haze. Real air cannot be seen."
+      },
+      {
+        "part": "compressor",
+        "shows": "Rows of blades that squeeze the air before it burns.",
+        "claims": [
+          "compress"
+        ],
+        "simplified": "Only a few rows are drawn. The fixed blades between them are left out."
+      },
+      {
+        "part": "combustor",
+        "shows": "Fuel burning in the core, which makes the air hot.",
+        "claims": [
+          "burner-limit"
+        ],
+        "simplified": "The ring of flames is a drawing choice."
+      },
+      {
+        "part": "shaft",
+        "shows": "A shaft that joins the turbine to the compressor and the fan.",
+        "claims": [
+          "core"
+        ],
+        "simplified": "One shaft turns everything here. Real engines can have more than one."
+      }
+    ]
+  },
+  "evidence": {
+    "trace": {
+      "checked": {
+        "step.0.labels": "d864ca199992.843c99",
+        "step.0.narration": "59982b3a985e.9d4ab1",
+        "step.1.labels": "9f13dcb1788f.4ae130",
+        "step.1.narration": "e82d0b0c1d90.97d6e3",
+        "step.2.labels": "d864ca199992.15b329",
+        "step.2.narration": "59982b3a985e.ed022f",
+        "step.3.labels": "e9228ebce0b8.d72f42",
+        "step.3.narration": "eb04bfeac007.de3791",
+        "step.4.labels": "17ae009df01b.79bd5c",
+        "step.4.narration": "ab99d587e7af.36a111",
+        "step.5.labels": "17ae009df01b.a0b344",
+        "step.5.narration": "df639a02efcc.cf2934",
+        "step.6.labels": "6212a9c3a452.7b2ebc",
+        "step.6.narration": "1ec7007ebb86.eea067",
+        "step.6.prompt": "8fa242f3d25a.af38e4",
+        "step.6.success": "a28efd044507.84de1f",
+        "case.airliner-split": "b96a34e236ef.4fc3dc",
+        "case.threshold": "fd3ef8b11ff1.c5b78a",
+        "case.one-below": "e6d3623c8b92.498489",
+        "case.two-to-one": "cc29fe9ebb0e.c59f6f",
+        "case.blocked-hot": "9324e5d6a0fb.183a79",
+        "case.blocked-mild": "420b917a2c5e.e6da47",
+        "case.stopped-turbine": "d4c7f65c68f0.1528a9",
+        "case.half-speed": "8cd59b211067.aa9eec",
+        "case.turboprop-500": "45f740f12ac0.c2bb04",
+        "case.turboprop-700": "3a9ef4113b3a.87ab9b",
+        "case.propeller-mass": "fec07205ba8f.12d913",
+        "case.propeller-average": "26d8935378ad.a592b5",
+        "controls": "177010f1652f.330544",
+        "about": "de9760e33a40.a52231",
+        "parts": "9340fb36684d.906c0a",
+        "answer.restricted-air": "5e26e825f672.1a392c",
+        "answer.stopped-turbine": "58aee6aff238.aaca3b",
+        "answer.turboprop": "526f437cdbb4.fb8c5c",
+        "guide": "91296bc10cc4.edfc45",
+        "twelve.step.0.labels": "d864ca199992.718f31",
+        "twelve.step.0.narration": "59982b3a985e.4715ec",
+        "twelve.step.1.labels": "b248624fe46f.4ffde1",
+        "twelve.step.1.narration": "115f66399d23.813295",
+        "twelve.step.2.labels": "d864ca199992.9843f4",
+        "twelve.step.2.narration": "59982b3a985e.970633",
+        "twelve.step.3.labels": "3da0515b78a4.3d1c5a",
+        "twelve.step.3.narration": "287629dceb87.a5b781",
+        "twelve.step.4.labels": "17ae009df01b.53ecc8",
+        "twelve.step.4.narration": "ab99d587e7af.5d3806",
+        "twelve.step.5.labels": "17ae009df01b.3c95de",
+        "twelve.step.5.narration": "df639a02efcc.812ff5",
+        "twelve.step.6.labels": "49991baed708.192205",
+        "twelve.step.6.narration": "4defd9ae78d0.08b187",
+        "twelve.step.6.prompt": "5a01175f2c55.ec47c2",
+        "twelve.step.6.success": "8265dd336f6f.f77d9c",
+        "twelve.parts": "650e6894a591.ad365e",
+        "twelve.answer.restricted-air": "50b5af79ef93.0f57dd",
+        "twelve.answer.stopped-turbine": "f164bb8ddd36.23bbcc",
+        "twelve.answer.turboprop": "3c3fcaf59544.c6e396",
+        "twelve.guide": "aa2e3871ccb0.5d3697",
+        "engineer.step.0.labels": "d864ca199992.ce2b51",
+        "engineer.step.0.narration": "59982b3a985e.14f861",
+        "engineer.step.1.labels": "d864ca199992.479aab",
+        "engineer.step.1.narration": "59982b3a985e.ca83bd",
+        "engineer.step.2.labels": "d864ca199992.69144e",
+        "engineer.step.2.narration": "59982b3a985e.d75704",
+        "engineer.step.3.labels": "898e339ba0a4.795802",
+        "engineer.step.3.narration": "93d08f934668.8dad07",
+        "engineer.step.4.labels": "17ae009df01b.c7f4fc",
+        "engineer.step.4.narration": "ab99d587e7af.e67eef",
+        "engineer.step.5.labels": "17ae009df01b.025005",
+        "engineer.step.5.narration": "df639a02efcc.931cce",
+        "engineer.step.6.labels": "2f5e05bd52f6.175944",
+        "engineer.step.6.narration": "dc7d42e3ee0e.689cf5",
+        "engineer.step.6.prompt": "5ed4a144cf4b.723aa3",
+        "engineer.step.6.success": "438965025d3f.4679ce",
+        "engineer.answer.restricted-air": "41031a5f6cad.e7e1d8",
+        "engineer.answer.stopped-turbine": "9e5d3220197c.431003",
+        "engineer.answer.turboprop": "3d23242b6b48.8f88ad",
+        "engineer.guide": "0101bc1ed501.4f6b73",
+        "number.airDensity": "2b16ce3e907d",
+        "number.soundKmh": "5fc65dadab5c"
+      }
+    },
+    "version": 2,
+    "sources": [
+      {
+        "id": "nasa",
+        "title": "NASA Glenn · Turbofan Engine",
+        "url": "https://www.grc.nasa.gov/www/k-12/BGP/aturbf.html",
+        "location": "Fan and core flow, bypass ratio and turbine drive",
+        "accessed": "2026-12-25",
+        "sha256": "2f814ae8e57cf58db14f936226a93dad5e538abf8debd294f63af5cddfe8d5da",
+        "verified": "efaa26a86e32",
+        "recheckBy": "2027-12-25"
+      },
+      {
+        "id": "turbine",
+        "title": "NASA Glenn · Jet engine operation",
+        "location": "Compressor outlet, burner and turbine shaft",
+        "url": "https://www.grc.nasa.gov/www/k-12/BGP/turbth.html",
+        "accessed": "2026-12-25",
+        "sha256": "099ec32e25577a9e2611d44476da202831d37a07a8577d1f23396faefdbb663b",
+        "verified": "9910d67f8690",
+        "recheckBy": "2027-12-25"
+      },
+      {
+        "id": "burner",
+        "title": "NASA Glenn · Burner Thermodynamics",
+        "location": "Burner temperature ratio and the maximum burner exit temperature",
+        "url": "https://www.grc.nasa.gov/www/k-12/airplane/burnth.html",
+        "accessed": "2026-12-25",
+        "sha256": "d4611ebe408a173433960f0790d8e2dc636714a58cf659b20eea3cc5bcb94e14",
+        "verified": "5d3326194912",
+        "recheckBy": "2027-12-25"
+      },
+      {
+        "id": "inlet-test",
+        "title": "NACA RM E54E13 · Unequal air flow from twin inlet ducts",
+        "location": "Summary, page 1 of the report text",
+        "url": "https://ntrs.nasa.gov/api/citations/19930088075/downloads/19930088075.txt",
+        "accessed": "2026-12-25",
+        "sha256": "e8ea5472212c9c6c5b04f9053bbfa3cf06ea41fbf94176397a59c49b5a1cebad",
+        "verified": "bfe4bc113399",
+        "recheckBy": "2027-12-25"
+      },
+      {
+        "id": "turboprop",
+        "title": "NASA Glenn · Turboprop Engine",
+        "location": "How a turboprop works, and why it suits lower speeds",
+        "url": "https://www.grc.nasa.gov/www/k-12/airplane/aturbp.html",
+        "accessed": "2026-12-25",
+        "sha256": "0b3be7556b22b73bb5e817368badc13eff6716936fa8596d0f1f159e7fb6fd77",
+        "verified": "8bed1530f376",
+        "recheckBy": "2027-12-25"
+      },
+      {
+        "id": "propeller",
+        "title": "NASA Glenn · Propeller Analysis",
+        "location": "Simple momentum theory",
+        "url": "https://www.grc.nasa.gov/www/k-12/airplane/propanl.html",
+        "accessed": "2026-12-25",
+        "sha256": "76e5a93bc4f026df4fe48993bad6845eaf55935023224a924de9430671dffaaa",
+        "verified": "54ce016844a1",
+        "recheckBy": "2027-12-25"
+      },
+      {
+        "id": "fast-propellers",
+        "title": "NASA TM-100929 · Advanced Turboprop Technology",
+        "location": "Introduction, on propellers above Mach 0.6",
+        "url": "https://ntrs.nasa.gov/api/citations/19880015257/downloads/19880015257.txt",
+        "accessed": "2026-12-25",
+        "sha256": "6decc50b8092f6eab69f423a1a5f8f9d98dcc693798c8374ac7040646ea2f1fd",
+        "verified": "9d5a241a610d",
+        "recheckBy": "2027-12-25"
+      },
+      {
+        "id": "atmosphere",
+        "title": "NASA Glenn · Earth Atmosphere Model, Metric Units",
+        "url": "https://www.grc.nasa.gov/www/k-12/airplane/atmosmet.html",
+        "location": "Curve fits for the troposphere",
+        "accessed": "2026-12-25",
+        "sha256": "548581789e170f801d617b77f7dc87f01235aba1c98b094da24bdab90c56a1f1",
+        "verified": "c8a4e9de348f",
+        "recheckBy": "2027-12-25"
+      }
+    ],
+    "coverage": [
+      {
+        "title": [
+          "streams"
+        ],
+        "narration": [
+          "streams"
+        ],
+        "callout.0": [
+          "streams",
+          "drawing"
+        ],
+        "callout.1": [
+          "streams",
+          "drawing"
+        ]
+      },
+      {
+        "title": [
+          "streams"
+        ],
+        "narration": [
+          "streams"
+        ],
+        "callout.0": [
+          "streams",
+          "drawing"
+        ],
+        "callout.1": [
+          "streams",
+          "drawing"
+        ]
+      },
+      {
+        "title": [
+          "streams"
+        ],
+        "narration": [
+          "streams"
+        ],
+        "callout.0": [
+          "streams",
+          "drawing"
+        ],
+        "callout.1": [
+          "streams",
+          "drawing"
+        ]
+      },
+      {
+        "title": [
+          "airliner"
+        ],
+        "narration": [
+          "airliner"
+        ],
+        "callout.0": [
+          "airliner",
+          "drawing"
+        ],
+        "callout.1": [
+          "airliner",
+          "drawing"
+        ]
+      },
+      {
+        "title": [
+          "core"
+        ],
+        "narration": [
+          "core",
+          "compress"
+        ],
+        "callout.0": [
+          "core",
+          "drawing"
+        ],
+        "callout.1": [
+          "core",
+          "drawing"
+        ]
+      },
+      {
+        "title": [
+          "core"
+        ],
+        "narration": [
+          "core"
+        ],
+        "callout.0": [
+          "core",
+          "drawing"
+        ],
+        "callout.1": [
+          "core",
+          "drawing"
+        ]
+      },
+      {
+        "title": [
+          "core-share"
+        ],
+        "narration": [
+          "core-share"
+        ],
+        "callout.0": [
+          "core-share",
+          "drawing"
+        ],
+        "callout.1": [
+          "core-share",
+          "drawing"
+        ],
+        "prompt": [
+          "core-share"
+        ],
+        "success": [
+          "core-share"
+        ]
+      }
+    ],
+    "cases": [
+      {
+        "id": "airliner-split",
+        "claim": "airliner",
+        "step": 3,
+        "variant": "airliner",
+        "params": {
+          "throttlePct": 85,
+          "bypassRatio": 8,
+          "inletBlockedPct": 0,
+          "turbineJamPct": 0,
+          "turboprop": 0,
+          "flightKmh": 500
+        },
+        "basis": "8 divided by 9.986 is about 0.801. Round to a whole percent.",
+        "checks": [
+          {
+            "field": "fanPushPct",
+            "eq": 80
+          },
+          {
+            "field": "corePushPct",
+            "eq": 20
+          }
+        ]
+      },
+      {
+        "id": "threshold",
+        "claim": "core-share",
+        "step": 6,
+        "variant": "fighter",
+        "params": {
+          "throttlePct": 90,
+          "bypassRatio": 1,
+          "inletBlockedPct": 0,
+          "turbineJamPct": 0,
+          "turboprop": 0,
+          "flightKmh": 500
+        },
+        "basis": "1 divided by 2.86 rounds to 35 percent. The complement is 65.",
+        "checks": [
+          {
+            "field": "fanPushPct",
+            "eq": 35
+          },
+          {
+            "field": "corePushPct",
+            "eq": 65
+          }
+        ],
+        "accepted": true
+      },
+      {
+        "id": "one-below",
+        "claim": "core-share",
+        "step": 6,
+        "variant": "fighter",
+        "params": {
+          "throttlePct": 89,
+          "bypassRatio": 1,
+          "inletBlockedPct": 0,
+          "turbineJamPct": 0,
+          "turboprop": 0,
+          "flightKmh": 500
+        },
+        "basis": "The share stays the same but throttle is below the threshold.",
+        "checks": [
+          {
+            "field": "fanPushPct",
+            "eq": 35
+          },
+          {
+            "field": "corePushPct",
+            "eq": 65
+          }
+        ],
+        "accepted": false
+      },
+      {
+        "id": "two-to-one",
+        "claim": "core-share",
+        "step": 6,
+        "variant": "fighter",
+        "params": {
+          "throttlePct": 90,
+          "bypassRatio": 2,
+          "inletBlockedPct": 0,
+          "turbineJamPct": 0,
+          "turboprop": 0,
+          "flightKmh": 500
+        },
+        "basis": "2 divided by 3.878 rounds to 52 percent. The complement is 48.",
+        "checks": [
+          {
+            "field": "fanPushPct",
+            "eq": 52
+          },
+          {
+            "field": "corePushPct",
+            "eq": 48
+          }
+        ],
+        "accepted": false
+      },
+      {
+        "id": "blocked-hot",
+        "claim": "blocked",
+        "step": 0,
+        "variant": "blocked",
+        "params": {
+          "throttlePct": 85,
+          "bypassRatio": 8,
+          "inletBlockedPct": 30,
+          "turbineJamPct": 0,
+          "turboprop": 0,
+          "flightKmh": 500
+        },
+        "basis": "70% of the air remains. Fuel per kilogram is 24.5 × 0.91 ÷ 0.7 = 31.9 g. Compression of 26 heats the air to 797 K, and NASA's burner equation then gives about 1,919 K. Holding 1,700 K takes 80% of the fuel. The square root of 0.70 × 0.80 is 0.75.",
+        "checks": [
+          {
+            "field": "airflowPct",
+            "eq": 70
+          },
+          {
+            "field": "fuelPerAirG",
+            "eq": 31.9
+          },
+          {
+            "field": "gasUncutK",
+            "min": 1915,
+            "max": 1923
+          },
+          {
+            "field": "fuelFlowPct",
+            "eq": 80
+          },
+          {
+            "field": "pushPct",
+            "eq": 75
+          }
+        ]
+      },
+      {
+        "id": "blocked-mild",
+        "claim": "blocked",
+        "step": 0,
+        "variant": "blocked",
+        "params": {
+          "throttlePct": 85,
+          "bypassRatio": 8,
+          "inletBlockedPct": 10,
+          "turbineJamPct": 0,
+          "turboprop": 0,
+          "flightKmh": 500
+        },
+        "basis": "90% of the air gives 24.8 g of fuel per kilogram and about 1,675 K, which is under the limit. The fuel stays at 100%, and the square root of 0.9 is 0.95.",
+        "checks": [
+          {
+            "field": "gasUncutK",
+            "min": 1671,
+            "max": 1679
+          },
+          {
+            "field": "fuelFlowPct",
+            "eq": 100
+          },
+          {
+            "field": "pushPct",
+            "eq": 95
+          }
+        ]
+      },
+      {
+        "id": "stopped-turbine",
+        "claim": "stopped",
+        "step": 5,
+        "variant": "stopped",
+        "params": {
+          "throttlePct": 85,
+          "bypassRatio": 8,
+          "inletBlockedPct": 0,
+          "turbineJamPct": 100,
+          "turboprop": 0,
+          "flightKmh": 500
+        },
+        "basis": "One shaft links the rotors. At zero speed it moves no air, compresses by a factor of 1 and leaves no push.",
+        "checks": [
+          {
+            "field": "airflowPct",
+            "eq": 0
+          },
+          {
+            "field": "squeezeFactor",
+            "eq": 1
+          },
+          {
+            "field": "pushPct",
+            "eq": 0
+          }
+        ]
+      },
+      {
+        "id": "half-speed",
+        "claim": "stopped",
+        "step": 5,
+        "variant": "stopped",
+        "params": {
+          "throttlePct": 85,
+          "bypassRatio": 8,
+          "inletBlockedPct": 0,
+          "turbineJamPct": 50,
+          "turboprop": 0,
+          "flightKmh": 500
+        },
+        "basis": "Half speed moves half the air. Push follows the square of speed, so a quarter is left.",
+        "checks": [
+          {
+            "field": "airflowPct",
+            "eq": 50
+          },
+          {
+            "field": "pushPct",
+            "eq": 25
+          }
+        ]
+      },
+      {
+        "id": "turboprop-500",
+        "claim": "same-push",
+        "step": 0,
+        "variant": "turboprop",
+        "params": {
+          "throttlePct": 85,
+          "bypassRatio": 8,
+          "inletBlockedPct": 0,
+          "turbineJamPct": 0,
+          "turboprop": 1,
+          "flightKmh": 500
+        },
+        "basis": "Thrust = ½ρA(Ve² − V0²) and air flow = ρA(V0 + Ve)/2, worked out by hand for each diameter.",
+        "checks": [
+          {
+            "field": "fanAirKgS",
+            "eq": 142
+          },
+          {
+            "field": "propAirKgS",
+            "eq": 1020
+          },
+          {
+            "field": "fanGainKmh",
+            "eq": 304
+          },
+          {
+            "field": "propGainKmh",
+            "eq": 42
+          },
+          {
+            "field": "fanUsefulPct",
+            "eq": 77
+          },
+          {
+            "field": "propUsefulPct",
+            "eq": 96
+          },
+          {
+            "field": "propTipPct",
+            "eq": 90
+          }
+        ]
+      },
+      {
+        "id": "turboprop-700",
+        "claim": "propeller-limit",
+        "step": 0,
+        "variant": "turboprop",
+        "params": {
+          "throttlePct": 85,
+          "bypassRatio": 8,
+          "inletBlockedPct": 0,
+          "turbineJamPct": 0,
+          "turboprop": 1,
+          "flightKmh": 700
+        },
+        "basis": "Tip speed is √(880² + 700²) = 1,124 km/h, the speed of sound used here.",
+        "checks": [
+          {
+            "field": "propTipPct",
+            "eq": 100
+          }
+        ]
+      },
+      {
+        "id": "propeller-mass",
+        "claim": "propeller-air",
+        "step": 0,
+        "variant": "turboprop",
+        "params": {
+          "throttlePct": 85,
+          "bypassRatio": 8,
+          "inletBlockedPct": 0,
+          "turbineJamPct": 0,
+          "turboprop": 1,
+          "flightKmh": 500
+        },
+        "basis": "12,000 N ÷ 1,020 kg/s is 11.8 m/s, or 42 km/h. 12,000 N ÷ 142 kg/s is 84.5 m/s, or 304 km/h.",
+        "checks": [
+          {
+            "field": "fanAirKgS",
+            "eq": 142
+          },
+          {
+            "field": "propAirKgS",
+            "eq": 1020
+          },
+          {
+            "field": "propGainKmh",
+            "eq": 42
+          }
+        ]
+      },
+      {
+        "id": "propeller-average",
+        "claim": "propeller-theory",
+        "step": 0,
+        "variant": "turboprop",
+        "params": {
+          "throttlePct": 85,
+          "bypassRatio": 8,
+          "inletBlockedPct": 0,
+          "turbineJamPct": 0,
+          "turboprop": 1,
+          "flightKmh": 500
+        },
+        "basis": "Air flow = ρA × the average of 138.9 m/s and the leaving speed.",
+        "checks": [
+          {
+            "field": "fanAirKgS",
+            "eq": 142
+          },
+          {
+            "field": "propAirKgS",
+            "eq": 1020
+          }
+        ]
+      }
+    ]
+  },
+  "claims": [
+    {
+      "id": "streams",
+      "kind": "sourced",
+      "steps": [
+        0,
+        1,
+        2
+      ],
+      "sources": [
+        "nasa"
+      ],
+      "text": "The bypass ratio compares mass flow around the core with mass flow through it.",
+      "basis": "The fan sends some air around the core. The diagram separates the streams to show their different paths.",
+      "passages": {
+        "nasa": "air that goes around the engine to the air that goes through the core"
+      }
+    },
+    {
+      "id": "airliner",
+      "kind": "simulated",
+      "steps": [
+        3
+      ],
+      "when": "preset",
+      "variant": "airliner",
+      "text": "At the airliner preset the fan contributes 80% of the model’s thrust.",
+      "basis": "With bypass ratio b, the model rounds 100b / (b + 1.86 + 0.018(b − 1)) to a percentage. This is an illustrative fit.",
+      "checks": [
+        {
+          "field": "bypassRatio",
+          "eq": 8
+        },
+        {
+          "field": "fanPushPct",
+          "eq": 80
+        }
+      ]
+    },
+    {
+      "id": "core",
+      "kind": "sourced",
+      "steps": [
+        4,
+        5
+      ],
+      "sources": [
+        "nasa",
+        "turbine"
+      ],
+      "text": "The compressor raises air pressure. Turbines extract power from the hot gas to drive the compressor and fan.",
+      "basis": "The shafts transfer power between rotating components. The model uses an illustrative compression factor of 30 at full throttle.",
+      "passages": {
+        "nasa": "The fan and fan turbine",
+        "turbine": "energy extracted by the turbine to turn the compressor"
+      }
+    },
+    {
+      "id": "core-share",
+      "kind": "simulated",
+      "steps": [
+        6
+      ],
+      "when": "success",
+      "text": "At 1:1 bypass and at least 90% throttle, the model assigns 65% of thrust to the core.",
+      "basis": "The 1:1 preset needs at least 90% throttle for this exercise. Core share is 100% minus rounded fan share. Throttle changes the modeled total, while bypass ratio determines the split.",
+      "checks": [
+        {
+          "field": "bypassRatio",
+          "eq": 1
+        },
+        {
+          "field": "throttlePct",
+          "min": 90
+        },
+        {
+          "field": "corePushPct",
+          "eq": 65
+        }
+      ]
+    },
+    {
+      "id": "compress",
+      "kind": "sourced",
+      "steps": [
+        4
+      ],
+      "text": "The compressor raises the air pressure.",
+      "basis": "The model’s full-throttle multiplier is an illustration.",
+      "sources": [
+        "turbine"
+      ],
+      "passages": {
+        "turbine": "air is at a much higher pressure than free stream"
+      }
+    },
+    {
+      "id": "drawing",
+      "kind": "illustrative",
+      "steps": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "text": "The cutaway simplifies the flow paths and component shapes.",
+      "basis": "Blade count, blade shapes and combustor layout are drawing choices."
+    },
+    {
+      "id": "burner-limit",
+      "kind": "sourced",
+      "steps": [
+        4
+      ],
+      "sources": [
+        "burner"
+      ],
+      "text": "More fuel for each kilogram of air makes the gas hotter, up to a limit set by the turbine material.",
+      "basis": "The blocked intake case uses this NASA energy balance with typical values.",
+      "passages": {
+        "burner": "there is a maximum burner exit temperature Tt4 which is determined by material limits"
+      }
+    },
+    {
+      "id": "uneven-air",
+      "kind": "sourced",
+      "steps": [
+        4
+      ],
+      "sources": [
+        "inlet-test"
+      ],
+      "text": "In a NACA test with one of two intake ducts partly blocked, the engine lost thrust and the starved side of the compressor reached stall at high altitude.",
+      "basis": "The model leaves stall out, so a real engine can lose more push than it shows.",
+      "passages": {
+        "inlet-test": "resulted from the blocked portion of the compressor encountering"
+      }
+    },
+    {
+      "id": "blocked",
+      "kind": "simulated",
+      "steps": [
+        0
+      ],
+      "when": "preset",
+      "variant": "blocked",
+      "text": "With 30% of the intake blocked at 85% throttle, the model keeps 75% of the push.",
+      "basis": "The control cuts fuel to 80% to hold the turbine at 1,700 K. Push follows the square root of air flow times fuel flow, which assumes the same share of fuel energy reaches the air.",
+      "checks": [
+        {
+          "field": "inletBlockedPct",
+          "eq": 30
+        },
+        {
+          "field": "fuelFlowPct",
+          "eq": 80
+        },
+        {
+          "field": "pushPct",
+          "eq": 75
+        }
+      ]
+    },
+    {
+      "id": "stopped",
+      "kind": "simulated",
+      "steps": [
+        5
+      ],
+      "text": "If the turbine jams, the compressor and fan slow with it. At a standstill the model has no air flow and no push.",
+      "basis": "The model joins every rotor with one shaft. Air flow follows shaft speed and push follows its square, as in the fan laws.",
+      "checks": [
+        {
+          "field": "turbineJamPct",
+          "eq": 100
+        },
+        {
+          "field": "airflowPct",
+          "eq": 0
+        },
+        {
+          "field": "pushPct",
+          "eq": 0
+        }
+      ],
+      "when": "preset",
+      "variant": "stopped"
+    },
+    {
+      "id": "propeller-air",
+      "kind": "sourced",
+      "steps": [
+        0
+      ],
+      "when": "preset",
+      "variant": "turboprop",
+      "sources": [
+        "turboprop"
+      ],
+      "text": "A propeller pushes by moving a large mass of air through a small change in speed.",
+      "basis": "The comparison gives both engines the same push, so the larger disk needs the smaller change in speed.",
+      "passages": {
+        "turboprop": "propeller engines develop thrust by moving a large mass of air through a small change in velocity"
+      },
+      "checks": [
+        {
+          "field": "propAirKgS",
+          "eq": 1020
+        },
+        {
+          "field": "fanAirKgS",
+          "eq": 142
+        },
+        {
+          "field": "propGainKmh",
+          "eq": 42
+        }
+      ]
+    },
+    {
+      "id": "propeller-limit",
+      "kind": "sourced",
+      "steps": [
+        0
+      ],
+      "when": "preset",
+      "variant": "turboprop",
+      "sources": [
+        "fast-propellers",
+        "nasa"
+      ],
+      "text": "Older propellers lost efficiency quickly above about Mach 0.6. A fan enclosed by its inlet works well at higher speeds.",
+      "basis": "The table stops giving the propeller’s useful power once its tips pass 98% of the speed of sound, at about 660 km/h or Mach 0.59 here.",
+      "passages": {
+        "fast-propellers": "the old turboprops were fuel efficient up to airspeeds of slightly over Mach 0.6",
+        "nasa": "the fan is enclosed by the inlet and is composed of many blades, it can operate efficiently at higher speeds than a simple propeller"
+      },
+      "checks": [
+        {
+          "field": "propTipPct",
+          "min": 90
+        }
+      ]
+    },
+    {
+      "id": "propeller-theory",
+      "kind": "sourced",
+      "steps": [
+        0
+      ],
+      "when": "preset",
+      "variant": "turboprop",
+      "sources": [
+        "propeller"
+      ],
+      "text": "The air passes the blades at the average of its speeds before and after.",
+      "basis": "This sets how much air each engine moves for the same push.",
+      "passages": {
+        "propeller": "The airspeed through the propeller disk is simply the average of the free stream and exit velocities"
+      },
+      "checks": [
+        {
+          "field": "propAirKgS",
+          "eq": 1020
+        },
+        {
+          "field": "fanAirKgS",
+          "eq": 142
+        }
+      ]
+    },
+    {
+      "id": "same-push",
+      "kind": "simulated",
+      "steps": [
+        0
+      ],
+      "when": "preset",
+      "variant": "turboprop",
+      "text": "At 500 km/h and the same 12 kN push, the model gives the propeller 96% useful power and the fan 77%.",
+      "basis": "Both use NASA’s simple momentum theory with air of 0.59 kg/m³. Real engines lose more. The diameters, push and tip speed are typical values chosen for the comparison.",
+      "checks": [
+        {
+          "field": "flightKmh",
+          "eq": 500
+        },
+        {
+          "field": "propUsefulPct",
+          "eq": 96
+        },
+        {
+          "field": "fanUsefulPct",
+          "eq": 77
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,3150 @@
+{
+  "schema": "visualize.spec/1",
+  "schemaVersion": "1.0",
+  "id": "inflation",
+  "title": "How Money Shrinks While Nobody Touches It",
+  "about": "Watch a jar of coins buy less bread every year, and find out why.",
+  "intent": "explain",
+  "domain": "general",
+  "engine": "A",
+  "mode": "interactive",
+  "requiredCapabilities": [
+    "expressions-v1",
+    "visual-plan-v1",
+    "custom-scene-v1",
+    "what-ifs-v1",
+    "comparisons-v1",
+    "depths-v1",
+    "session-v1",
+    "evidence-v2"
+  ],
+  "mechanism": {
+    "source": "new money",
+    "path": "more coins for the same bread",
+    "effect": "higher prices",
+    "control": "how fast money grows"
+  },
+  "visual": {
+    "shortTitle": "Inflation",
+    "question": "Why does the same money buy less every year?",
+    "view": "scene",
+    "strategy": "literal",
+    "why": "Coins stand beside the loaves they buy, so the price is something you can count, and a jar shows what it does to savings.",
+    "alternatives": [
+      {
+        "strategy": "mathematical",
+        "reason": "A price curve shows the rise but not where it comes from."
+      }
+    ],
+    "scene": {
+      "cameras": [
+        "hero",
+        "versus"
+      ],
+      "reads": [
+        "growth",
+        "years",
+        "calm",
+        "priceNow",
+        "breadPct",
+        "breadTimes",
+        "savedCoins",
+        "buys",
+        "payCoins",
+        "more",
+        "faster",
+        "bank",
+        "pay"
+      ]
+    },
+    "experiment": {
+      "control": "years",
+      "observe": "buys"
+    }
+  },
+  "entities": [
+    {
+      "id": "stall",
+      "kind": "stage",
+      "label": "The stall",
+      "description": "The bread this small town bakes in a year. Every loaf is sold.",
+      "props": {
+        "metric": "breadTimes"
+      }
+    },
+    {
+      "id": "price",
+      "kind": "stage",
+      "label": "The price",
+      "description": "The coins beside a loaf are what it costs.",
+      "props": {
+        "metric": "priceNow"
+      }
+    },
+    {
+      "id": "money",
+      "kind": "stage",
+      "label": "Money going around",
+      "description": "Coins on their way to the stall, again and again.",
+      "props": {
+        "metric": "speed"
+      }
+    },
+    {
+      "id": "jar",
+      "kind": "stage",
+      "label": "The jar",
+      "description": "20 coins that somebody saved and never touched.",
+      "props": {
+        "metric": "savedCoins"
+      }
+    },
+    {
+      "id": "tray",
+      "kind": "stage",
+      "label": "What the jar buys",
+      "description": "The loaves the saved coins can buy today. A grey shape is a loaf they no longer buy.",
+      "props": {
+        "metric": "buys"
+      }
+    },
+    {
+      "id": "years",
+      "kind": "stage",
+      "label": "The price, year by year",
+      "description": "One bar for each year. The orange bar is today, and blue bars are years with half the rate.",
+      "props": {
+        "metric": "inflationPct"
+      }
+    },
+    {
+      "id": "pay",
+      "kind": "stage",
+      "label": "Pay that keeps up",
+      "description": "A year's pay that grows as fast as the price of bread.",
+      "props": {
+        "metric": "payCoins"
+      }
+    }
+  ],
+  "relationships": [
+    {
+      "from": "money",
+      "to": "price",
+      "kind": "drives",
+      "label": "raises"
+    },
+    {
+      "from": "stall",
+      "to": "price",
+      "kind": "drives",
+      "label": "lowers"
+    },
+    {
+      "from": "price",
+      "to": "years",
+      "kind": "flows-to",
+      "label": "is recorded in"
+    },
+    {
+      "from": "price",
+      "to": "tray",
+      "kind": "drives",
+      "label": "shrinks"
+    },
+    {
+      "from": "jar",
+      "to": "tray",
+      "kind": "flows-to",
+      "label": "pays for"
+    },
+    {
+      "from": "price",
+      "to": "pay",
+      "kind": "drives",
+      "label": "raises"
+    }
+  ],
+  "parameters": [
+    {
+      "id": "growth",
+      "label": "More money each year",
+      "min": 1,
+      "max": 8,
+      "step": 1,
+      "default": 3,
+      "unit": "%"
+    },
+    {
+      "id": "years",
+      "label": "Years that pass",
+      "min": 0,
+      "max": 30,
+      "step": 1,
+      "default": 24,
+      "unit": ""
+    },
+    {
+      "id": "calm",
+      "label": "Growth halves after year 12",
+      "min": 0,
+      "max": 1,
+      "step": 1,
+      "default": 0,
+      "unit": "",
+      "slider": false
+    },
+    {
+      "id": "more",
+      "label": "More bread as well",
+      "min": 0,
+      "max": 1,
+      "step": 1,
+      "default": 0,
+      "unit": "",
+      "slider": false
+    },
+    {
+      "id": "faster",
+      "label": "Money is spent faster",
+      "min": 0,
+      "max": 1,
+      "step": 1,
+      "default": 0,
+      "unit": "",
+      "slider": false
+    },
+    {
+      "id": "bank",
+      "label": "Savings earn interest",
+      "min": 0,
+      "max": 1,
+      "step": 1,
+      "default": 0,
+      "unit": "",
+      "slider": false
+    },
+    {
+      "id": "pay",
+      "label": "Show pay that keeps up",
+      "min": 0,
+      "max": 1,
+      "step": 1,
+      "default": 0,
+      "unit": "",
+      "slider": false
+    }
+  ],
+  "model": {
+    "id": "economics/inflation-teaching",
+    "version": "1.0.0",
+    "assumptions": [
+      "The town spends all its money on bread, and sells every loaf.",
+      "The price is the money spent in a year, divided by the loaves sold.",
+      "The savings are too few to change the price."
+    ],
+    "equations": [
+      {
+        "id": "early",
+        "label": "Years at the first rate",
+        "unit": "",
+        "readout": false,
+        "expr": "min(years, turnYear)"
+      },
+      {
+        "id": "late",
+        "label": "Years at the later rate",
+        "unit": "",
+        "readout": false,
+        "expr": "years - early"
+      },
+      {
+        "id": "laterPct",
+        "label": "Later rate of new money",
+        "unit": "%",
+        "readout": false,
+        "expr": "calm > 0 ? growth / 2 : growth"
+      },
+      {
+        "id": "moneyTimes",
+        "label": "Money in town, compared with the start",
+        "unit": "x",
+        "readout": false,
+        "expr": "(1 + growth / 100) ^ early * (1 + laterPct / 100) ^ late"
+      },
+      {
+        "id": "breadPct",
+        "label": "More bread each year",
+        "unit": "%",
+        "readout": false,
+        "expr": "more > 0 ? min(laterPct, 3) : 0"
+      },
+      {
+        "id": "breadTimes",
+        "label": "Bread baked, compared with the start",
+        "unit": "x",
+        "readout": false,
+        "expr": "(1 + breadPct / 100) ^ years"
+      },
+      {
+        "id": "speed",
+        "label": "How often each coin is spent in a year",
+        "unit": "x",
+        "readout": false,
+        "expr": "faster > 0 ? 2 : 1"
+      },
+      {
+        "id": "ratio",
+        "label": "Price, compared with the start",
+        "unit": "x",
+        "readout": false,
+        "expr": "speed * moneyTimes / breadTimes"
+      },
+      {
+        "id": "priceNow",
+        "label": "Coins for a loaf",
+        "unit": "",
+        "expr": "round(ratio * startPrice, 8)",
+        "readout": false
+      },
+      {
+        "id": "priceShown",
+        "label": "Coins for a loaf",
+        "unit": "",
+        "expr": "round(priceNow, 2)"
+      },
+      {
+        "id": "inflationPct",
+        "label": "Inflation this year",
+        "unit": "%",
+        "expr": "round((speed * (1 + (late > 0 ? laterPct : growth) / 100) / (1 + breadPct / 100) - 1) * 100, 1)"
+      },
+      {
+        "id": "bankPct",
+        "label": "Interest each year",
+        "unit": "%",
+        "readout": false,
+        "expr": "bank > 0 ? 1 : 0"
+      },
+      {
+        "id": "savedCoins",
+        "label": "Coins saved",
+        "unit": "",
+        "readout": false,
+        "expr": "startCoins * (1 + bankPct / 100) ^ years"
+      },
+      {
+        "id": "worth",
+        "label": "Loaves the coins are worth",
+        "unit": "",
+        "readout": false,
+        "expr": "savedCoins / priceNow"
+      },
+      {
+        "id": "buys",
+        "label": "Loaves the savings buy",
+        "unit": "",
+        "expr": "floor(worth * 10 + 0.000001) / 10"
+      },
+      {
+        "id": "jarCoins",
+        "label": "Coins in the jar",
+        "unit": "",
+        "readout": false,
+        "expr": "startCoins"
+      },
+      {
+        "id": "jarBuys",
+        "label": "Loaves for the coins in the jar",
+        "unit": "",
+        "readout": false,
+        "expr": "floor(jarCoins / priceNow * 10 + 0.000001) / 10"
+      },
+      {
+        "id": "payCoins",
+        "label": "Pay that keeps up",
+        "unit": "",
+        "readout": false,
+        "expr": "startCoins * priceNow / startPrice"
+      },
+      {
+        "id": "payBuys",
+        "label": "Loaves for that pay",
+        "unit": "",
+        "readout": false,
+        "expr": "floor(payCoins / priceNow * 10 + 0.000001) / 10"
+      }
+    ],
+    "constants": [
+      {
+        "id": "startCoins",
+        "label": "Coins saved at the start",
+        "value": 20,
+        "unit": ""
+      },
+      {
+        "id": "startPrice",
+        "label": "Price at the start",
+        "value": 1,
+        "unit": ""
+      },
+      {
+        "id": "turnYear",
+        "label": "Year in which the rate can change",
+        "value": 12,
+        "unit": ""
+      }
+    ],
+    "provenance": {
+      "kind": "illustrative",
+      "disclosure": "The town is invented. The rule that links money and prices is the quantity theory of money."
+    },
+    "limits": [
+      "Real prices also move with wages, energy and what people expect.",
+      "New money can also lead to more goods, not only to higher prices.",
+      "Real inflation is an average over many goods, and it differs from person to person.",
+      "Loaves are rounded down, because coins that fall just short do not buy the next piece."
+    ]
+  },
+  "variants": [
+    {
+      "name": "rest",
+      "label": "The jar",
+      "defaults": {
+        "more": 0,
+        "faster": 0,
+        "bank": 0,
+        "pay": 0
+      }
+    },
+    {
+      "name": "faster",
+      "label": "Spend faster",
+      "defaults": {
+        "more": 0,
+        "faster": 1,
+        "bank": 0,
+        "pay": 0
+      }
+    },
+    {
+      "name": "more",
+      "label": "More bread",
+      "defaults": {
+        "more": 1,
+        "faster": 0,
+        "bank": 0,
+        "pay": 0
+      }
+    },
+    {
+      "name": "bank",
+      "label": "In a bank",
+      "defaults": {
+        "more": 0,
+        "faster": 0,
+        "bank": 1,
+        "pay": 0
+      }
+    },
+    {
+      "name": "pay",
+      "label": "Pay",
+      "defaults": {
+        "more": 0,
+        "faster": 0,
+        "bank": 0,
+        "pay": 1
+      }
+    }
+  ],
+  "whatIfs": [
+    {
+      "id": "faster",
+      "question": "What if everyone spends faster?",
+      "asks": [
+        "everyone spends faster",
+        "people spend faster",
+        "people spend their money at once",
+        "everybody spends more",
+        "people rush to spend",
+        "people panic",
+        "nobody trusts the money",
+        "money moves faster",
+        "people stop saving"
+      ],
+      "set": {
+        "faster": 1
+      },
+      "variant": "faster",
+      "chain": [
+        {
+          "observe": "speed",
+          "part": "money",
+          "moves": "up",
+          "text": "Every coin comes back to the stall twice as often."
+        },
+        {
+          "observe": "priceNow",
+          "part": "price",
+          "moves": "up",
+          "text": "The same coins now count twice, so a loaf suddenly costs twice as much."
+        },
+        {
+          "observe": "buys",
+          "part": "tray",
+          "moves": "down",
+          "text": "The jar buys half of what it did."
+        }
+      ],
+      "note": "This is how very high inflation feeds itself. Prices rise, so people spend faster, so prices rise again."
+    },
+    {
+      "id": "more",
+      "question": "What if the town bakes more bread too?",
+      "asks": [
+        "the town bakes more bread",
+        "they bake more bread",
+        "there is more bread",
+        "the bakers make more bread",
+        "there are more goods",
+        "the economy grows",
+        "the economy grows too",
+        "they produce more",
+        "we make more things"
+      ],
+      "set": {
+        "more": 1
+      },
+      "variant": "more",
+      "chain": [
+        {
+          "observe": "breadTimes",
+          "part": "stall",
+          "moves": "up",
+          "text": "The bakers bake more every year, by up to 3 percent.",
+          "still": "No time has passed, so there is no extra bread yet."
+        },
+        {
+          "observe": "priceNow",
+          "part": "price",
+          "moves": "down",
+          "text": "The new coins now have new loaves to buy, so there are fewer coins for each one.",
+          "still": "So a loaf costs the same."
+        },
+        {
+          "observe": "buys",
+          "part": "tray",
+          "moves": "up",
+          "text": "The jar buys more than it would have.",
+          "still": "And the jar buys the same."
+        }
+      ],
+      "note": "New money raises prices only when it grows faster than the things it can buy."
+    },
+    {
+      "id": "bank",
+      "question": "What if I put the coins in a bank?",
+      "asks": [
+        "i put the coins in a bank",
+        "i put the money in a bank",
+        "i put it in the bank",
+        "the coins are in a bank",
+        "the savings earn interest",
+        "i get interest",
+        "i open a savings account",
+        "i save it in a bank",
+        "the bank pays interest"
+      ],
+      "set": {
+        "bank": 1
+      },
+      "variant": "bank",
+      "chain": [
+        {
+          "observe": "savedCoins",
+          "part": "jar",
+          "moves": "up",
+          "text": "The bank adds 1 percent every year, so there are more coins.",
+          "still": "No time has passed, so there is no interest yet."
+        },
+        {
+          "observe": "buys",
+          "part": "tray",
+          "moves": "up",
+          "text": "They buy more bread than the coins in a jar would.",
+          "still": "So they buy the same as before."
+        }
+      ],
+      "note": "Interest only keeps your savings whole if it is as high as inflation. Real banks pay more or less than this one."
+    }
+  ],
+  "comparisons": [
+    {
+      "id": "keepup",
+      "question": "Does everybody lose?",
+      "asks": [
+        "does everybody lose",
+        "does everyone lose",
+        "who loses from inflation",
+        "who wins from inflation",
+        "what about my pay",
+        "what about wages",
+        "do wages rise too",
+        "compare savings with pay",
+        "compare the jar with pay",
+        "is inflation bad for everyone"
+      ],
+      "set": {
+        "pay": 1
+      },
+      "variant": "pay",
+      "camera": "versus",
+      "callouts": [
+        {
+          "target": "jar",
+          "label": "Never grows"
+        },
+        {
+          "target": "pay",
+          "label": "Grows with prices"
+        }
+      ],
+      "a": "Coins in a jar",
+      "b": "Pay that keeps up",
+      "rows": [
+        {
+          "label": "Coins today",
+          "a": "jarCoins",
+          "b": "payCoins",
+          "wins": "b",
+          "better": "high",
+          "holds": "payCoins > jarCoins",
+          "none": "the same",
+          "text": "Pay can be raised every year. The jar stays as it was."
+        },
+        {
+          "label": "Loaves they buy",
+          "a": "jarBuys",
+          "b": "payBuys",
+          "wins": "b",
+          "better": "high",
+          "holds": "payBuys > jarBuys",
+          "none": "the same",
+          "text": "Pay that grows with prices buys the same as before."
+        }
+      ],
+      "verdicts": [
+        {
+          "when": "payBuys > jarBuys",
+          "text": "Inflation takes most from money that lies still. Pay that keeps up loses nothing, but not everybody's pay does."
+        },
+        {
+          "text": "Prices have not risen here, so nobody has lost anything."
+        }
+      ],
+      "note": "Both started with 20 coins. In real life, pay can rise later than prices, or not at all."
+    }
+  ],
+  "learningLoop": {
+    "observe": "The jar has just been filled. A loaf costs 1 coin, so 20 coins buy 20 loaves.",
+    "predict": "Prices now rise by 3 percent a year. Decide what the jar buys after 24 years, before you see it.",
+    "predictChoice": {
+      "prompt": "Prices rise by 3 percent a year. What do 20 coins buy after 24 years?",
+      "options": [
+        "About 19 loaves",
+        "About 15 loaves",
+        "About 10 loaves"
+      ],
+      "correctIndex": 2,
+      "whyNot": [
+        "That is right after a year or two. But each rise comes on top of the last one.",
+        "That is where you are after about 10 years. The rise goes on.",
+        null
+      ],
+      "explanation": "After 24 years at 3 percent, a loaf costs twice as much. So the same coins buy half as much."
+    },
+    "manipulate": "Set More money each year to 6 in Tune, then to 1. Watch the shelf and the bars.",
+    "discover": "At 6 percent, the jar buys fewer than 5 loaves after 24 years. At 1 percent, it still buys more than 15.",
+    "explain": "Prices grow by a share of what they already are. That is why a small difference in the rate becomes a large one over the years.",
+    "test": "Let the jar buy at least 15 loaves after 20 years or more. Use the sliders in Tune, or ask a question.",
+    "transfer": "The town's newspaper says that inflation has fallen from 6 to 3 percent.",
+    "transferChoice": {
+      "prompt": "Inflation has fallen from 6 to 3 percent. What does the price of bread do?",
+      "options": [
+        "It falls",
+        "It stays where it is",
+        "It still rises, but more slowly"
+      ],
+      "correctIndex": 2,
+      "whyNot": [
+        "Only the speed of the rise has fallen. For lower prices, inflation would have to be below zero.",
+        "That would be inflation of zero. It is still 3 percent.",
+        null
+      ],
+      "explanation": "Inflation tells you how fast prices rise. Even at 3 percent, bread costs more every year."
+    }
+  },
+  "learningChecks": {
+    "version": 1,
+    "stages": {
+      "observe": "start",
+      "predict": "later",
+      "manipulate": "fast",
+      "discover": "fast-again",
+      "explain": "fast-again",
+      "test": "solved",
+      "transfer": "news"
+    },
+    "scenarios": [
+      {
+        "id": "start",
+        "step": "Where a price comes from",
+        "preset": "rest",
+        "checks": [
+          {
+            "field": "priceNow",
+            "eq": 1,
+            "unit": ""
+          },
+          {
+            "field": "buys",
+            "eq": 20,
+            "unit": ""
+          }
+        ]
+      },
+      {
+        "id": "later",
+        "step": "Where a price comes from",
+        "preset": "rest",
+        "before": "start",
+        "params": {
+          "growth": 3,
+          "years": 24,
+          "calm": 0
+        },
+        "checks": [
+          {
+            "field": "buys",
+            "eq": 9.8,
+            "unit": ""
+          }
+        ],
+        "choiceChecks": [
+          "buys > 18",
+          "buys > 13 && buys < 17",
+          "buys < 11"
+        ]
+      },
+      {
+        "id": "fast",
+        "step": "Where a price comes from",
+        "preset": "rest",
+        "params": {
+          "growth": 6,
+          "years": 24,
+          "calm": 0
+        },
+        "checks": [
+          {
+            "field": "buys",
+            "eq": 4.9,
+            "unit": ""
+          }
+        ]
+      },
+      {
+        "id": "fast-again",
+        "step": "Where a price comes from",
+        "preset": "rest",
+        "params": {
+          "growth": 6,
+          "years": 24,
+          "calm": 0
+        },
+        "checks": [
+          {
+            "field": "buys",
+            "eq": 4.9,
+            "unit": ""
+          }
+        ]
+      },
+      {
+        "id": "solved",
+        "step": "Save the savings",
+        "preset": "rest",
+        "params": {
+          "growth": 1,
+          "years": 24,
+          "calm": 0
+        },
+        "checks": [
+          {
+            "field": "buys",
+            "eq": 15.7,
+            "unit": ""
+          }
+        ],
+        "accepted": true
+      },
+      {
+        "id": "solved-too",
+        "step": "Save the savings",
+        "preset": "more",
+        "params": {
+          "growth": 3,
+          "years": 24,
+          "calm": 0
+        },
+        "checks": [
+          {
+            "field": "buys",
+            "eq": 20,
+            "unit": ""
+          }
+        ],
+        "accepted": true
+      },
+      {
+        "id": "unsolved",
+        "step": "Save the savings",
+        "preset": "rest",
+        "params": {
+          "growth": 6,
+          "years": 24,
+          "calm": 0
+        },
+        "checks": [
+          {
+            "field": "buys",
+            "eq": 4.9,
+            "unit": ""
+          }
+        ],
+        "accepted": false
+      },
+      {
+        "id": "before-news",
+        "step": "Lower inflation is not lower prices",
+        "preset": "rest",
+        "params": {
+          "growth": 6,
+          "years": 12,
+          "calm": 1
+        },
+        "checks": [
+          {
+            "field": "buys",
+            "eq": 9.9,
+            "unit": ""
+          }
+        ]
+      },
+      {
+        "id": "news",
+        "step": "Lower inflation is not lower prices",
+        "preset": "rest",
+        "before": "before-news",
+        "params": {
+          "growth": 6,
+          "years": 24,
+          "calm": 1
+        },
+        "checks": [
+          {
+            "field": "buys",
+            "eq": 6.9,
+            "unit": ""
+          },
+          {
+            "field": "inflationPct",
+            "eq": 3,
+            "unit": "%"
+          }
+        ],
+        "choiceChecks": [
+          "priceNow < 2.01",
+          "priceNow == 2.01",
+          "priceNow > 2.01"
+        ]
+      }
+    ]
+  },
+  "depths": [
+    {
+      "id": "twelve",
+      "label": "Age 12",
+      "asks": [
+        "explain it like i am twelve",
+        "explain it like i m twelve",
+        "explain it like i m 12",
+        "explain it like i am 12",
+        "explain it to a twelve year old",
+        "explain it simply",
+        "explain it more simply",
+        "make it simpler",
+        "simpler",
+        "explain it to a kid",
+        "explain it like i m a kid",
+        "explain it like i m five",
+        "explain it like i m ten"
+      ],
+      "avoid": [
+        "purchasing power",
+        "money supply",
+        "velocity",
+        "monetary",
+        "nominal",
+        "deflation",
+        "compound",
+        "exponential",
+        "real terms",
+        "index",
+        "GDP",
+        "percentage point"
+      ],
+      "sentenceWords": 16,
+      "units": [
+        "%",
+        "x",
+        ""
+      ],
+      "labels": {
+        "growth": "More money each year",
+        "years": "Years that pass",
+        "rest": "The jar",
+        "faster": "Spend faster",
+        "more": "More bread",
+        "bank": "In a bank",
+        "pay": "Pay",
+        "priceNow": "Coins for a loaf",
+        "inflationPct": "Inflation this year",
+        "buys": "Loaves the savings buy",
+        "speed": "Times each coin is spent",
+        "breadTimes": "Bread baked",
+        "savedCoins": "Coins saved",
+        "priceShown": "Coins for a loaf"
+      },
+      "parts": {
+        "stall": {
+          "label": "The stall",
+          "description": "The bread this small town bakes in a year. All of it is sold."
+        },
+        "price": {
+          "label": "The price",
+          "description": "The coins next to a loaf are what it costs."
+        },
+        "money": {
+          "label": "Money going around",
+          "description": "Coins on their way to the stall, again and again."
+        },
+        "jar": {
+          "label": "The jar",
+          "description": "20 coins that somebody saved and never touched."
+        },
+        "tray": {
+          "label": "What the jar buys",
+          "description": "The bread you can buy with the saved coins. Grey means you can't buy it any more."
+        },
+        "years": {
+          "label": "The price, year by year",
+          "description": "One bar for each year. The orange bar is today. In blue years, prices rise more slowly."
+        },
+        "pay": {
+          "label": "Pay that keeps up",
+          "description": "Pay for a year. It grows as fast as the price of bread."
+        }
+      },
+      "answers": {
+        "faster": {
+          "question": "What if everyone spends faster?",
+          "chain": [
+            {
+              "text": "Every coin comes back to the stall twice as often."
+            },
+            {
+              "text": "It works as if there were twice as many coins. So a loaf suddenly costs twice as much."
+            },
+            {
+              "text": "The jar buys half of what it did."
+            }
+          ],
+          "note": "Very high inflation can feed itself like this. Prices go up, so people hurry, so prices go up again."
+        },
+        "more": {
+          "question": "What if the town bakes more bread too?",
+          "chain": [
+            {
+              "text": "The bakers bake more every year, by up to 3 percent.",
+              "still": "No time has passed, so there is no extra bread yet."
+            },
+            {
+              "text": "The new coins now have new loaves to buy. So each loaf gets fewer coins.",
+              "still": "So a loaf costs the same."
+            },
+            {
+              "text": "The jar buys more than it would have.",
+              "still": "And the jar buys the same."
+            }
+          ],
+          "note": "New money only makes prices rise if it grows faster than the things you can buy."
+        },
+        "bank": {
+          "question": "What if I put the coins in a bank?",
+          "chain": [
+            {
+              "text": "The bank adds 1 percent every year. So there are more coins.",
+              "still": "No time has passed, so the bank has added nothing yet."
+            },
+            {
+              "text": "They buy more bread than the coins in a jar would.",
+              "still": "So they buy the same as before."
+            }
+          ],
+          "note": "This only keeps your savings whole if the bank adds as much as prices rise."
+        },
+        "keepup": {
+          "question": "Does everybody lose?",
+          "a": "Coins in a jar",
+          "b": "Pay that keeps up",
+          "callouts": [
+            "Never grows",
+            "Grows with prices"
+          ],
+          "rows": [
+            {
+              "label": "Coins today",
+              "text": "Pay can go up every year. The jar stays as it was.",
+              "none": "the same"
+            },
+            {
+              "label": "Loaves they buy",
+              "text": "Pay that grows with prices buys the same as before.",
+              "none": "the same"
+            }
+          ],
+          "verdicts": [
+            "Inflation takes most from money that lies still. Pay that keeps up loses nothing. But not everybody's pay does.",
+            "Prices have not gone up here, so nobody has lost anything."
+          ],
+          "note": "Both started with 20 coins. In real life, pay can go up later than prices, or not at all."
+        }
+      },
+      "guide": {
+        "observe": "The jar is new. A loaf costs 1 coin, so 20 coins buy 20 loaves.",
+        "predict": "Now prices go up by 3 percent every year. What will the jar buy after 24 years?",
+        "predictChoice": {
+          "prompt": "Prices go up by 3 percent a year. What do 20 coins buy after 24 years?",
+          "options": [
+            "About 19 loaves",
+            "About 15 loaves",
+            "About 10 loaves"
+          ],
+          "whyNot": [
+            "That is right after a year or two. But each rise comes on top of the last one.",
+            "That is where you are after about 10 years. But it goes on.",
+            null
+          ],
+          "explanation": "After 24 years, a loaf costs twice as much. So the same coins buy half as much."
+        },
+        "manipulate": "Set More money each year to 6 in Tune, then to 1. Watch the shelf and the bars.",
+        "discover": "At 6 percent, the jar buys fewer than 5 loaves after 24 years. At 1 percent, it still buys more than 15.",
+        "explain": "Each year adds a bit to a price that is already higher. So a small difference grows large over the years.",
+        "test": "Let the jar buy at least 15 loaves after 20 years or more. Use the sliders in Tune, or ask a question.",
+        "transfer": "The town's newspaper says that inflation has fallen from 6 to 3 percent.",
+        "transferChoice": {
+          "prompt": "Inflation has fallen from 6 to 3 percent. What does the price of bread do?",
+          "options": [
+            "It falls",
+            "It stays where it is",
+            "It still rises, but more slowly"
+          ],
+          "whyNot": [
+            "Only the speed has fallen. Bread still costs more each year.",
+            "That would be inflation of zero. It is still 3 percent.",
+            null
+          ],
+          "explanation": "Inflation tells you how fast prices go up. At 3 percent, bread still costs more every year."
+        }
+      },
+      "steps": [
+        {
+          "tab": "The jar",
+          "title": "The same coins, less bread",
+          "narration": "This jar holds 20 coins. Nobody has touched it for 24 years. When it was new, it could buy 20 loaves of bread. Today it buys fewer than 10. What happened?",
+          "callouts": [
+            "Put aside",
+            "What it buys"
+          ],
+          "cues": [
+            {
+              "say": "This jar",
+              "part": "jar"
+            },
+            {
+              "say": "20 loaves",
+              "part": "tray"
+            },
+            {
+              "say": "fewer than 10",
+              "part": "tray"
+            }
+          ]
+        },
+        {
+          "tab": "Price",
+          "title": "Where a price comes from",
+          "narration": "Think of a small town that spends its money on bread. The coins are shared out over the loaves. At the start there is one coin for every loaf. So a loaf costs one coin.",
+          "callouts": [
+            "Coins per loaf",
+            "Money going around"
+          ],
+          "cues": [
+            {
+              "say": "a small town",
+              "part": "stall"
+            },
+            {
+              "say": "The coins are shared out",
+              "part": "money"
+            },
+            {
+              "say": "one coin for every loaf",
+              "part": "price"
+            }
+          ]
+        },
+        {
+          "tab": "More money",
+          "title": "More coins, the same bread",
+          "narration": "Now the town gets more coins every year. But the bakers bake as much bread as before. More coins for the same loaves means that every loaf costs more. This is called inflation.",
+          "callouts": [
+            "New coins",
+            "Coins per loaf"
+          ],
+          "cues": [
+            {
+              "say": "Now the town",
+              "set": {
+                "years": 0
+              }
+            },
+            {
+              "say": "more coins every year",
+              "set": {
+                "years": 12
+              }
+            },
+            {
+              "say": "the same loaves",
+              "set": {
+                "years": 24
+              }
+            },
+            {
+              "say": "every loaf costs more",
+              "part": "price"
+            },
+            {
+              "say": "inflation",
+              "part": "years"
+            }
+          ]
+        },
+        {
+          "tab": "Adds up",
+          "title": "Small steps add up",
+          "narration": "3 percent a year is so little that you hardly notice. But each rise comes on top of the last one. After 24 years the price has doubled. The jar buys only half as much.",
+          "callouts": [
+            "Year by year",
+            "What the jar buys"
+          ],
+          "cues": [
+            {
+              "say": "3 percent a year",
+              "set": {
+                "years": 4
+              }
+            },
+            {
+              "say": "each rise",
+              "part": "years"
+            },
+            {
+              "say": "After 24 years",
+              "set": {
+                "years": 24
+              }
+            },
+            {
+              "say": "only half as much",
+              "part": "tray"
+            }
+          ]
+        },
+        {
+          "tab": "Slower",
+          "title": "Lower inflation is not lower prices",
+          "narration": "Here prices went up by 6 percent a year at first. Then inflation fell to 3 percent. Look at the blue bars. They climb more slowly, but they don't come back down.",
+          "callouts": [
+            "Year by year",
+            "What the jar buys"
+          ],
+          "cues": [
+            {
+              "say": "at first",
+              "set": {
+                "years": 12
+              }
+            },
+            {
+              "say": "inflation fell",
+              "set": {
+                "years": 24
+              }
+            },
+            {
+              "say": "climb more slowly",
+              "part": "years"
+            },
+            {
+              "say": "come back down",
+              "part": "price"
+            }
+          ]
+        },
+        {
+          "tab": "The goal",
+          "title": "Why not zero?",
+          "narration": "A central bank looks after a country's money. In rich countries, most of them aim for about 2 percent a year. That is steady enough to plan. But after 24 years, the jar still buys fewer than 13 loaves.",
+          "callouts": [
+            "Year by year",
+            "What the jar buys"
+          ],
+          "cues": [
+            {
+              "say": "A central bank",
+              "part": "money"
+            },
+            {
+              "say": "steady enough",
+              "part": "years"
+            },
+            {
+              "say": "the jar still buys",
+              "part": "tray"
+            }
+          ]
+        },
+        {
+          "tab": "Your turn",
+          "title": "Save the savings",
+          "narration": "In this town the money grows by 6 percent a year. After 24 years, 20 coins buy fewer than 5 loaves. Let the jar buy at least 15 loaves, after 20 years or more.",
+          "callouts": [
+            "Saved coins",
+            "What they buy"
+          ],
+          "prompt": "Let the jar buy at least 15 loaves after 20 years or more. Use the sliders in Tune, or ask a question.",
+          "success": "Now the savings keep most of their worth.",
+          "cues": [
+            {
+              "say": "the money grows",
+              "part": "money"
+            },
+            {
+              "say": "fewer than 5 loaves",
+              "part": "tray"
+            },
+            {
+              "say": "the jar buy",
+              "part": "jar"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "curious",
+      "label": "Curious",
+      "asks": [
+        "explain it normally",
+        "the normal version",
+        "the normal explanation",
+        "back to normal",
+        "as it was"
+      ]
+    },
+    {
+      "id": "engineer",
+      "label": "Engineer",
+      "asks": [
+        "explain it like an engineer",
+        "the engineer version",
+        "more technical",
+        "show me the equations",
+        "show me the maths",
+        "give me the details",
+        "go deeper"
+      ],
+      "labels": {
+        "growth": "Money growth",
+        "years": "Years elapsed",
+        "moneyTimes": "Money supply index",
+        "breadTimes": "Real output index",
+        "breadPct": "Output growth",
+        "speed": "Velocity",
+        "ratio": "Price index",
+        "priceNow": "Price level",
+        "inflationPct": "Inflation rate",
+        "savedCoins": "Nominal savings",
+        "buys": "Real savings",
+        "bankPct": "Nominal interest rate",
+        "worth": "Real savings",
+        "priceShown": "Price level"
+      },
+      "symbols": {
+        "growth": "m",
+        "years": "n",
+        "early": "n_1",
+        "late": "n_2",
+        "laterPct": "m_2",
+        "moneyTimes": "M",
+        "breadPct": "y",
+        "breadTimes": "Y",
+        "speed": "V",
+        "ratio": "P_r",
+        "priceNow": "P",
+        "inflationPct": "inflation",
+        "bankPct": "i",
+        "worth": "S_r",
+        "savedCoins": "S_n"
+      },
+      "answers": {
+        "faster": {
+          "question": "What if velocity rises?",
+          "chain": [
+            {
+              "text": "Each coin is spent twice as often, so velocity doubles."
+            },
+            {
+              "text": "With the same money and output, the price level doubles in one jump."
+            },
+            {
+              "text": "The real value of a fixed cash balance halves."
+            }
+          ],
+          "note": "In a hyperinflation, falling demand for money raises velocity, which accelerates prices further."
+        },
+        "more": {
+          "question": "What if real output grows as well?",
+          "chain": [
+            {
+              "text": "Output grows with the money supply, by up to 3 percent a year.",
+              "still": "No time has passed, so output has not changed."
+            },
+            {
+              "text": "The price level depends on money per unit of output, so it falls.",
+              "still": "So the price level is unchanged."
+            },
+            {
+              "text": "The real value of the savings is higher than before.",
+              "still": "The real value of the savings is unchanged."
+            }
+          ],
+          "note": "Roughly, inflation is money growth plus velocity growth minus output growth."
+        },
+        "bank": {
+          "question": "What if the savings earn interest?",
+          "chain": [
+            {
+              "text": "The balance compounds at a nominal rate of 1 percent.",
+              "still": "No time has passed, so no interest has accrued."
+            },
+            {
+              "text": "The real balance is higher than that of idle cash.",
+              "still": "So the real balance is unchanged."
+            }
+          ],
+          "note": "The real interest rate is roughly the nominal rate minus inflation. At the default setting it is negative."
+        },
+        "keepup": {
+          "question": "How do fixed and indexed incomes compare?",
+          "a": "Idle cash",
+          "b": "Indexed pay",
+          "callouts": [
+            "Fixed in coins",
+            "Indexed to prices"
+          ],
+          "rows": [
+            {
+              "label": "Nominal value",
+              "text": "Indexed pay is scaled by the price level. Cash is not.",
+              "none": "the same"
+            },
+            {
+              "label": "Real value",
+              "text": "Indexing keeps the real value constant.",
+              "none": "the same"
+            }
+          ],
+          "verdicts": [
+            "Inflation erodes claims that are fixed in nominal terms. Fully indexed income is unaffected.",
+            "The price level has not risen, so the real values are equal."
+          ],
+          "note": "Both start at 20 coins. In practice, wages may lag behind prices, or not adjust at all."
+        }
+      },
+      "guide": {
+        "observe": "The price level is 1 coin, so a balance of 20 coins has a real value of 20 loaves.",
+        "predict": "Prices now compound at 3 percent a year. Estimate the real value of the balance after 24 years.",
+        "predictChoice": {
+          "prompt": "Prices compound at 3 percent a year. What do 20 coins buy after 24 years?",
+          "options": [
+            "About 19 loaves",
+            "About 15 loaves",
+            "About 10 loaves"
+          ],
+          "whyNot": [
+            "That is the value after a year or two. The rises compound.",
+            "That is the value after about 10 years.",
+            null
+          ],
+          "explanation": "At 3 percent, prices double in about 24 years. The real balance halves."
+        },
+        "manipulate": "Set Money growth to 6 in Tune, then to 1. Watch the shelf and the bars.",
+        "discover": "After 24 years, the balance buys fewer than 5 loaves at 6 percent, and more than 15 at 1 percent.",
+        "explain": "The price level is exponential in the growth rate, so small differences in the rate become large ones over time.",
+        "test": "Keep the real savings at 15 loaves or more after at least 20 years. Use the sliders in Tune, or ask a question.",
+        "transfer": "The town's newspaper reports disinflation, from 6 to 3 percent.",
+        "transferChoice": {
+          "prompt": "Inflation has fallen from 6 to 3 percent. What does the price level do?",
+          "options": [
+            "It falls",
+            "It stays constant",
+            "It keeps rising, at a lower rate"
+          ],
+          "whyNot": [
+            "That would be deflation, with a rate below zero.",
+            "That would need a rate of zero.",
+            null
+          ],
+          "explanation": "Inflation is the growth rate of the price level. A lower positive rate still means a rising level."
+        }
+      },
+      "steps": [
+        {
+          "tab": "Savings",
+          "title": "Nominal and real",
+          "narration": "This jar holds 20 coins, untouched for 24 years. Its nominal value has not changed. Its real value is what it buys. That was 20 loaves, and today it is fewer than 10.",
+          "callouts": [
+            "Nominal value",
+            "Real value"
+          ],
+          "show": [
+            "worth"
+          ],
+          "cues": [
+            {
+              "say": "This jar",
+              "part": "jar"
+            },
+            {
+              "say": "20 loaves",
+              "part": "tray"
+            },
+            {
+              "say": "fewer than 10",
+              "part": "tray"
+            }
+          ]
+        },
+        {
+          "tab": "Exchange",
+          "title": "The equation of exchange",
+          "narration": "Money times velocity equals price times output. In this town, all the money is spent on bread. At the start there is one coin for every loaf, so the price level is one.",
+          "callouts": [
+            "Coins per loaf",
+            "Money in circulation"
+          ],
+          "show": [
+            "ratio"
+          ],
+          "cues": [
+            {
+              "say": "Money times velocity",
+              "part": "money"
+            },
+            {
+              "say": "price times output",
+              "part": "stall"
+            },
+            {
+              "say": "one coin for every loaf",
+              "part": "price"
+            }
+          ]
+        },
+        {
+          "tab": "Money growth",
+          "title": "Money grows, output does not",
+          "narration": "Now the money supply grows every year while output and velocity stay the same. By the quantity theory, the price level rises in proportion. That rise is inflation.",
+          "callouts": [
+            "Money growth",
+            "Coins per loaf"
+          ],
+          "show": [
+            "moneyTimes"
+          ],
+          "cues": [
+            {
+              "say": "the money supply",
+              "set": {
+                "years": 0
+              }
+            },
+            {
+              "say": "every year",
+              "set": {
+                "years": 12
+              }
+            },
+            {
+              "say": "the price level",
+              "set": {
+                "years": 24
+              }
+            },
+            {
+              "say": "inflation",
+              "part": "years"
+            }
+          ]
+        },
+        {
+          "tab": "Compounding",
+          "title": "Growth compounds",
+          "narration": "3 percent a year looks harmless, but it compounds. At this rate, prices double in about 24 years. The real value of the jar has then halved.",
+          "callouts": [
+            "Exponential growth",
+            "Real savings"
+          ],
+          "show": [
+            "ratio"
+          ],
+          "cues": [
+            {
+              "say": "3 percent a year",
+              "set": {
+                "years": 4
+              }
+            },
+            {
+              "say": "it compounds",
+              "part": "years"
+            },
+            {
+              "say": "about 24 years",
+              "set": {
+                "years": 24
+              }
+            },
+            {
+              "say": "has then halved",
+              "part": "tray"
+            }
+          ]
+        },
+        {
+          "tab": "Disinflation",
+          "title": "Disinflation is not deflation",
+          "narration": "Here inflation runs at 6 percent and then falls to 3 percent. That is disinflation. The price level climbs more slowly, but it does not return. A falling price level would be deflation.",
+          "callouts": [
+            "Price level",
+            "Real savings"
+          ],
+          "show": [
+            "ratio"
+          ],
+          "cues": [
+            {
+              "say": "at 6 percent",
+              "set": {
+                "years": 12
+              }
+            },
+            {
+              "say": "falls to 3 percent",
+              "set": {
+                "years": 24
+              }
+            },
+            {
+              "say": "climbs more slowly",
+              "part": "years"
+            },
+            {
+              "say": "deflation",
+              "part": "price"
+            }
+          ]
+        },
+        {
+          "tab": "Target",
+          "title": "The inflation target",
+          "narration": "Most central banks in advanced economies target about 2 percent a year, partly to keep a distance from deflation. Cash still loses value. After 24 years, the jar buys fewer than 13 loaves.",
+          "callouts": [
+            "Price level",
+            "Real savings"
+          ],
+          "show": [
+            "worth"
+          ],
+          "cues": [
+            {
+              "say": "central banks",
+              "part": "money"
+            },
+            {
+              "say": "deflation",
+              "part": "years"
+            },
+            {
+              "say": "the jar buys",
+              "part": "tray"
+            }
+          ]
+        },
+        {
+          "tab": "Your turn",
+          "title": "Protect the real value",
+          "narration": "Money grows by 6 percent a year here. After 24 years, 20 coins buy fewer than 5 loaves. Keep the real savings at 15 loaves or more, after at least 20 years.",
+          "callouts": [
+            "Nominal savings",
+            "Real savings"
+          ],
+          "show": [
+            "worth"
+          ],
+          "prompt": "Keep the real savings at 15 loaves or more after at least 20 years. Use the sliders in Tune, or ask a question.",
+          "success": "The savings now keep most of their real value.",
+          "cues": [
+            {
+              "say": "Money grows",
+              "part": "money"
+            },
+            {
+              "say": "fewer than 5 loaves",
+              "part": "tray"
+            },
+            {
+              "say": "the real savings",
+              "part": "jar"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "tab": "The jar",
+      "title": "The same coins, less bread",
+      "narration": "This jar holds 20 coins, and nobody has touched it for 24 years. When it was filled, it could buy 20 loaves of bread. Today it buys fewer than 10. The coins are the same. What happened to them?",
+      "camera": {
+        "preset": "hero",
+        "zoom": 1
+      },
+      "sim": {
+        "growth": 3,
+        "years": 24,
+        "calm": 0
+      },
+      "focus": [],
+      "callouts": [
+        {
+          "target": "jar",
+          "label": "Put aside"
+        },
+        {
+          "target": "tray",
+          "label": "What it buys"
+        }
+      ],
+      "cues": [
+        {
+          "say": "This jar",
+          "part": "jar"
+        },
+        {
+          "say": "20 loaves",
+          "part": "tray"
+        },
+        {
+          "say": "fewer than 10",
+          "part": "tray"
+        }
+      ]
+    },
+    {
+      "tab": "Price",
+      "title": "Where a price comes from",
+      "narration": "Picture a small town that spends its money on bread. The coins are shared out over the loaves. At the start there is one coin for every loaf, so that is what a loaf costs.",
+      "camera": {
+        "preset": "hero",
+        "zoom": 1
+      },
+      "sim": {
+        "growth": 3,
+        "years": 0,
+        "calm": 0
+      },
+      "focus": [],
+      "callouts": [
+        {
+          "target": "stall",
+          "label": "Coins per loaf"
+        },
+        {
+          "target": "money",
+          "label": "Money going around"
+        }
+      ],
+      "cues": [
+        {
+          "say": "a small town",
+          "part": "stall"
+        },
+        {
+          "say": "The coins are shared out",
+          "part": "money"
+        },
+        {
+          "say": "one coin for every loaf",
+          "part": "price"
+        }
+      ]
+    },
+    {
+      "tab": "More money",
+      "title": "More coins, the same bread",
+      "narration": "Now the town gets more coins every year, but the bakers bake as much bread as before. More coins are shared out over the same loaves. So every loaf costs more. That rise in prices is called inflation.",
+      "camera": {
+        "preset": "hero",
+        "zoom": 1
+      },
+      "sim": {
+        "growth": 3,
+        "years": 24,
+        "calm": 0
+      },
+      "focus": [],
+      "callouts": [
+        {
+          "target": "money",
+          "label": "New coins"
+        },
+        {
+          "target": "stall",
+          "label": "Coins per loaf"
+        }
+      ],
+      "cues": [
+        {
+          "say": "Now the town",
+          "set": {
+            "years": 0
+          }
+        },
+        {
+          "say": "more coins every year",
+          "set": {
+            "years": 12
+          }
+        },
+        {
+          "say": "the same loaves",
+          "set": {
+            "years": 24
+          }
+        },
+        {
+          "say": "every loaf costs more",
+          "part": "price"
+        },
+        {
+          "say": "inflation",
+          "part": "years"
+        }
+      ]
+    },
+    {
+      "tab": "Adds up",
+      "title": "Small steps add up",
+      "narration": "3 percent a year is so little that you hardly notice it. But each rise comes on top of the last one. After 24 years the price has doubled, and the jar buys only half as much.",
+      "camera": {
+        "preset": "hero",
+        "zoom": 1
+      },
+      "sim": {
+        "growth": 3,
+        "years": 24,
+        "calm": 0
+      },
+      "focus": [],
+      "callouts": [
+        {
+          "target": "years",
+          "label": "Year by year"
+        },
+        {
+          "target": "tray",
+          "label": "What the jar buys"
+        }
+      ],
+      "cues": [
+        {
+          "say": "3 percent a year",
+          "set": {
+            "years": 4
+          }
+        },
+        {
+          "say": "each rise",
+          "part": "years"
+        },
+        {
+          "say": "After 24 years",
+          "set": {
+            "years": 24
+          }
+        },
+        {
+          "say": "only half as much",
+          "part": "tray"
+        }
+      ]
+    },
+    {
+      "tab": "Slower",
+      "title": "Lower inflation is not lower prices",
+      "narration": "Here prices rose by 6 percent a year at first. Then inflation fell to 3 percent. Look at the blue bars. They climb more slowly, but they do not come back down. Bread stays as expensive as it became.",
+      "camera": {
+        "preset": "hero",
+        "zoom": 1
+      },
+      "sim": {
+        "growth": 6,
+        "years": 24,
+        "calm": 1
+      },
+      "focus": [],
+      "callouts": [
+        {
+          "target": "years",
+          "label": "Year by year"
+        },
+        {
+          "target": "tray",
+          "label": "What the jar buys"
+        }
+      ],
+      "cues": [
+        {
+          "say": "at first",
+          "set": {
+            "years": 12
+          }
+        },
+        {
+          "say": "inflation fell",
+          "set": {
+            "years": 24
+          }
+        },
+        {
+          "say": "climb more slowly",
+          "part": "years"
+        },
+        {
+          "say": "stays as expensive",
+          "part": "price"
+        }
+      ]
+    },
+    {
+      "tab": "The goal",
+      "title": "Why not zero?",
+      "narration": "Most central banks in rich countries aim for about 2 percent a year. That is steady enough for people to plan, and it leaves some distance to falling prices. But it still adds up. After 24 years, the jar buys fewer than 13 loaves.",
+      "camera": {
+        "preset": "hero",
+        "zoom": 1
+      },
+      "sim": {
+        "growth": 2,
+        "years": 24,
+        "calm": 0
+      },
+      "focus": [],
+      "callouts": [
+        {
+          "target": "years",
+          "label": "Year by year"
+        },
+        {
+          "target": "tray",
+          "label": "What the jar buys"
+        }
+      ],
+      "cues": [
+        {
+          "say": "central banks",
+          "part": "money"
+        },
+        {
+          "say": "falling prices",
+          "part": "years"
+        },
+        {
+          "say": "the jar buys",
+          "part": "tray"
+        }
+      ]
+    },
+    {
+      "tab": "Your turn",
+      "title": "Save the savings",
+      "narration": "In this town the money grows by 6 percent a year. After 24 years, 20 coins buy fewer than 5 loaves. Let the jar buy at least 15 loaves, after 20 years or more. There is more than one way to do it.",
+      "camera": {
+        "preset": "hero",
+        "zoom": 1
+      },
+      "sim": {
+        "growth": 6,
+        "years": 24,
+        "calm": 0
+      },
+      "focus": [],
+      "callouts": [
+        {
+          "target": "jar",
+          "label": "Saved coins"
+        },
+        {
+          "target": "tray",
+          "label": "What they buy"
+        }
+      ],
+      "tryOut": {
+        "prompt": "Let the jar buy at least 15 loaves after 20 years or more. Use the sliders in Tune, or ask a question.",
+        "successText": "Now the savings keep most of their worth.",
+        "expr": "buys >= 15 && years >= 20"
+      },
+      "cues": [
+        {
+          "say": "the money grows",
+          "part": "money"
+        },
+        {
+          "say": "fewer than 5 loaves",
+          "part": "tray"
+        },
+        {
+          "say": "the jar buy",
+          "part": "jar"
+        }
+      ]
+    }
+  ],
+  "numbers": {
+    "3": {
+      "chosen": "The most that the bakers can add in a year here, so bread can match the starting growth of money.",
+      "in": [
+        "breadPct"
+      ]
+    },
+    "10": {
+      "calculated": "10",
+      "why": "Loaves are counted in tenths.",
+      "in": [
+        "buys",
+        "jarBuys",
+        "payBuys"
+      ]
+    },
+    "startCoins": {
+      "chosen": "Few enough to draw and count, one for each loaf."
+    },
+    "startPrice": {
+      "chosen": "One coin for one loaf, so the price is easy to follow."
+    },
+    "turnYear": {
+      "calculated": "24 / 2",
+      "why": "Halfway through the 24 years, so both rates get the same time."
+    },
+    "0.000001": {
+      "chosen": "Keeps a whole tenth from being lost to computer rounding.",
+      "in": [
+        "buys",
+        "jarBuys",
+        "payBuys"
+      ]
+    },
+    "growth": {
+      "chosen": "At 3 percent, prices double in about 24 years, which is easy to remember."
+    }
+  },
+  "picture": {
+    "looked": {
+      "of": "adc9ddb0caf9",
+      "saw": "Eight coins fly for four loaves at 2 coins and four at 1 coin. The number changes smoothly along the slider. Ten of twenty loaves are grey at year 24, and the last bar doubles when spending does."
+    },
+    "parts": [
+      {
+        "part": "stall",
+        "shows": "Loaves for sale, each beside the coins it costs.",
+        "simplified": "One good stands for everything people buy. The town and its prices are invented."
+      },
+      {
+        "part": "money",
+        "shows": "Coins on their way to the stall. More money means more coins on the way. Faster spending sends the same coins round faster.",
+        "claims": [
+          "shared-out"
+        ],
+        "simplified": "One flying coin stands for each coin in the town. At the usual pace, that is one for each coin the loaves cost."
+      },
+      {
+        "part": "tray",
+        "shows": "The loaves that the saved coins still buy, and grey shapes for those they no longer buy.",
+        "claims": [
+          "meaning"
+        ],
+        "simplified": "The 20 coins are invented. The loaves are counted from the model."
+      },
+      {
+        "part": "years",
+        "shows": "One bar for each year, as tall as the price in that year.",
+        "simplified": "The prices are invented, but every bar follows the model. All bars shrink together when the last one would not fit."
+      }
+    ]
+  },
+  "evidence": {
+    "trace": {
+      "checked": {
+        "step.0.labels": "9b6217574bca.9942ea",
+        "step.0.narration": "7618278ba5ec.3f3fbe",
+        "step.1.labels": "68a1a517956d.a7f1e5",
+        "step.1.narration": "d3975dd16c65.9b530e",
+        "step.2.labels": "6500e6a02068.2e740a",
+        "step.2.narration": "2a490a6d4d07.420cf4",
+        "step.3.labels": "d6e92de2a705.035e78",
+        "step.3.narration": "6f66183338b8.c01533",
+        "step.4.labels": "cc5db851b3d5.66fb02",
+        "step.4.narration": "9e9389423549.f2ada1",
+        "step.5.labels": "6af51106f7ad.cd0e9f",
+        "step.5.narration": "ed2c882bfc0a.d930bc",
+        "step.6.labels": "0a9acd39ebcc.44aed5",
+        "step.6.narration": "7ffbc2c2fbfc.47646c",
+        "step.6.prompt": "624217fe7a41.f86ff7",
+        "step.6.success": "ae9a4c7f0521.23b397",
+        "case.start": "fe2396ef9193.f4c573",
+        "case.jar-later": "621d6c810f24.104ce2",
+        "case.slower": "7cc4c15aa993.3b69da",
+        "case.two-percent": "5ce25af7dd6c.b575ff",
+        "case.six-percent": "e86029525e7f.4d84d2",
+        "case.unsolved": "a9e4b6ad2f14.af2ba6",
+        "case.faster": "9d5bc7c4a902.c1f909",
+        "case.more": "4a3b0a9a0b76.36db7e",
+        "case.bank": "16cd3515f88f.9bceee",
+        "case.pay": "626405c2ae48.c8fcee",
+        "case.solved": "6e67ba229914.6e56c8",
+        "case.solved-too": "301b32ee8e7b.ad4e87",
+        "controls": "677d2caf7612.beba4c",
+        "about": "894f6f02372b.0782c8",
+        "parts": "394a760ec0d5.e7a1cd",
+        "answer.faster": "b5c356914e45.ed54fc",
+        "answer.more": "34a77aa31031.114a4d",
+        "answer.bank": "e3cab962aa83.03f67a",
+        "answer.keepup": "ea5b4604efa1.5bcd21",
+        "guide": "85a631ce7045.53fce9",
+        "twelve.step.0.labels": "9b6217574bca.289e2a",
+        "twelve.step.0.narration": "7618278ba5ec.5e20a2",
+        "twelve.step.1.labels": "68a1a517956d.268832",
+        "twelve.step.1.narration": "d3975dd16c65.72bbfc",
+        "twelve.step.2.labels": "6500e6a02068.746c61",
+        "twelve.step.2.narration": "2a490a6d4d07.2c92fd",
+        "twelve.step.3.labels": "d6e92de2a705.af8b06",
+        "twelve.step.3.narration": "6f66183338b8.ff85cc",
+        "twelve.step.4.labels": "cc5db851b3d5.55b8a9",
+        "twelve.step.4.narration": "9e9389423549.1e37a5",
+        "twelve.step.5.labels": "6af51106f7ad.0e69a3",
+        "twelve.step.5.narration": "ed2c882bfc0a.630dcc",
+        "twelve.step.6.labels": "0a9acd39ebcc.e0e720",
+        "twelve.step.6.narration": "ccbd911b26e7.8128c1",
+        "twelve.step.6.prompt": "624217fe7a41.f86ff7",
+        "twelve.step.6.success": "ae9a4c7f0521.23b397",
+        "twelve.parts": "56d513e0adca.fa58da",
+        "twelve.answer.faster": "1f5c25566b4b.70f052",
+        "twelve.answer.more": "e282baa38235.fc887c",
+        "twelve.answer.bank": "fc5325c5efc4.5df8b0",
+        "twelve.answer.keepup": "0e5e25bacea1.b3ed3c",
+        "twelve.guide": "943c18cf2bfb.515201",
+        "engineer.step.0.labels": "9b6217574bca.a3750c",
+        "engineer.step.0.narration": "7618278ba5ec.96334f",
+        "engineer.step.1.labels": "68a1a517956d.7ef4ef",
+        "engineer.step.1.narration": "d3975dd16c65.a49928",
+        "engineer.step.2.labels": "02e36c6452b5.d1e9d5",
+        "engineer.step.2.narration": "be535b1804c5.66eef2",
+        "engineer.step.3.labels": "de3b078a3f16.577c1f",
+        "engineer.step.3.narration": "817ed4e923ed.1a52b6",
+        "engineer.step.4.labels": "8c09c89be0d6.be5db1",
+        "engineer.step.4.narration": "e58c31dad010.a08a49",
+        "engineer.step.5.labels": "6af51106f7ad.8955a7",
+        "engineer.step.5.narration": "ed2c882bfc0a.4de30e",
+        "engineer.step.6.labels": "0a9acd39ebcc.869edd",
+        "engineer.step.6.narration": "ccbd911b26e7.8152ef",
+        "engineer.step.6.prompt": "624217fe7a41.ce5fc0",
+        "engineer.step.6.success": "ae9a4c7f0521.97589a",
+        "engineer.answer.faster": "863846e66eee.50d911",
+        "engineer.answer.more": "e282baa38235.9da1f3",
+        "engineer.answer.bank": "fc5325c5efc4.822ecf",
+        "engineer.answer.keepup": "68555d9c88e9.41c2a4",
+        "engineer.guide": "bc224c5431b6.c0137a"
+      }
+    },
+    "version": 2,
+    "sources": [
+      {
+        "id": "fed",
+        "title": "What is inflation, and how does the Federal Reserve evaluate changes in the rate of inflation?",
+        "url": "https://www.federalreserve.gov/faqs/economy_14419.htm",
+        "location": "Answer, first paragraph",
+        "type": "government",
+        "publisher": "US Federal Reserve",
+        "accessed": "2026-12-25",
+        "sha256": "fd29e2620576faedca772f644a69eac154253de86cc9187ec48848984d21c71e",
+        "verified": "2ef67f904bb6",
+        "recheckBy": "2027-12-25"
+      },
+      {
+        "id": "fed-target",
+        "title": "Why does the Federal Reserve aim for inflation of 2 percent over the longer run?",
+        "url": "https://www.federalreserve.gov/faqs/economy_14400.htm",
+        "location": "Answer, first paragraph",
+        "type": "government",
+        "publisher": "US Federal Reserve",
+        "accessed": "2026-12-25",
+        "sha256": "bae5a0ea030775960b72e4827769853a40a2abcb551e466c47b99e7bca602ea6",
+        "verified": "9be6cc6e7c93",
+        "recheckBy": "2027-12-25"
+      },
+      {
+        "id": "ecb",
+        "title": "What is inflation?",
+        "url": "https://www.ecb.europa.eu/ecb-and-you/explainers/tell-me-more/html/what_is_inflation.en.html",
+        "location": "Definition and shopping basket",
+        "type": "government",
+        "publisher": "European Central Bank",
+        "accessed": "2026-12-25",
+        "sha256": "bb4c967ec764670b35f7089492871979a28e348eaf32e9f7eeaee715dca55361",
+        "verified": "b5e8798a251d",
+        "recheckBy": "2027-12-25"
+      },
+      {
+        "id": "ecb-stable",
+        "title": "Why are stable prices important?",
+        "url": "https://www.ecb.europa.eu/ecb-and-you/explainers/tell-me-more/html/stableprices.en.html",
+        "location": "Introduction",
+        "type": "government",
+        "publisher": "European Central Bank",
+        "accessed": "2026-12-25",
+        "sha256": "eb2df9d5aa4ee47fdcc5b52f9912820aceb6c6b000554be36a2539e9414a25ec",
+        "verified": "c1c075904f28",
+        "recheckBy": "2027-12-25"
+      },
+      {
+        "id": "velocity",
+        "title": "Principles of Macroeconomics 3e · Pitfalls for Monetary Policy",
+        "url": "https://openstax.org/books/principles-macroeconomics-3e/pages/15-5-pitfalls-for-monetary-policy",
+        "location": "Section 15.5, Unpredictable Movements of Velocity",
+        "type": "textbook",
+        "publisher": "OpenStax, Rice University",
+        "accessed": "2026-12-25",
+        "sha256": "7cda0f19ed135ccb3174d2214712b9b602c859bd0c0cb27cfe1df72df8ebffae",
+        "verified": "8684756c3e2f",
+        "recheckBy": "2027-12-25"
+      },
+      {
+        "id": "pressure",
+        "title": "Principles of Economics 3e · How the AD/AS Model Incorporates Growth, Unemployment, and Inflation",
+        "url": "https://openstax.org/books/principles-economics-3e/pages/24-5-how-the-ad-as-model-incorporates-growth-unemployment-and-inflation",
+        "location": "Section 24.5, Inflationary Pressures",
+        "type": "textbook",
+        "publisher": "OpenStax, Rice University",
+        "accessed": "2026-12-25",
+        "sha256": "c1e5b64fdf4e06aa464168a8feba8e97176815328fcdd7dfa28bbf5f0a179222",
+        "verified": "ec1f12d56b84",
+        "recheckBy": "2027-12-25"
+      },
+      {
+        "id": "zimbabwe",
+        "title": "Globalization and Monetary Policy Institute 2011 Annual Report · Hyperinflation in Zimbabwe",
+        "url": "https://fraser.stlouisfed.org/files/docs/publications/frbdal_gmpi/frbdal_gmpiAR11.pdf",
+        "location": "Article on Zimbabwe, quantity theory of money",
+        "type": "government",
+        "publisher": "Federal Reserve Bank of Dallas",
+        "accessed": "2026-12-25",
+        "sha256": "0a9228066552ac8d1116597eb40bba5c7091a046a2fa78f5f1f8231734801500",
+        "verified": "db1cf654931f",
+        "recheckBy": "2027-12-25"
+      },
+      {
+        "id": "fed-speech",
+        "title": "Federal Reserve Board · The Dual Mandate and the Balance of Risks",
+        "url": "https://www.federalreserve.gov/newsevents/speech/cook20240325a.htm",
+        "location": "Speech by Governor Lisa Cook, section on price stability",
+        "accessed": "2026-12-25",
+        "recheckBy": "2027-12-25",
+        "sha256": "2d79aa4b83f8b624530b99bf06c802a4bcecc9b088e677c004f06ff30b74e95f",
+        "verified": "e5dfb327750a"
+      },
+      {
+        "id": "wages",
+        "title": "Principles of Economics 3e · The Confusion Over Inflation",
+        "url": "https://openstax.org/books/principles-economics-3e/pages/22-4-the-confusion-over-inflation",
+        "location": "Section 22.4, unintended redistributions of purchasing power",
+        "type": "textbook",
+        "publisher": "OpenStax, Rice University",
+        "accessed": "2026-12-25",
+        "recheckBy": "2027-12-25",
+        "sha256": "8a13cf3d5b3768dec842579b5e40a1930ea2aa7116cd86c6284c771647bd42c6",
+        "verified": "68bd2d6d33d1"
+      }
+    ],
+    "coverage": [
+      {
+        "title": [
+          "meaning",
+          "jar-later",
+          "town"
+        ],
+        "narration": [
+          "meaning",
+          "jar-later",
+          "town"
+        ],
+        "callout.0": [
+          "meaning",
+          "jar-later",
+          "town",
+          "town"
+        ],
+        "callout.1": [
+          "meaning",
+          "jar-later",
+          "town",
+          "town"
+        ]
+      },
+      {
+        "title": [
+          "shared-out",
+          "start",
+          "town"
+        ],
+        "narration": [
+          "shared-out",
+          "start",
+          "town"
+        ],
+        "callout.0": [
+          "shared-out",
+          "start",
+          "town",
+          "town"
+        ],
+        "callout.1": [
+          "shared-out",
+          "start",
+          "town",
+          "town"
+        ]
+      },
+      {
+        "title": [
+          "meaning",
+          "shared-out",
+          "causes"
+        ],
+        "narration": [
+          "meaning",
+          "shared-out",
+          "causes"
+        ],
+        "callout.0": [
+          "meaning",
+          "shared-out",
+          "causes",
+          "town"
+        ],
+        "callout.1": [
+          "meaning",
+          "shared-out",
+          "causes",
+          "town"
+        ]
+      },
+      {
+        "title": [
+          "doubling",
+          "jar-later"
+        ],
+        "narration": [
+          "doubling",
+          "jar-later"
+        ],
+        "callout.0": [
+          "doubling",
+          "jar-later",
+          "town"
+        ],
+        "callout.1": [
+          "doubling",
+          "jar-later",
+          "town"
+        ]
+      },
+      {
+        "title": [
+          "slower",
+          "town"
+        ],
+        "narration": [
+          "slower",
+          "town"
+        ],
+        "callout.0": [
+          "slower",
+          "town",
+          "town"
+        ],
+        "callout.1": [
+          "slower",
+          "town",
+          "town"
+        ]
+      },
+      {
+        "title": [
+          "target",
+          "why-target",
+          "two-percent",
+          "plan"
+        ],
+        "narration": [
+          "target",
+          "why-target",
+          "two-percent",
+          "plan"
+        ],
+        "callout.0": [
+          "target",
+          "why-target",
+          "two-percent",
+          "town",
+          "plan"
+        ],
+        "callout.1": [
+          "target",
+          "why-target",
+          "two-percent",
+          "town",
+          "plan"
+        ]
+      },
+      {
+        "title": [
+          "goal",
+          "six-percent"
+        ],
+        "narration": [
+          "goal",
+          "six-percent"
+        ],
+        "callout.0": [
+          "goal",
+          "six-percent",
+          "town"
+        ],
+        "callout.1": [
+          "goal",
+          "six-percent",
+          "town"
+        ],
+        "prompt": [
+          "goal"
+        ],
+        "success": [
+          "goal"
+        ]
+      }
+    ],
+    "cases": [
+      {
+        "id": "start",
+        "claim": "start",
+        "step": 1,
+        "variant": "rest",
+        "params": {
+          "growth": 3,
+          "years": 0,
+          "calm": 0,
+          "more": 0,
+          "faster": 0,
+          "bank": 0,
+          "pay": 0
+        },
+        "basis": "No time has passed, so each loaf costs one coin.",
+        "checks": [
+          {
+            "field": "priceNow",
+            "eq": 1
+          },
+          {
+            "field": "buys",
+            "eq": 20
+          }
+        ]
+      },
+      {
+        "id": "jar-later",
+        "claim": "jar-later",
+        "step": 0,
+        "variant": "rest",
+        "params": {
+          "growth": 3,
+          "years": 24,
+          "calm": 0,
+          "more": 0,
+          "faster": 0,
+          "bank": 0,
+          "pay": 0
+        },
+        "basis": "1.03 to the power 24 is 2.0328, and 20 divided by that is 9.84.",
+        "checks": [
+          {
+            "field": "priceNow",
+            "min": 2.025,
+            "max": 2.035
+          },
+          {
+            "field": "buys",
+            "eq": 9.8
+          }
+        ]
+      },
+      {
+        "id": "slower",
+        "claim": "slower",
+        "step": 4,
+        "variant": "rest",
+        "params": {
+          "growth": 6,
+          "years": 24,
+          "calm": 1,
+          "more": 0,
+          "faster": 0,
+          "bank": 0,
+          "pay": 0
+        },
+        "basis": "1.06 to the power 12, times 1.03 to the power 12, is 2.87.",
+        "checks": [
+          {
+            "field": "inflationPct",
+            "eq": 3
+          },
+          {
+            "field": "priceNow",
+            "min": 2.865,
+            "max": 2.875
+          }
+        ]
+      },
+      {
+        "id": "two-percent",
+        "claim": "two-percent",
+        "step": 5,
+        "variant": "rest",
+        "params": {
+          "growth": 2,
+          "years": 24,
+          "calm": 0,
+          "more": 0,
+          "faster": 0,
+          "bank": 0,
+          "pay": 0
+        },
+        "basis": "1.02 to the power 24 is 1.61, and 20 divided by that is 12.4.",
+        "checks": [
+          {
+            "field": "buys",
+            "eq": 12.4
+          }
+        ]
+      },
+      {
+        "id": "six-percent",
+        "claim": "six-percent",
+        "step": 6,
+        "variant": "rest",
+        "params": {
+          "growth": 6,
+          "years": 24,
+          "calm": 0,
+          "more": 0,
+          "faster": 0,
+          "bank": 0,
+          "pay": 0
+        },
+        "basis": "1.06 to the power 24 is 4.05, and 20 divided by that is 4.9.",
+        "checks": [
+          {
+            "field": "buys",
+            "eq": 4.9
+          }
+        ],
+        "accepted": false
+      },
+      {
+        "id": "unsolved",
+        "claim": "goal",
+        "step": 6,
+        "variant": "rest",
+        "params": {
+          "growth": 6,
+          "years": 24,
+          "calm": 0,
+          "more": 0,
+          "faster": 0,
+          "bank": 0,
+          "pay": 0
+        },
+        "basis": "1.06 to the power 24 is 4.05, so the jar buys 4.9 loaves.",
+        "checks": [
+          {
+            "field": "buys",
+            "eq": 4.9
+          }
+        ],
+        "accepted": false
+      },
+      {
+        "id": "faster",
+        "claim": "spend-faster",
+        "step": 0,
+        "variant": "faster",
+        "params": {
+          "growth": 3,
+          "years": 24,
+          "calm": 0,
+          "more": 0,
+          "faster": 1,
+          "bank": 0,
+          "pay": 0
+        },
+        "basis": "Twice 2.0328 is 4.07.",
+        "checks": [
+          {
+            "field": "speed",
+            "eq": 2
+          },
+          {
+            "field": "priceNow",
+            "min": 4.06,
+            "max": 4.07
+          }
+        ]
+      },
+      {
+        "id": "more",
+        "claim": "more-bread",
+        "step": 0,
+        "variant": "more",
+        "params": {
+          "growth": 3,
+          "years": 24,
+          "calm": 0,
+          "more": 1,
+          "faster": 0,
+          "bank": 0,
+          "pay": 0
+        },
+        "basis": "The two growth rates cancel.",
+        "checks": [
+          {
+            "field": "priceNow",
+            "eq": 1
+          },
+          {
+            "field": "buys",
+            "eq": 20
+          }
+        ]
+      },
+      {
+        "id": "bank",
+        "claim": "in-bank",
+        "step": 0,
+        "variant": "bank",
+        "params": {
+          "growth": 3,
+          "years": 24,
+          "calm": 0,
+          "more": 0,
+          "faster": 0,
+          "bank": 1,
+          "pay": 0
+        },
+        "basis": "20 times 1.01 to the power 24 is 25.4, and divided by 2.0328 it is 12.49.",
+        "checks": [
+          {
+            "field": "buys",
+            "eq": 12.4
+          }
+        ]
+      },
+      {
+        "id": "pay",
+        "claim": "pay-keeps-up",
+        "step": 0,
+        "variant": "pay",
+        "params": {
+          "growth": 3,
+          "years": 24,
+          "calm": 0,
+          "more": 0,
+          "faster": 0,
+          "bank": 0,
+          "pay": 1
+        },
+        "basis": "20 times 2.0328 is 40.7.",
+        "checks": [
+          {
+            "field": "payBuys",
+            "eq": 20
+          },
+          {
+            "field": "payCoins",
+            "min": 40.65,
+            "max": 40.75
+          }
+        ]
+      },
+      {
+        "id": "solved",
+        "claim": "goal",
+        "step": 6,
+        "variant": "rest",
+        "params": {
+          "growth": 1,
+          "years": 24,
+          "calm": 0,
+          "more": 0,
+          "faster": 0,
+          "bank": 0,
+          "pay": 0
+        },
+        "basis": "1.01 to the power 24 is 1.27, and 20 divided by that is 15.7.",
+        "checks": [
+          {
+            "field": "buys",
+            "eq": 15.7
+          }
+        ],
+        "accepted": true
+      },
+      {
+        "id": "solved-too",
+        "claim": "goal",
+        "step": 6,
+        "variant": "more",
+        "params": {
+          "growth": 3,
+          "years": 24,
+          "calm": 0,
+          "more": 1,
+          "faster": 0,
+          "bank": 0,
+          "pay": 0
+        },
+        "basis": "Bread keeps up with money.",
+        "checks": [
+          {
+            "field": "buys",
+            "eq": 20
+          }
+        ],
+        "accepted": true
+      }
+    ],
+    "uses": {
+      "about": [
+        "town",
+        "shared-out",
+        "causes",
+        "basket",
+        "meaning",
+        "expect",
+        "households"
+      ],
+      "parts": [
+        "town",
+        "meaning",
+        "slower"
+      ],
+      "answer.faster": [
+        "spend-faster",
+        "rush",
+        "shared-out"
+      ],
+      "answer.more": [
+        "more-bread",
+        "shared-out"
+      ],
+      "answer.bank": [
+        "in-bank",
+        "bank-loses"
+      ],
+      "answer.keepup": [
+        "pay-keeps-up",
+        "pay-lag",
+        "start"
+      ],
+      "guide": [
+        "start",
+        "jar-later",
+        "doubling",
+        "six-percent",
+        "slower",
+        "goal",
+        "meaning"
+      ]
+    }
+  },
+  "claims": [
+    {
+      "id": "meaning",
+      "kind": "sourced",
+      "steps": [
+        0,
+        2
+      ],
+      "text": "Inflation is a rise in the average price of goods and services. Each unit of money then buys less.",
+      "basis": "Here, bread stands for everything that people buy.",
+      "sources": [
+        "ecb"
+      ],
+      "passages": {
+        "ecb": "you can buy less for €1 today than you could yesterday. In other words, inflation reduces the value of the currency over time."
+      }
+    },
+    {
+      "id": "shared-out",
+      "kind": "derived",
+      "steps": [
+        1,
+        2
+      ],
+      "text": "In the quantity theory of money, prices rise in step with the money, as long as it changes hands equally often and there is no more to buy.",
+      "basis": "The money times how often it is spent equals the price times what is bought. If how often it is spent and what is bought stay the same, the price has to rise as fast as the money. In the real economy, neither stays fixed.",
+      "sources": [
+        "velocity"
+      ],
+      "passages": {
+        "velocity": "Money Supply × velocity = Nominal GDP = Price Level × Real GDP"
+      }
+    },
+    {
+      "id": "causes",
+      "kind": "sourced",
+      "steps": [
+        2
+      ],
+      "text": "Prices also rise when something that many firms need, such as oil, gets more expensive.",
+      "basis": "Rising demand can do it too. The town leaves these out.",
+      "sources": [
+        "pressure"
+      ],
+      "passages": {
+        "pressure": "An alternative source of inflationary pressures can occur due to a rise in input prices that affects many or most firms across the economy—perhaps an important input to production like oil or labor"
+      }
+    },
+    {
+      "id": "doubling",
+      "kind": "derived",
+      "steps": [
+        3
+      ],
+      "text": "At 3 percent a year, prices double in about 24 years.",
+      "basis": "1.03 multiplied by itself 24 times is 2.03. The shortcut of dividing 72 by the rate gives 24 as well."
+    },
+    {
+      "id": "target",
+      "kind": "sourced",
+      "steps": [
+        5
+      ],
+      "text": "Most central banks in advanced economies aim for inflation of 2 percent, either as the target or as the middle of a target range.",
+      "basis": "The United States and the euro area both name 2 percent. The lesson uses exactly 2 percent.",
+      "sources": [
+        "fed-target",
+        "ecb",
+        "fed-speech"
+      ],
+      "passages": {
+        "fed-target": "judges that inflation of 2 percent over the longer run",
+        "ecb": "remains low, stable and predictable: 2% over the medium term",
+        "fed-speech": "Most have 2 percent as either the target or the midpoint of a target range."
+      }
+    },
+    {
+      "id": "why-target",
+      "kind": "sourced",
+      "steps": [
+        5
+      ],
+      "text": "Central banks also want to avoid a long time of falling prices.",
+      "basis": "A target above zero leaves some distance. It is one of several reasons that are given.",
+      "sources": [
+        "ecb-stable",
+        "fed-speech"
+      ],
+      "passages": {
+        "ecb-stable": "an ongoing period of falling prices (deflation) should also be avoided",
+        "fed-speech": "Near-zero inflation can slide into sustained deflation, which is often associated with significant job losses"
+      }
+    },
+    {
+      "id": "rush",
+      "kind": "sourced",
+      "steps": [
+        1
+      ],
+      "text": "When money loses its worth quickly, people spend it at once, and that pushes prices up further.",
+      "basis": "The model doubles how often each coin is spent.",
+      "sources": [
+        "zimbabwe"
+      ],
+      "passages": {
+        "zimbabwe": "the velocity of money increased as people opted to spend immediately rather than hold on to depreciating cash. This rise in velocity as well as the increase in the stock of money through printing of new currency produced the exponential increase in prices"
+      }
+    },
+    {
+      "id": "basket",
+      "kind": "sourced",
+      "steps": [
+        2
+      ],
+      "text": "Real inflation is measured with a basket of many goods, not with bread alone.",
+      "basis": "The town has only bread.",
+      "sources": [
+        "fed"
+      ],
+      "passages": {
+        "fed": "Inflation cannot be measured by an increase in the cost of one product or service, or even several products or services."
+      }
+    },
+    {
+      "id": "start",
+      "kind": "simulated",
+      "steps": [
+        1
+      ],
+      "text": "At the start, one coin buys one loaf, so 20 coins buy 20 loaves.",
+      "basis": "The town starts with as many coins as loaves.",
+      "when": "preset",
+      "variant": "rest",
+      "checks": [
+        {
+          "field": "priceNow",
+          "eq": 1
+        },
+        {
+          "field": "buys",
+          "eq": 20
+        }
+      ]
+    },
+    {
+      "id": "jar-later",
+      "kind": "simulated",
+      "steps": [
+        0,
+        3
+      ],
+      "text": "After 24 years at 3 percent, a loaf costs about twice as much, and 20 coins buy fewer than 10 loaves.",
+      "basis": "1.03 multiplied by itself 24 times is 2.03.",
+      "when": "preset",
+      "variant": "rest",
+      "checks": [
+        {
+          "field": "priceNow",
+          "min": 2.025,
+          "max": 2.035
+        },
+        {
+          "field": "buys",
+          "max": 10
+        }
+      ]
+    },
+    {
+      "id": "slower",
+      "kind": "simulated",
+      "steps": [
+        4
+      ],
+      "text": "When inflation falls from 6 percent to 3 percent, the price goes on rising.",
+      "basis": "12 years at each rate.",
+      "when": "preset",
+      "variant": "rest",
+      "checks": [
+        {
+          "field": "inflationPct",
+          "eq": 3
+        },
+        {
+          "field": "priceNow",
+          "min": 2.02
+        }
+      ]
+    },
+    {
+      "id": "two-percent",
+      "kind": "simulated",
+      "steps": [
+        5
+      ],
+      "text": "At 2 percent, 20 coins buy fewer than 13 loaves after 24 years.",
+      "basis": "The price rises to 1.61 coins.",
+      "when": "preset",
+      "variant": "rest",
+      "checks": [
+        {
+          "field": "buys",
+          "max": 13
+        }
+      ]
+    },
+    {
+      "id": "six-percent",
+      "kind": "simulated",
+      "steps": [
+        6
+      ],
+      "text": "At 6 percent, 20 coins buy fewer than 5 loaves after 24 years.",
+      "basis": "The price rises to 4.05 coins.",
+      "when": "preset",
+      "variant": "rest",
+      "checks": [
+        {
+          "field": "buys",
+          "max": 5
+        }
+      ]
+    },
+    {
+      "id": "goal",
+      "kind": "simulated",
+      "steps": [
+        6
+      ],
+      "text": "The jar still buys at least 15 loaves after 20 years or more when prices rise slowly enough.",
+      "basis": "Slower money does it alone. More bread does it together with slower money.",
+      "when": "success",
+      "checks": [
+        {
+          "field": "buys",
+          "min": 15
+        },
+        {
+          "field": "years",
+          "min": 20
+        }
+      ]
+    },
+    {
+      "id": "spend-faster",
+      "kind": "simulated",
+      "steps": [
+        0
+      ],
+      "text": "If every coin is spent twice as often, a loaf costs twice as much.",
+      "basis": "The price depends on coins times how often they are spent.",
+      "when": "preset",
+      "variant": "faster",
+      "checks": [
+        {
+          "field": "speed",
+          "eq": 2
+        },
+        {
+          "field": "priceNow",
+          "min": 4.06,
+          "max": 4.07
+        }
+      ]
+    },
+    {
+      "id": "more-bread",
+      "kind": "simulated",
+      "steps": [
+        0
+      ],
+      "text": "If bread grows as fast as money, the price stays at one coin.",
+      "basis": "Both grow by 3 percent.",
+      "when": "preset",
+      "variant": "more",
+      "checks": [
+        {
+          "field": "priceNow",
+          "eq": 1
+        },
+        {
+          "field": "buys",
+          "eq": 20
+        }
+      ]
+    },
+    {
+      "id": "in-bank",
+      "kind": "simulated",
+      "steps": [
+        0
+      ],
+      "text": "With interest of 1 percent and inflation of 3 percent, savings still lose, but less.",
+      "basis": "The jar would buy 9.8 loaves.",
+      "when": "preset",
+      "variant": "bank",
+      "checks": [
+        {
+          "field": "buys",
+          "eq": 12.4
+        }
+      ]
+    },
+    {
+      "id": "pay-keeps-up",
+      "kind": "simulated",
+      "steps": [
+        0
+      ],
+      "text": "Pay that grows with prices buys the same 20 loaves as before.",
+      "basis": "It takes about twice as many coins.",
+      "when": "preset",
+      "variant": "pay",
+      "checks": [
+        {
+          "field": "payBuys",
+          "eq": 20
+        },
+        {
+          "field": "payCoins",
+          "min": 40.65,
+          "max": 40.75
+        }
+      ]
+    },
+    {
+      "id": "town",
+      "kind": "illustrative",
+      "steps": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "text": "The town, its prices and its 20 coins are invented. 1 coin for 1 loaf is chosen because it is easy to follow.",
+      "basis": "Real prices also move for many other reasons. The stall shows 4 loaves at the start, and one flying coin for each of them."
+    },
+    {
+      "id": "plan",
+      "kind": "sourced",
+      "steps": [
+        5
+      ],
+      "text": "Inflation that is low and predictable helps people plan.",
+      "basis": "This is another reason that central banks give for a target.",
+      "sources": [
+        "ecb-stable"
+      ],
+      "passages": {
+        "ecb-stable": "This target is clear and predictable. It helps you plan better for the future, knowing how much you can expect prices to change"
+      }
+    },
+    {
+      "id": "pay-lag",
+      "kind": "sourced",
+      "steps": [
+        0
+      ],
+      "text": "Pay can rise later than prices, or not at all.",
+      "basis": "Over long periods, pay and prices have mostly risen by similar amounts.",
+      "sources": [
+        "wages"
+      ],
+      "passages": {
+        "wages": "prices might rise while wages do not rise at all, or where wages rise more slowly than prices"
+      }
+    },
+    {
+      "id": "bank-loses",
+      "kind": "sourced",
+      "steps": [
+        0
+      ],
+      "text": "Money in a bank still loses worth when its interest is lower than inflation.",
+      "basis": "The source uses 4% interest and 5% inflation. The lesson uses 1 and 3 percent.",
+      "sources": [
+        "wages"
+      ],
+      "passages": {
+        "wages": "if a person has money in a bank account that pays 4% interest, but inflation rises to 5%, then the real rate of return for the money invested in that bank account is negative 1%"
+      }
+    },
+    {
+      "kind": "sourced",
+      "id": "expect",
+      "steps": [
+        2
+      ],
+      "text": "Prices also rise because people expect them to.",
+      "basis": "The town leaves this out.",
+      "sources": [
+        "pressure"
+      ],
+      "passages": {
+        "pressure": "these expectations will cause prices, wages and interest rates to increase annually by the amount of the inflation expected"
+      }
+    },
+    {
+      "kind": "sourced",
+      "id": "households",
+      "steps": [
+        2
+      ],
+      "text": "Inflation is not the same for everybody, because people buy different things.",
+      "basis": "The official figure uses the average of all households.",
+      "sources": [
+        "ecb"
+      ],
+      "passages": {
+        "ecb": "Every household has different spending habits"
+      }
+    }
+  ]
+}

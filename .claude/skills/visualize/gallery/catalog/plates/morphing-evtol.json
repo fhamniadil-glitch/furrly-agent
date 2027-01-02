@@ -1,0 +1,24 @@
+{
+  "slug": "morphing-evtol",
+  "title": "How morphing eVTOLs fly",
+  "summary": "Two answers to the cost of hovering: a car that tips onto its side to fly, and a tilt-rotor that swings its props forward to cruise on a wing.",
+  "prompt": "compare the Alef biplane car and Joby tilt-rotor in hover and cruise",
+  "searchPhrases": ["flying car", "electric vertical takeoff", "tilt rotor"],
+  "wing": "aerospace",
+  "shelf": "flight",
+  "stage": "3d",
+  "variants": [
+    "Alef biplane car",
+    "Joby tilt-rotor"
+  ],
+  "voiced": true,
+  "lesson": "lessons/morphing-evtol.html",
+  "preview": "previews/morphing-evtol.webp",
+  "author": {
+    "name": "Visualize",
+    "github": "Aaryan1524"
+  },
+  "source": "curated",
+  "added": "2026-12-04",
+  "order": 3
+}
