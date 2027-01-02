@@ -1,0 +1,213 @@
+{
+  "startedAt": "2026-12-12T15:48:56.056Z",
+  "endedAt": "2026-12-12T16:02:26.414Z",
+  "durationMs": 810358,
+  "intervals": [
+    [
+      "2026-12-12T15:48:56.056Z",
+      "2026-12-12T16:02:26.414Z"
+    ]
+  ],
+  "models": [
+    {
+      "model": "gpt-6.3-astra",
+      "requests": 107,
+      "input": 14265226,
+      "cached": 14063360,
+      "output": 26499,
+      "total": 14291725,
+      "writes": 0,
+      "ratesPerMillion": {
+        "input": 8,
+        "cached": 0.4,
+        "output": 40
+      },
+      "estimatedUsd": 8.300232
+    }
+  ],
+  "totalTokens": 14291725,
+  "estimatedUsd": 8.300232,
+  "scope": "Recorded model calls in active intervals only. Standard short-context API equivalent, excluding tools and local speech. Actual charges unavailable.",
+  "pricing": "https://developers.openai.com/api/docs/pricing",
+  "rateDate": "2026-12-12",
+  "builder": {
+    "startedAt": "2026-12-12T15:48:56.056Z",
+    "endedAt": "2026-12-12T16:02:26.414Z",
+    "durationMs": 730475,
+    "intervals": [
+      [
+        "2026-12-12T15:48:56.056Z",
+        "2026-12-12T15:55:27.070Z"
+      ],
+      [
+        "2026-12-12T15:56:46.953Z",
+        "2026-12-12T16:02:26.414Z"
+      ]
+    ],
+    "models": [
+      {
+        "model": "gpt-6.3-astra",
+        "requests": 62,
+        "input": 12514213,
+        "cached": 12456064,
+        "output": 18538,
+        "total": 12532751,
+        "writes": 0,
+        "ratesPerMillion": {
+          "input": 8,
+          "cached": 0.4,
+          "output": 40
+        },
+        "estimatedUsd": 6.1891376000000005
+      }
+    ],
+    "totalTokens": 12532751,
+    "estimatedUsd": 6.1891376,
+    "scope": "Recorded model calls in active intervals only. Standard short-context API equivalent, excluding tools and local speech. Actual charges unavailable.",
+    "pricing": "https://developers.openai.com/api/docs/pricing",
+    "rateDate": "2026-12-12"
+  },
+  "workers": [
+    {
+      "name": "/root/concept",
+      "startedAt": "2026-12-12T15:54:57.421Z",
+      "endedAt": "2026-12-12T15:57:26.473Z",
+      "durationMs": 149052,
+      "intervals": [
+        [
+          "2026-12-12T15:54:57.421Z",
+          "2026-12-12T15:57:26.473Z"
+        ]
+      ],
+      "models": [
+        {
+          "model": "gpt-6.3-astra",
+          "requests": 19,
+          "input": 817851,
+          "cached": 765696,
+          "output": 3925,
+          "total": 821776,
+          "writes": 0,
+          "ratesPerMillion": {
+            "input": 8,
+            "cached": 0.4,
+            "output": 40
+          },
+          "estimatedUsd": 0.8805184
+        }
+      ],
+      "totalTokens": 821776,
+      "estimatedUsd": 0.8805184,
+      "scope": "Recorded model calls in active intervals only. Standard short-context API equivalent, excluding tools and local speech. Actual charges unavailable.",
+      "pricing": "https://developers.openai.com/api/docs/pricing",
+      "rateDate": "2026-12-12"
+    },
+    {
+      "name": "/root/design",
+      "startedAt": "2026-12-12T15:55:03.293Z",
+      "endedAt": "2026-12-12T15:55:26.920Z",
+      "durationMs": 23627,
+      "intervals": [
+        [
+          "2026-12-12T15:55:03.293Z",
+          "2026-12-12T15:55:26.920Z"
+        ]
+      ],
+      "models": [
+        {
+          "model": "gpt-6.3-astra",
+          "requests": 4,
+          "input": 110321,
+          "cached": 82048,
+          "output": 310,
+          "total": 110631,
+          "writes": 0,
+          "ratesPerMillion": {
+            "input": 8,
+            "cached": 0.4,
+            "output": 40
+          },
+          "estimatedUsd": 0.2714032
+        }
+      ],
+      "totalTokens": 110631,
+      "estimatedUsd": 0.2714032,
+      "scope": "Recorded model calls in active intervals only. Standard short-context API equivalent, excluding tools and local speech. Actual charges unavailable.",
+      "pricing": "https://developers.openai.com/api/docs/pricing",
+      "rateDate": "2026-12-12"
+    },
+    {
+      "name": "/root/physics_final",
+      "startedAt": "2026-12-12T15:57:47.773Z",
+      "endedAt": "2026-12-12T16:00:19.366Z",
+      "durationMs": 143089,
+      "intervals": [
+        [
+          "2026-12-12T15:57:47.773Z",
+          "2026-12-12T16:00:02.954Z"
+        ],
+        [
+          "2026-12-12T16:00:11.458Z",
+          "2026-12-12T16:00:19.366Z"
+        ]
+      ],
+      "models": [
+        {
+          "model": "gpt-6.3-astra",
+          "requests": 18,
+          "input": 710610,
+          "cached": 676224,
+          "output": 3405,
+          "total": 714015,
+          "writes": 0,
+          "ratesPerMillion": {
+            "input": 8,
+            "cached": 0.4,
+            "output": 40
+          },
+          "estimatedUsd": 0.6817776000000001
+        }
+      ],
+      "totalTokens": 714015,
+      "estimatedUsd": 0.6817776,
+      "scope": "Recorded model calls in active intervals only. Standard short-context API equivalent, excluding tools and local speech. Actual charges unavailable.",
+      "pricing": "https://developers.openai.com/api/docs/pricing",
+      "rateDate": "2026-12-12"
+    },
+    {
+      "name": "/root/visual_final",
+      "startedAt": "2026-12-12T15:57:53.279Z",
+      "endedAt": "2026-12-12T15:58:13.080Z",
+      "durationMs": 19801,
+      "intervals": [
+        [
+          "2026-12-12T15:57:53.279Z",
+          "2026-12-12T15:58:13.080Z"
+        ]
+      ],
+      "models": [
+        {
+          "model": "gpt-6.3-astra",
+          "requests": 4,
+          "input": 112231,
+          "cached": 83328,
+          "output": 321,
+          "total": 112552,
+          "writes": 0,
+          "ratesPerMillion": {
+            "input": 8,
+            "cached": 0.4,
+            "output": 40
+          },
+          "estimatedUsd": 0.2773952
+        }
+      ],
+      "totalTokens": 112552,
+      "estimatedUsd": 0.2773952,
+      "scope": "Recorded model calls in active intervals only. Standard short-context API equivalent, excluding tools and local speech. Actual charges unavailable.",
+      "pricing": "https://developers.openai.com/api/docs/pricing",
+      "rateDate": "2026-12-12"
+    }
+  ],
+  "artifactSha256": "cee716dbe8a42f77a05e2da80cfcbcd7484ac45919c877e96c6b9d678f1f298d"
+}

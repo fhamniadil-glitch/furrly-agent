@@ -1,0 +1,27 @@
+{
+  "reviewer": "independent",
+  "round": 2,
+  "htmlSha256": "3ced993ecd38801246e581834cc17221151969091d51d6af136b01d5a441c132",
+  "modelSha256": "7c16b231f7a04122c3858416e9e1ddc85e794feec24da18c20334e6f2b10f5f0",
+  "shotSha256s": {
+    "step0-light.png": "6e367f73ed2c0173215956c862643652678afe65424127be0e7d7a92156a6bad",
+    "step0-dark.png": "18fe456335fd8f3da01a8c8b05a4a4d2db17793d8e2000451eb449a469efbab2",
+    "mid-focus.png": "d6be09b69fdef5c8399bd3434dc5818ddd3090e61570a45dc41eef7b7b8c582b",
+    "final-step.png": "b14e56784be4db78016150fa5d40bc1af349f7b9eda9bb068a79ceca3cf83c4e"
+  },
+  "sceneId": "v6-engine",
+  "conceptual": {
+    "status": "pass",
+    "summary": "The narration follows the four-stroke cycle from piston motion to crankshaft rotation, then connects even firing to transmission and wheel motion. Both gear variants produced finite values throughout the sampled operating range. Wheel RPM rises with engine RPM, and the model reports 150 power strokes per second at 3,000 RPM. The try-out predicate passes only in Low gear and verifies the reduction described in the prompt and success text.",
+    "blockers": [],
+    "nits": []
+  },
+  "visual": {
+    "status": "pass",
+    "summary": "The 3D matte-clay cutaway is recognizable and legible in both themes. Callouts are clear, and the model fits around the subtitles, controls, and challenge card.",
+    "blockers": [],
+    "nits": [
+      "The dark-mode orbit hint and telemetry captions could use slightly more contrast."
+    ]
+  }
+}

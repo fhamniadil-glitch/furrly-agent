@@ -1,0 +1,2868 @@
+{
+  "schema": "visualize.spec/1",
+  "schemaVersion": "1.0",
+  "id": "zipper",
+  "title": "How a Zip Locks Two Rows of Teeth",
+  "about": "Look inside the slider and see why a zip stays shut.",
+  "intent": "explain",
+  "domain": "general",
+  "engine": "A",
+  "mode": "interactive",
+  "requiredCapabilities": [
+    "expressions-v1",
+    "visual-plan-v1",
+    "custom-scene-v1",
+    "what-ifs-v1",
+    "comparisons-v1",
+    "depths-v1",
+    "session-v1",
+    "evidence-v2"
+  ],
+  "mechanism": {
+    "source": "a pull on the slider",
+    "path": "a channel shaped like a Y",
+    "effect": "teeth that lock or let go",
+    "control": "direction and slope"
+  },
+  "visual": {
+    "shortTitle": "The zip",
+    "question": "How does one small slider close a zip, and why does it stay closed?",
+    "view": "scene",
+    "strategy": "literal",
+    "why": "With a clear lid you can watch the walls and the wedge do their work on real teeth.",
+    "alternatives": [
+      {
+        "strategy": "structural",
+        "reason": "A line drawing shows the Y but not how the heads catch."
+      }
+    ],
+    "scene": {
+      "cameras": [
+        "hero",
+        "slider",
+        "teeth",
+        "versus"
+      ],
+      "reads": [
+        "view",
+        "rowPushN",
+        "closedMm",
+        "wallDeg",
+        "worn",
+        "lost",
+        "tugN",
+        "buttons"
+      ]
+    },
+    "experiment": {
+      "control": "wallDeg",
+      "observe": "rowPushN"
+    }
+  },
+  "entities": [
+    {
+      "id": "upper_teeth",
+      "kind": "stage",
+      "label": "Upper row",
+      "description": "Teeth on one edge. Each has a narrow neck and a wide head.",
+      "props": {
+        "metric": "lockedTeeth"
+      }
+    },
+    {
+      "id": "lower_teeth",
+      "kind": "stage",
+      "label": "Lower row",
+      "description": "The same teeth, half a step along, so each fits between two above."
+    },
+    {
+      "id": "slider",
+      "kind": "stage",
+      "label": "Slider",
+      "description": "A hollow block with a channel shaped like a Y. Its lid is drawn clear.",
+      "props": {
+        "metric": "closedTeeth"
+      }
+    },
+    {
+      "id": "walls",
+      "kind": "stage",
+      "label": "Side walls",
+      "description": "Squeeze the two rows together as the slider moves forward.",
+      "props": {
+        "metric": "rowPushN"
+      }
+    },
+    {
+      "id": "wedge",
+      "kind": "stage",
+      "label": "Wedge",
+      "description": "Splits the two rows apart as the slider moves back."
+    },
+    {
+      "id": "cloth",
+      "kind": "boundary",
+      "label": "Cloth",
+      "description": "Each row is clamped to a strip of tape, sewn to the cloth."
+    },
+    {
+      "id": "pull",
+      "kind": "stage",
+      "label": "Sideways pull",
+      "description": "Pulls the two sides straight apart.",
+      "props": {
+        "metric": "toothN"
+      }
+    },
+    {
+      "id": "buttons",
+      "kind": "stage",
+      "label": "Buttons",
+      "description": "The same cloth held by buttons."
+    }
+  ],
+  "relationships": [
+    {
+      "from": "slider",
+      "to": "walls",
+      "kind": "contains",
+      "label": "has"
+    },
+    {
+      "from": "slider",
+      "to": "wedge",
+      "kind": "contains",
+      "label": "has"
+    },
+    {
+      "from": "walls",
+      "to": "upper_teeth",
+      "kind": "drives",
+      "label": "press"
+    },
+    {
+      "from": "wedge",
+      "to": "lower_teeth",
+      "kind": "drives",
+      "label": "part"
+    },
+    {
+      "from": "upper_teeth",
+      "to": "cloth",
+      "kind": "depends-on",
+      "label": "clamped to"
+    }
+  ],
+  "parameters": [
+    {
+      "id": "closedMm",
+      "label": "Slider position",
+      "min": 10,
+      "max": 40,
+      "step": 1,
+      "default": 24,
+      "unit": "mm"
+    },
+    {
+      "id": "wallDeg",
+      "label": "Slope of the walls",
+      "min": 12,
+      "max": 35,
+      "step": 1,
+      "default": 25,
+      "unit": "°"
+    },
+    {
+      "id": "view",
+      "label": "What is drawn",
+      "min": 0,
+      "max": 4,
+      "step": 1,
+      "default": 0,
+      "unit": "",
+      "slider": false
+    },
+    {
+      "id": "worn",
+      "label": "Worn slider",
+      "min": 0,
+      "max": 1,
+      "step": 1,
+      "default": 0,
+      "unit": "",
+      "slider": false
+    },
+    {
+      "id": "lost",
+      "label": "Missing tooth",
+      "min": 0,
+      "max": 1,
+      "step": 1,
+      "default": 0,
+      "unit": "",
+      "slider": false
+    },
+    {
+      "id": "tugN",
+      "label": "Sideways pull",
+      "min": 0,
+      "max": 100,
+      "step": 100,
+      "default": 0,
+      "unit": "N",
+      "slider": false
+    },
+    {
+      "id": "buttons",
+      "label": "Show buttons",
+      "min": 0,
+      "max": 1,
+      "step": 1,
+      "default": 0,
+      "unit": "",
+      "slider": false
+    }
+  ],
+  "model": {
+    "id": "mechanics/zip-teaching",
+    "version": "1.0.0",
+    "assumptions": [
+      "You pull the slider with 5 newtons.",
+      "Nothing rubs, so all of the pull goes into the walls.",
+      "Both rows are pressed equally.",
+      "The locked teeth share a sideways pull evenly.",
+      "The teeth lock only if the rows are pressed at least 95% of the way."
+    ],
+    "equations": [
+      {
+        "id": "closedTeeth",
+        "label": "Teeth the slider has passed",
+        "unit": "",
+        "readout": false,
+        "expr": "round(2 * closedMm / pitchMm)"
+      },
+      {
+        "id": "leanRad",
+        "label": "Slope of the walls",
+        "unit": "rad",
+        "readout": false,
+        "expr": "wallDeg * radPerDeg"
+      },
+      {
+        "id": "squeezeX",
+        "label": "Push on each row compared with your pull",
+        "unit": "x",
+        "readout": false,
+        "expr": "cos(leanRad) / (2 * sin(leanRad))"
+      },
+      {
+        "id": "rowPushN",
+        "label": "Push on each row",
+        "unit": "N",
+        "expr": "round(handN * squeezeX, 1)"
+      },
+      {
+        "id": "channelMm",
+        "label": "Slope takes up",
+        "unit": "mm",
+        "expr": "round(mouthMm * 2 * squeezeX, 1)"
+      },
+      {
+        "id": "wallGapMm",
+        "label": "Extra space between the walls",
+        "unit": "mm",
+        "readout": false,
+        "expr": "worn > 0 ? wearMm : 0"
+      },
+      {
+        "id": "pressedPct",
+        "label": "How far the rows are pressed together",
+        "unit": "%",
+        "readout": false,
+        "expr": "round(100 * (1 - wallGapMm / hookMm))"
+      },
+      {
+        "id": "spaceMm",
+        "label": "Widest step between teeth",
+        "unit": "mm",
+        "readout": false,
+        "expr": "lost > 0 ? 2 * pitchMm : pitchMm"
+      },
+      {
+        "id": "lockedTeeth",
+        "label": "Locked teeth",
+        "unit": "",
+        "expr": "pressedPct >= 95 ? closedTeeth - (spaceMm > pitchMm && closedMm >= holeMm ? 1 : 0) : 0"
+      },
+      {
+        "id": "gripCount",
+        "label": "Neighbours that hold a tooth there",
+        "unit": "",
+        "readout": false,
+        "expr": "closedMm >= holeMm ? round(2 * pitchMm / spaceMm) : 0"
+      },
+      {
+        "id": "pullN",
+        "label": "Sideways pull",
+        "unit": "N",
+        "readout": false,
+        "expr": "tugN"
+      },
+      {
+        "id": "shareN",
+        "label": "Even share of the pull",
+        "unit": "N",
+        "readout": false,
+        "expr": "2 * pullN / closedTeeth"
+      },
+      {
+        "id": "toothN",
+        "label": "Pull on each tooth",
+        "unit": "N",
+        "readout": false,
+        "expr": "lockedTeeth > 0 ? round(shareN, 1) : 0"
+      },
+      {
+        "id": "zipPoints",
+        "label": "Teeth on one side in 10 cm",
+        "unit": "",
+        "readout": false,
+        "expr": "lengthMm / pitchMm"
+      },
+      {
+        "id": "buttonPoints",
+        "label": "Buttons in 10 cm",
+        "unit": "",
+        "readout": false,
+        "expr": "lengthMm / buttonMm"
+      },
+      {
+        "id": "zipGapMm",
+        "label": "Widest gap in a zip",
+        "unit": "mm",
+        "readout": false,
+        "expr": "round(lengthMm / (2 * zipPoints), 2)"
+      },
+      {
+        "id": "buttonGapMm",
+        "label": "Widest gap between buttons",
+        "unit": "mm",
+        "readout": false,
+        "expr": "lengthMm / buttonPoints"
+      },
+      {
+        "id": "zipEachN",
+        "label": "Pull on each tooth, zip",
+        "unit": "N",
+        "readout": false,
+        "expr": "round(testN / zipPoints, 2)"
+      },
+      {
+        "id": "buttonEachN",
+        "label": "Pull on each button",
+        "unit": "N",
+        "readout": false,
+        "expr": "round(testN / buttonPoints, 2)"
+      }
+    ],
+    "constants": [
+      {
+        "id": "pitchMm",
+        "label": "Step from tooth to tooth in one row",
+        "value": 2.5,
+        "unit": "mm"
+      },
+      {
+        "id": "radPerDeg",
+        "label": "Radians in a degree",
+        "value": 0.0174533,
+        "unit": "rad/°"
+      },
+      {
+        "id": "handN",
+        "label": "Pull on the slider",
+        "value": 5,
+        "unit": "N"
+      },
+      {
+        "id": "mouthMm",
+        "label": "How far each arm of the Y opens",
+        "value": 2.75,
+        "unit": "mm"
+      },
+      {
+        "id": "wearMm",
+        "label": "Extra space in a worn slider",
+        "value": 0.4,
+        "unit": "mm"
+      },
+      {
+        "id": "hookMm",
+        "label": "How far the heads overlap",
+        "value": 1.8,
+        "unit": "mm"
+      },
+      {
+        "id": "lengthMm",
+        "label": "Length compared",
+        "value": 100,
+        "unit": "mm"
+      },
+      {
+        "id": "buttonMm",
+        "label": "Step from button to button",
+        "value": 20,
+        "unit": "mm"
+      },
+      {
+        "id": "testN",
+        "label": "Pull compared",
+        "value": 100,
+        "unit": "N"
+      },
+      {
+        "id": "holeMm",
+        "label": "Where the missing tooth sits",
+        "value": 13.75,
+        "unit": "mm"
+      }
+    ],
+    "provenance": {
+      "kind": "illustrative",
+      "disclosure": "The ramp formula is standard mechanics. The sizes and the wear are chosen for the lesson."
+    },
+    "limits": [
+      "In a real slider, rubbing takes part of your pull, so the true push is smaller.",
+      "Zips have many tooth shapes. Some have coils in place of separate teeth.",
+      "The model has no breaking point for teeth or cloth."
+    ]
+  },
+  "variants": [
+    {
+      "name": "rest",
+      "label": "Working zip",
+      "defaults": {
+        "closedMm": 24,
+        "wallDeg": 25,
+        "worn": 0,
+        "lost": 0,
+        "tugN": 0,
+        "buttons": 0
+      }
+    },
+    {
+      "name": "gentle",
+      "label": "Gentle slope",
+      "defaults": {
+        "closedMm": 24,
+        "wallDeg": 14,
+        "worn": 0,
+        "lost": 0,
+        "tugN": 0,
+        "buttons": 0
+      }
+    },
+    {
+      "name": "worn",
+      "label": "Worn slider",
+      "defaults": {
+        "closedMm": 24,
+        "wallDeg": 25,
+        "worn": 1,
+        "lost": 0,
+        "tugN": 0,
+        "buttons": 0
+      }
+    },
+    {
+      "name": "lost",
+      "label": "Lost tooth",
+      "defaults": {
+        "closedMm": 24,
+        "wallDeg": 25,
+        "worn": 0,
+        "lost": 1,
+        "tugN": 0,
+        "buttons": 0
+      }
+    },
+    {
+      "name": "tug",
+      "label": "Pulled apart",
+      "defaults": {
+        "closedMm": 24,
+        "wallDeg": 25,
+        "worn": 0,
+        "lost": 0,
+        "tugN": 100,
+        "buttons": 0
+      }
+    },
+    {
+      "name": "buttons",
+      "label": "Buttons",
+      "defaults": {
+        "closedMm": 24,
+        "wallDeg": 25,
+        "worn": 0,
+        "lost": 0,
+        "tugN": 0,
+        "buttons": 1
+      }
+    }
+  ],
+  "whatIfs": [
+    {
+      "id": "worn",
+      "question": "What if the slider is worn out?",
+      "asks": [
+        "the slider is worn out",
+        "the slider is worn",
+        "the slider wears out",
+        "the slider is loose",
+        "the slider is bent",
+        "the slider is broken",
+        "the zip opens behind the slider",
+        "my zip opens behind the slider",
+        "the zip will not stay closed",
+        "the zip does not stay closed",
+        "the zipper splits",
+        "the teeth do not lock"
+      ],
+      "set": {
+        "worn": 1
+      },
+      "variant": "worn",
+      "chain": [
+        {
+          "observe": "wallGapMm",
+          "part": "walls",
+          "moves": "up",
+          "text": "Years of rubbing have spread the walls by a fraction of a millimetre."
+        },
+        {
+          "observe": "pressedPct",
+          "part": "walls",
+          "moves": "down",
+          "text": "They no longer press the rows all the way together."
+        },
+        {
+          "observe": "lockedTeeth",
+          "part": "upper_teeth",
+          "moves": "down",
+          "text": "The heads never get past each other. The slider moves along, but the rows open again behind it."
+        }
+      ],
+      "note": "The teeth are fine. People squeeze the slider with pliers to close it up again. That can work, but it can also break the slider."
+    },
+    {
+      "id": "lost",
+      "question": "What if one tooth is missing?",
+      "asks": [
+        "one tooth is missing",
+        "a tooth is missing",
+        "a tooth falls out",
+        "a tooth breaks",
+        "a tooth breaks off",
+        "you lose a tooth",
+        "it loses a tooth",
+        "a tooth is gone",
+        "one tooth breaks"
+      ],
+      "set": {
+        "lost": 1
+      },
+      "variant": "lost",
+      "chain": [
+        {
+          "observe": "spaceMm",
+          "part": "lower_teeth",
+          "moves": "up",
+          "text": "The missing tooth leaves a space twice as wide in its row."
+        },
+        {
+          "observe": "gripCount",
+          "part": "upper_teeth",
+          "moves": "down",
+          "text": "The teeth next to it are held from one side only, so this is the weakest place.",
+          "still": "The space is still in the open part of the zip, so nothing there has to hold yet."
+        }
+      ],
+      "note": "In this model the slider still runs over the gap. More missing teeth would leave a wider one."
+    },
+    {
+      "id": "tug",
+      "question": "What if you pull the two sides apart?",
+      "asks": [
+        "you pull the two sides apart",
+        "i pull the two sides apart",
+        "you pull it apart",
+        "i pull it apart",
+        "you pull the cloth apart",
+        "i pull the cloth",
+        "you tug on it",
+        "the jacket is too tight",
+        "the trousers are too tight",
+        "you pull it sideways"
+      ],
+      "set": {
+        "tugN": 100
+      },
+      "variant": "tug",
+      "chain": [
+        {
+          "observe": "pullN",
+          "part": "pull",
+          "moves": "up",
+          "text": "A pull of 100 newtons is about the weight of a 10 kilogram bag."
+        },
+        {
+          "observe": "toothN",
+          "part": "upper_teeth",
+          "moves": "up",
+          "text": "The locked teeth share it, so each one carries only a little. None of them let go.",
+          "still": "These teeth never locked, so they carry nothing and the two sides just part."
+        }
+      ],
+      "note": "A straight pull only presses the heads against each other. The wedge in the slider is what parts the rows."
+    }
+  ],
+  "comparisons": [
+    {
+      "id": "buttons",
+      "question": "How is a zip different from buttons?",
+      "asks": [
+        "compare it with buttons",
+        "compare it to buttons",
+        "compare a zip with buttons",
+        "zip or buttons",
+        "why not use buttons",
+        "is a zip better than buttons",
+        "how do buttons compare",
+        "what about buttons",
+        "show buttons"
+      ],
+      "set": {
+        "buttons": 1
+      },
+      "variant": "buttons",
+      "camera": "versus",
+      "callouts": [
+        {
+          "target": "lower_teeth",
+          "label": "Zip"
+        },
+        {
+          "target": "buttons",
+          "label": "Buttons"
+        }
+      ],
+      "a": "Zip",
+      "b": "Buttons",
+      "rows": [
+        {
+          "label": "Points on one side",
+          "a": "zipPoints",
+          "b": "buttonPoints",
+          "wins": "a",
+          "better": "high",
+          "text": "In 10 cm every tooth holds, so a zip holds along its whole length."
+        },
+        {
+          "label": "Widest gap",
+          "a": "zipGapMm",
+          "b": "buttonGapMm",
+          "wins": "a",
+          "better": "low",
+          "text": "Between buttons the cloth can gape, and wind gets in."
+        },
+        {
+          "label": "Pull on each",
+          "a": "zipEachN",
+          "b": "buttonEachN",
+          "wins": "a",
+          "better": "low",
+          "text": "100 newtons over 10 cm, shared by everything that holds."
+        }
+      ],
+      "verdicts": [
+        {
+          "text": "One pull closes a zip, and it leaves no gaps. But if its slider fails, all of it fails, while a lost button is one lost button."
+        }
+      ],
+      "note": "These buttons sit 2 cm apart, which we chose. Further apart, the gaps would be wider still. The picture shows about 5 cm of each."
+    }
+  ],
+  "learningLoop": {
+    "observe": "The walls slope at 25 degrees. You pull with 5 newtons and each row is pressed with 5.4.",
+    "predict": "Now the walls get a gentler slope of 14 degrees. Your pull stays the same. Decide what happens before you see it.",
+    "predictChoice": {
+      "prompt": "The slope goes from 25 degrees to 14. What happens to the push on each row?",
+      "options": [
+        "It gets weaker",
+        "It stays at about 5 newtons",
+        "It nearly doubles"
+      ],
+      "correctIndex": 2,
+      "whyNot": [
+        "A gentler ramp trades distance for force. The slider moves further, so it presses harder.",
+        "The pull is the same, but the slope decides how it is turned sideways.",
+        null
+      ],
+      "explanation": "Each row is now pressed with 10 newtons. The slope takes up almost twice the length, too."
+    },
+    "manipulate": "Set Slope of the walls to 20 in Tune, then to 14. Watch the slider grow.",
+    "discover": "Each row gets 5.4 newtons at 25 degrees, 6.9 at 20 and 10 at 14. A gentler slope presses harder.",
+    "explain": "The walls are a ramp. A longer path at the same pull means more force at the end of it.",
+    "test": "Press each row with at least 10 newtons, with the same pull of 5 newtons. Use Slope of the walls in Tune.",
+    "transfer": "A friend's jacket zip closes, then pops open behind the slider. All its teeth look perfect.",
+    "transferChoice": {
+      "prompt": "The slider moves, but the zip opens again behind it. What is wrong?",
+      "options": [
+        "The slider never passed the teeth",
+        "The slider's walls have spread",
+        "Nothing, zips do that"
+      ],
+      "correctIndex": 1,
+      "whyNot": [
+        "It did pass them. They went through, but were not pressed together far enough.",
+        null,
+        "A good zip stays shut. Something is not pressing the rows together."
+      ],
+      "explanation": "The walls are 0.4 mm too far apart, so the heads never get past each other. Squeezing the slider closed can fix it, but it can also break it."
+    }
+  },
+  "learningChecks": {
+    "version": 1,
+    "stages": {
+      "observe": "here",
+      "predict": "gentle",
+      "manipulate": "middle",
+      "discover": "middle",
+      "explain": "gentle-again",
+      "test": "double",
+      "transfer": "pops-open"
+    },
+    "scenarios": [
+      {
+        "id": "here",
+        "step": "A gentle slope presses harder",
+        "preset": "rest",
+        "checks": [
+          {
+            "field": "rowPushN",
+            "eq": 5.4,
+            "unit": "N"
+          }
+        ]
+      },
+      {
+        "id": "gentle",
+        "step": "A gentle slope presses harder",
+        "preset": "gentle",
+        "before": "here",
+        "checks": [
+          {
+            "field": "rowPushN",
+            "eq": 10,
+            "unit": "N"
+          }
+        ],
+        "choiceChecks": [
+          "rowPushN < 5",
+          "rowPushN > 4.5 && rowPushN < 5.5",
+          "rowPushN > 9.5 && rowPushN < 11"
+        ]
+      },
+      {
+        "id": "middle",
+        "step": "A gentle slope presses harder",
+        "preset": "rest",
+        "params": {
+          "wallDeg": 20
+        },
+        "checks": [
+          {
+            "field": "rowPushN",
+            "eq": 6.9,
+            "unit": "N"
+          }
+        ]
+      },
+      {
+        "id": "gentle-again",
+        "step": "A gentle slope presses harder",
+        "preset": "gentle",
+        "checks": [
+          {
+            "field": "rowPushN",
+            "eq": 10,
+            "unit": "N"
+          },
+          {
+            "field": "channelMm",
+            "eq": 11,
+            "unit": "mm"
+          }
+        ]
+      },
+      {
+        "id": "double",
+        "step": "Double the force of your hand",
+        "preset": "rest",
+        "params": {
+          "wallDeg": 13
+        },
+        "checks": [
+          {
+            "field": "rowPushN",
+            "eq": 10.8,
+            "unit": "N"
+          }
+        ],
+        "accepted": true
+      },
+      {
+        "id": "not-double",
+        "step": "Double the force of your hand",
+        "preset": "rest",
+        "params": {
+          "wallDeg": 16
+        },
+        "checks": [
+          {
+            "field": "rowPushN",
+            "eq": 8.7,
+            "unit": "N"
+          }
+        ],
+        "accepted": false
+      },
+      {
+        "id": "pops-open",
+        "step": "Two rows of tiny hooks",
+        "preset": "worn",
+        "before": "here",
+        "checks": [
+          {
+            "field": "wallGapMm",
+            "eq": 0.4,
+            "unit": "mm"
+          },
+          {
+            "field": "lockedTeeth",
+            "eq": 0,
+            "unit": ""
+          }
+        ],
+        "choiceChecks": [
+          "closedTeeth < 1",
+          "pressedPct < 95 && closedTeeth > 0",
+          "lockedTeeth > 0"
+        ]
+      }
+    ]
+  },
+  "depths": [
+    {
+      "id": "twelve",
+      "label": "Age 12",
+      "asks": [
+        "explain it like i am twelve",
+        "explain it like i m twelve",
+        "explain it like i m 12",
+        "explain it like i am 12",
+        "explain it to a twelve year old",
+        "explain it simply",
+        "explain it more simply",
+        "make it simpler",
+        "simpler",
+        "explain it to a kid",
+        "explain it like i m a kid",
+        "explain it like i m five",
+        "explain it like i m ten"
+      ],
+      "avoid": [
+        "mechanical advantage",
+        "friction",
+        "elastic",
+        "deformation",
+        "engage",
+        "disengage",
+        "perpendicular",
+        "lateral",
+        "flange",
+        "flanges",
+        "chain",
+        "pitch"
+      ],
+      "sentenceWords": 16,
+      "units": [
+        "mm",
+        "N",
+        "x",
+        "%",
+        "°",
+        "rad",
+        ""
+      ],
+      "labels": {
+        "closedMm": "Slider position",
+        "wallDeg": "Slope of the walls",
+        "rest": "Working zip",
+        "gentle": "Gentle slope",
+        "worn": "Worn slider",
+        "lost": "Lost tooth",
+        "tug": "Pulled apart",
+        "buttons": "Buttons",
+        "rowPushN": "Push on each row",
+        "channelMm": "Slope takes up",
+        "lockedTeeth": "Locked teeth",
+        "wallGapMm": "Extra space",
+        "pressedPct": "Pressed together",
+        "spaceMm": "Space between teeth",
+        "gripCount": "Neighbours that hold",
+        "pullN": "Sideways pull",
+        "toothN": "Pull on each tooth"
+      },
+      "parts": {
+        "upper_teeth": {
+          "label": "Upper row",
+          "description": "Teeth on one edge. Each has a thin neck and a wide head."
+        },
+        "lower_teeth": {
+          "label": "Lower row",
+          "description": "The same teeth, moved half a step. Each one fits between two others."
+        },
+        "slider": {
+          "label": "Slider",
+          "description": "A hollow block with a path inside like a Y. We made its lid clear."
+        },
+        "walls": {
+          "label": "Side walls",
+          "description": "Squeeze the two rows together when the slider goes forward."
+        },
+        "wedge": {
+          "label": "Wedge",
+          "description": "Splits the two rows apart when the slider goes back."
+        },
+        "cloth": {
+          "label": "Cloth",
+          "description": "The teeth hold on to a strip that is sewn to the cloth."
+        },
+        "pull": {
+          "label": "Sideways pull",
+          "description": "Pulls the two sides straight apart."
+        },
+        "buttons": {
+          "label": "Buttons",
+          "description": "The same cloth, held by buttons."
+        }
+      },
+      "answers": {
+        "worn": {
+          "question": "What if the slider is worn out?",
+          "chain": [
+            {
+              "text": "Years of rubbing have spread the walls a tiny bit."
+            },
+            {
+              "text": "Now they do not press the rows all the way together."
+            },
+            {
+              "text": "The heads never get past each other. So the rows open again behind the slider."
+            }
+          ],
+          "note": "The teeth are fine. Some people squeeze the slider with pliers. That can fix it, but it can also break it."
+        },
+        "lost": {
+          "question": "What if one tooth is missing?",
+          "chain": [
+            {
+              "text": "The missing tooth leaves a space twice as wide."
+            },
+            {
+              "text": "The teeth next to it are held on one side only. This is the weakest place.",
+              "still": "The space is still in the open part. Nothing there has to hold yet."
+            }
+          ],
+          "note": "Here, the slider still runs over the gap."
+        },
+        "tug": {
+          "question": "What if you pull the two sides apart?",
+          "chain": [
+            {
+              "text": "This pull is as strong as the weight of a 10 kilogram bag."
+            },
+            {
+              "text": "All the locked teeth share it, so each one carries only a little. None of them let go.",
+              "still": "These teeth never locked, so they hold nothing. The two sides just come apart."
+            }
+          ],
+          "note": "A straight pull only presses the heads together. The wedge in the slider sets them free."
+        },
+        "buttons": {
+          "question": "How is a zip different from buttons?",
+          "a": "Zip",
+          "b": "Buttons",
+          "callouts": [
+            "Zip",
+            "Buttons"
+          ],
+          "rows": [
+            {
+              "label": "Points on one side",
+              "text": "In 10 cm every tooth holds, so a zip holds all the way along."
+            },
+            {
+              "label": "Widest gap",
+              "text": "Between buttons the cloth can open up, and wind gets in."
+            },
+            {
+              "label": "Pull on each",
+              "text": "All the points share the same pull. More points means less for each."
+            }
+          ],
+          "verdicts": [
+            "One pull closes a zip and leaves no gaps. But if its slider breaks, the whole zip fails."
+          ],
+          "note": "We chose how far apart the buttons are. Further apart, the gaps would be even wider. The picture shows about 5 cm of each."
+        }
+      },
+      "guide": {
+        "observe": "The walls slope at 25 degrees. You pull with 5 newtons and each row gets 5.4.",
+        "predict": "Now the slope gets gentler, 14 degrees. You pull just as hard. What do you think will happen?",
+        "predictChoice": {
+          "prompt": "The slope goes from 25 degrees to 14. What happens to the push on each row?",
+          "options": [
+            "It gets weaker",
+            "It stays at about 5 newtons",
+            "It nearly doubles"
+          ],
+          "whyNot": [
+            "A gentle ramp makes a job easier. You go further, but you press harder.",
+            "You pull the same. But the slope decides how much of it goes sideways.",
+            null
+          ],
+          "explanation": "Each row now gets 10 newtons. The slope takes up almost twice the length, too."
+        },
+        "manipulate": "Set Slope of the walls to 20 in Tune, then to 14. Watch the slider grow.",
+        "discover": "Each row gets 5.4 newtons at 25 degrees, 6.9 at 20 and 10 at 14. A gentler slope presses harder.",
+        "explain": "The walls are a ramp. You move further along it, and get more force at the end.",
+        "test": "Press each row with at least 10 newtons. Use Slope of the walls in Tune.",
+        "transfer": "A friend's zip closes, then pops open behind the slider. All its teeth look perfect.",
+        "transferChoice": {
+          "prompt": "The slider moves, but the zip opens again behind it. What is wrong?",
+          "options": [
+            "The slider never passed the teeth",
+            "The slider's walls have spread",
+            "Nothing, zips do that"
+          ],
+          "whyNot": [
+            "It did pass them. But it did not press them together far enough.",
+            null,
+            "A good zip stays shut. Something is not pressing the rows together."
+          ],
+          "explanation": "The walls are 0.4 mm too far apart. So the heads never get past each other."
+        }
+      },
+      "steps": [
+        {
+          "tab": "Rows",
+          "title": "Two rows of tiny hooks",
+          "narration": "A zip is two rows of small teeth on the edges of the cloth. Each tooth has a thin neck and a wide head. In the closed part, every head sits behind the heads across from it.",
+          "callouts": [
+            "Upper row",
+            "Lower row"
+          ],
+          "cues": [
+            {
+              "say": "two rows",
+              "part": "upper_teeth"
+            },
+            {
+              "say": "the cloth",
+              "part": "cloth"
+            },
+            {
+              "say": "every head",
+              "part": "lower_teeth"
+            }
+          ]
+        },
+        {
+          "tab": "Slider",
+          "title": "A path shaped like a Y",
+          "narration": "The slider does all the work. We made its lid clear, so you can look inside. The path in there looks like a Y. Two rows go in, and one closed zip comes out.",
+          "callouts": [
+            "Side wall",
+            "Wedge"
+          ],
+          "cues": [
+            {
+              "say": "The slider",
+              "part": "slider"
+            },
+            {
+              "say": "The path",
+              "part": "walls"
+            },
+            {
+              "say": "Two rows",
+              "part": "upper_teeth"
+            }
+          ]
+        },
+        {
+          "tab": "Close",
+          "title": "Forward, the walls squeeze",
+          "narration": "Push the slider forward and its walls press the rows together. The rows meet at an angle, so each head can slip between two others. Then they straighten out, and they are locked.",
+          "callouts": [
+            "Walls squeeze",
+            "Lower row"
+          ],
+          "cues": [
+            {
+              "say": "Push the slider forward",
+              "set": {
+                "closedMm": 40
+              }
+            },
+            {
+              "say": "its walls",
+              "part": "walls"
+            },
+            {
+              "say": "each head",
+              "part": "lower_teeth"
+            },
+            {
+              "say": "they are locked",
+              "part": "upper_teeth"
+            }
+          ]
+        },
+        {
+          "tab": "Open",
+          "title": "Backward, the wedge splits",
+          "narration": "Pull it back, and the orange wedge pushes in between the rows. It bends them apart. The heads slip out just like they came in, one after another.",
+          "callouts": [
+            "Wedge",
+            "Upper row"
+          ],
+          "cues": [
+            {
+              "say": "Pull it back",
+              "set": {
+                "closedMm": 14
+              }
+            },
+            {
+              "say": "the orange wedge",
+              "part": "wedge"
+            },
+            {
+              "say": "The heads",
+              "part": "upper_teeth"
+            }
+          ]
+        },
+        {
+          "tab": "Hold",
+          "title": "The wedge sets them free",
+          "narration": "Why does a zip stay shut? Pull it straight apart, and the wide heads catch on each other. Even if you fold it almost double, the rows stay locked. It takes the wedge in the slider to part them.",
+          "callouts": [
+            "Wide head",
+            "Caught behind it"
+          ],
+          "cues": [
+            {
+              "say": "a zip",
+              "part": "cloth"
+            },
+            {
+              "say": "the wide heads",
+              "part": "upper_teeth"
+            },
+            {
+              "say": "the slider",
+              "part": "slider"
+            }
+          ]
+        },
+        {
+          "tab": "Slope",
+          "title": "A gentle slope presses harder",
+          "narration": "The walls work like a ramp. A steep ramp is short, but you must push hard. Make the slope gentler, and the same pull presses much harder on each row.",
+          "callouts": [
+            "Slope",
+            "Wedge"
+          ],
+          "cues": [
+            {
+              "say": "The walls",
+              "part": "walls"
+            },
+            {
+              "say": "A steep ramp",
+              "set": {
+                "wallDeg": 35
+              }
+            },
+            {
+              "say": "Make the slope gentler",
+              "set": {
+                "wallDeg": 12
+              }
+            },
+            {
+              "say": "each row",
+              "part": "upper_teeth"
+            }
+          ]
+        },
+        {
+          "tab": "Your turn",
+          "title": "Double the force of your hand",
+          "narration": "You pull with 5 newtons, about the weight of a full glass. Change the slope until each row gets at least 10 newtons. What else changes?",
+          "callouts": [
+            "Change this slope",
+            "Wedge"
+          ],
+          "prompt": "Press each row with at least 10 newtons. Use Slope of the walls in Tune.",
+          "success": "Each row now gets at least twice your pull.",
+          "cues": [
+            {
+              "say": "You pull",
+              "part": "slider"
+            },
+            {
+              "say": "the slope",
+              "part": "walls"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "curious",
+      "label": "Curious",
+      "asks": [
+        "explain it normally",
+        "the normal version",
+        "the normal explanation",
+        "back to normal",
+        "as it was"
+      ]
+    },
+    {
+      "id": "engineer",
+      "label": "Engineer",
+      "asks": [
+        "explain it like an engineer",
+        "the engineer version",
+        "more technical",
+        "show me the equations",
+        "show me the maths",
+        "give me the details",
+        "go deeper"
+      ],
+      "labels": {
+        "closedMm": "Slider travel",
+        "wallDeg": "Wall angle",
+        "rowPushN": "Lateral force per row",
+        "channelMm": "Ramp length along the chain",
+        "lockedTeeth": "Engaged elements",
+        "wallGapMm": "Channel wear",
+        "pressedPct": "Closure",
+        "spaceMm": "Local pitch",
+        "gripCount": "Supporting neighbours",
+        "pullN": "Crosswise load",
+        "toothN": "Load per element"
+      },
+      "symbols": {
+        "closedMm": "x",
+        "wallDeg": "alpha",
+        "leanRad": "theta",
+        "squeezeX": "k",
+        "rowPushN": "F_s",
+        "channelMm": "L",
+        "closedTeeth": "n",
+        "pullN": "F_c",
+        "shareN": "f",
+        "toothN": "f_t",
+        "spaceMm": "p_g",
+        "wallGapMm": "w",
+        "pressedPct": "c",
+        "lockedTeeth": "n_e"
+      },
+      "answers": {
+        "worn": {
+          "question": "What if the slider channel is worn?",
+          "chain": [
+            {
+              "text": "Wear opens the channel beyond the width of the closed chain."
+            },
+            {
+              "text": "The stem no longer forces full engagement."
+            },
+            {
+              "text": "The heads do not pass each other, so the chain separates behind the slider."
+            }
+          ],
+          "note": "Squeezing the channel closed can restore the fit, but it often comes out uneven and can break the slider."
+        },
+        "lost": {
+          "question": "What if one element is missing?",
+          "chain": [
+            {
+              "text": "The local pitch in that row doubles."
+            },
+            {
+              "text": "Neighbouring elements lose support on one side, which makes this the weakest point under a crosswise load.",
+              "still": "The gap is still in the open section, so nothing there carries load yet."
+            }
+          ],
+          "note": "In this model the slider bridges a single gap, because its channel guides several elements at once."
+        },
+        "tug": {
+          "question": "What if the chain is loaded crosswise?",
+          "chain": [
+            {
+              "text": "The load acts at right angles to the chain, in the plane of the tape."
+            },
+            {
+              "text": "The engaged elements share it, and the heads bear on each other. None disengage.",
+              "still": "No elements are engaged, so they carry no load and the tapes separate."
+            }
+          ],
+          "note": "Even sharing is assumed. A real chain need not share it evenly."
+        },
+        "buttons": {
+          "question": "How do discrete fasteners compare?",
+          "a": "Chain",
+          "b": "Buttons",
+          "callouts": [
+            "Chain",
+            "Buttons"
+          ],
+          "rows": [
+            {
+              "label": "Fasteners per 10 cm, one side",
+              "text": "Each tape carries the full load, so only its own row of elements counts."
+            },
+            {
+              "label": "Unsupported length",
+              "text": "It sets how far the edge can gape between fasteners."
+            },
+            {
+              "label": "Load per fastener",
+              "text": "The same crosswise load, shared evenly."
+            }
+          ],
+          "verdicts": [
+            "The chain spreads load and closes the edge, but it has a single point of failure in the slider."
+          ],
+          "note": "The button spacing is chosen. A wider one would leave larger gaps. The picture shows about 5 cm of each."
+        }
+      },
+      "guide": {
+        "observe": "At a wall angle of 25 degrees, 5 newtons on the slider gives 5.4 newtons on each row.",
+        "predict": "Reduce the wall angle to 14 degrees at the same pull. Estimate the lateral force first.",
+        "predictChoice": {
+          "prompt": "The wall angle goes from 25 to 14 degrees. What happens to the force on each row?",
+          "options": [
+            "It falls",
+            "It is unchanged",
+            "It nearly doubles"
+          ],
+          "whyNot": [
+            "The force varies with the cotangent of the angle, which rises as the angle falls.",
+            "Only the pull is unchanged. The ratio depends on the angle.",
+            null
+          ],
+          "explanation": "It rises to 10 newtons, because the cotangent grows as the angle falls."
+        },
+        "manipulate": "Set Wall angle to 20 in Tune, then to 14. Compare force and ramp length.",
+        "discover": "5.4 newtons at 25 degrees, 6.9 at 20 and 10 at 14. Force and ramp length grow together.",
+        "explain": "Without friction, work in equals work out. A longer ramp gives a larger force over the same opening.",
+        "test": "Reach at least 10 newtons on each row at the same pull. Use Wall angle in Tune.",
+        "transfer": "A zip closes and then separates behind the slider. Every element is intact.",
+        "transferChoice": {
+          "prompt": "The chain separates behind the slider. What is the likely fault?",
+          "options": [
+            "The elements never entered the slider",
+            "The slider channel has widened",
+            "Normal behaviour"
+          ],
+          "whyNot": [
+            "They passed through it, but without full engagement.",
+            null,
+            "A sound chain stays engaged until the wedge parts it."
+          ],
+          "explanation": "With 0.4 mm of wear, closure stops short and the heads do not engage."
+        }
+      },
+      "steps": [
+        {
+          "tab": "Chain",
+          "title": "Staggered elements",
+          "narration": "Each tape carries a row of elements with a narrow neck and a wider head. The two rows are staggered, so in the closed chain every head is trapped behind the opposite heads.",
+          "callouts": [
+            "Upper row",
+            "Lower row"
+          ],
+          "show": [
+            "closedTeeth"
+          ],
+          "cues": [
+            {
+              "say": "a row of elements",
+              "part": "upper_teeth"
+            },
+            {
+              "say": "The two rows",
+              "part": "lower_teeth"
+            }
+          ]
+        },
+        {
+          "tab": "Slider",
+          "title": "The channel sets the path",
+          "narration": "The slider has a Y-shaped channel, shown here with a clear top plate. Its walls and wedge fix the path of both tapes, so elements meet at a controlled angle.",
+          "callouts": [
+            "Side wall",
+            "Wedge"
+          ],
+          "cues": [
+            {
+              "say": "The slider",
+              "part": "slider"
+            },
+            {
+              "say": "Its walls",
+              "part": "walls"
+            },
+            {
+              "say": "wedge fix",
+              "part": "wedge"
+            }
+          ]
+        },
+        {
+          "tab": "Engage",
+          "title": "Walls close the chain",
+          "narration": "Push the slider forward and the walls carry the load. The tapes converge at an angle, which opens the space between heads enough to admit the next one. As the chain straightens, that space closes.",
+          "callouts": [
+            "Walls in contact",
+            "Lower row"
+          ],
+          "cues": [
+            {
+              "say": "Push the slider forward",
+              "set": {
+                "closedMm": 40
+              }
+            },
+            {
+              "say": "the walls",
+              "part": "walls"
+            },
+            {
+              "say": "the next one",
+              "part": "lower_teeth"
+            },
+            {
+              "say": "the chain straightens",
+              "part": "upper_teeth"
+            }
+          ]
+        },
+        {
+          "tab": "Disengage",
+          "title": "The wedge opens it",
+          "narration": "Pull it back and the contact moves from the walls to the wedge. It forces the tapes apart and bends the chain locally, so that heads leave one at a time.",
+          "callouts": [
+            "Wedge",
+            "Upper row"
+          ],
+          "cues": [
+            {
+              "say": "Pull it back",
+              "set": {
+                "closedMm": 14
+              }
+            },
+            {
+              "say": "the wedge",
+              "part": "wedge"
+            },
+            {
+              "say": "heads leave",
+              "part": "upper_teeth"
+            }
+          ]
+        },
+        {
+          "tab": "Lock",
+          "title": "A crosswise load does not open it",
+          "narration": "In a straight chain, a crosswise load presses each head against its neighbours. The chain stays locked even when it is folded almost double. To open it, the wedge in the slider has to force the rows apart.",
+          "callouts": [
+            "Head",
+            "Opposite head"
+          ],
+          "cues": [
+            {
+              "say": "each head",
+              "part": "upper_teeth"
+            },
+            {
+              "say": "the slider",
+              "part": "slider"
+            }
+          ]
+        },
+        {
+          "tab": "Ramp",
+          "title": "Force follows the cotangent",
+          "narration": "Each wall is an inclined plane. Without friction, the lateral force on each row grows with the cotangent of the wall angle. Lower the angle, and both the force and the length grow.",
+          "callouts": [
+            "Inclined wall",
+            "Wedge"
+          ],
+          "show": [
+            "squeezeX"
+          ],
+          "cues": [
+            {
+              "say": "Each wall",
+              "part": "walls"
+            },
+            {
+              "say": "Lower the angle",
+              "set": {
+                "wallDeg": 12
+              }
+            }
+          ]
+        },
+        {
+          "tab": "Your turn",
+          "title": "Double the applied force",
+          "narration": "The pull on the slider is 5 newtons. Find a wall angle that gives at least 10 newtons on each row, and note the ramp length that goes with it.",
+          "callouts": [
+            "Wall angle",
+            "Wedge"
+          ],
+          "show": [
+            "rowPushN"
+          ],
+          "prompt": "Reach at least 10 newtons on each row at the same pull. Use Wall angle in Tune.",
+          "success": "Each row now gets at least twice the pull.",
+          "cues": [
+            {
+              "say": "the slider",
+              "part": "slider"
+            },
+            {
+              "say": "a wall angle",
+              "part": "walls"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "tab": "Rows",
+      "title": "Two rows of tiny hooks",
+      "narration": "A zip is two rows of small teeth, clamped to the edges of the cloth. Each tooth has a narrow neck and a wide head. Where the rows are closed, every head sits behind the heads across from it.",
+      "camera": {
+        "preset": "hero",
+        "zoom": 0.92
+      },
+      "sim": {
+        "closedMm": 34
+      },
+      "focus": [],
+      "callouts": [
+        {
+          "target": "upper_teeth",
+          "label": "Upper row"
+        },
+        {
+          "target": "lower_teeth",
+          "label": "Lower row"
+        }
+      ],
+      "cues": [
+        {
+          "say": "two rows",
+          "part": "upper_teeth"
+        },
+        {
+          "say": "the cloth",
+          "part": "cloth"
+        },
+        {
+          "say": "every head",
+          "part": "lower_teeth"
+        }
+      ]
+    },
+    {
+      "tab": "Slider",
+      "title": "A channel shaped like a Y",
+      "narration": "The slider does all the work, and here its lid is clear. Inside is a channel shaped like a Y. The two rows come in through the arms, and leave through the stem as one.",
+      "camera": {
+        "preset": "slider",
+        "zoom": 1.35
+      },
+      "sim": {
+        "closedMm": 24,
+        "view": 1
+      },
+      "focus": [],
+      "callouts": [
+        {
+          "target": "walls",
+          "label": "Side wall"
+        },
+        {
+          "target": "wedge",
+          "label": "Wedge"
+        }
+      ],
+      "cues": [
+        {
+          "say": "The slider",
+          "part": "slider"
+        },
+        {
+          "say": "a channel",
+          "part": "walls"
+        },
+        {
+          "say": "through the arms",
+          "part": "upper_teeth"
+        },
+        {
+          "say": "the stem",
+          "part": "slider"
+        }
+      ]
+    },
+    {
+      "tab": "Close",
+      "title": "Forward, the walls squeeze",
+      "narration": "Push the slider forward and its walls press the two rows together. The rows meet at an angle, so each head can slip in between two others. Once they are straight again, they are locked.",
+      "camera": {
+        "preset": "hero",
+        "zoom": 0.92
+      },
+      "sim": {
+        "closedMm": 14
+      },
+      "focus": [],
+      "callouts": [
+        {
+          "target": "walls",
+          "label": "Walls squeeze"
+        },
+        {
+          "target": "lower_teeth",
+          "label": "Lower row"
+        }
+      ],
+      "cues": [
+        {
+          "say": "Push the slider forward",
+          "set": {
+            "closedMm": 40
+          }
+        },
+        {
+          "say": "its walls",
+          "part": "walls"
+        },
+        {
+          "say": "each head",
+          "part": "lower_teeth"
+        },
+        {
+          "say": "they are locked",
+          "part": "upper_teeth"
+        }
+      ]
+    },
+    {
+      "tab": "Open",
+      "title": "Backward, the wedge splits",
+      "narration": "Pull it back and the walls have nothing to press. Now the orange wedge drives in between the rows and bends them apart. The heads slip out the way they came in, one after another.",
+      "camera": {
+        "preset": "hero",
+        "zoom": 0.92
+      },
+      "sim": {
+        "closedMm": 40
+      },
+      "focus": [],
+      "callouts": [
+        {
+          "target": "wedge",
+          "label": "Wedge"
+        },
+        {
+          "target": "upper_teeth",
+          "label": "Upper row"
+        }
+      ],
+      "cues": [
+        {
+          "say": "Pull it back",
+          "set": {
+            "closedMm": 14
+          }
+        },
+        {
+          "say": "the orange wedge",
+          "part": "wedge"
+        },
+        {
+          "say": "The heads",
+          "part": "upper_teeth"
+        }
+      ]
+    },
+    {
+      "tab": "Hold",
+      "title": "The wedge sets them free",
+      "narration": "Why does a zip stay shut? Pull the cloth straight apart and the wide heads catch on each other. Even folded almost double, the rows stay locked. It takes the wedge in the slider to part them.",
+      "camera": {
+        "preset": "teeth",
+        "zoom": 1.6
+      },
+      "sim": {
+        "closedMm": 38,
+        "view": 3
+      },
+      "focus": [],
+      "callouts": [
+        {
+          "target": "upper_teeth",
+          "label": "Wide head"
+        },
+        {
+          "target": "lower_teeth",
+          "label": "Caught behind it"
+        }
+      ],
+      "cues": [
+        {
+          "say": "the cloth",
+          "part": "cloth"
+        },
+        {
+          "say": "the wide heads",
+          "part": "upper_teeth"
+        },
+        {
+          "say": "the slider",
+          "part": "slider"
+        }
+      ]
+    },
+    {
+      "tab": "Slope",
+      "title": "A gentle slope presses harder",
+      "narration": "The walls work like a ramp. With a steep slope the slider is short, but your pull is hardly multiplied. Make the slope gentler, and the same pull presses much harder on each row.",
+      "camera": {
+        "preset": "slider",
+        "zoom": 1.35
+      },
+      "sim": {
+        "closedMm": 24,
+        "view": 4
+      },
+      "focus": [],
+      "callouts": [
+        {
+          "target": "walls",
+          "label": "Slope"
+        },
+        {
+          "target": "wedge",
+          "label": "Wedge"
+        }
+      ],
+      "cues": [
+        {
+          "say": "The walls",
+          "part": "walls"
+        },
+        {
+          "say": "a steep slope",
+          "set": {
+            "wallDeg": 35
+          }
+        },
+        {
+          "say": "Make the slope gentler",
+          "set": {
+            "wallDeg": 12
+          }
+        },
+        {
+          "say": "each row",
+          "part": "upper_teeth"
+        }
+      ]
+    },
+    {
+      "tab": "Your turn",
+      "title": "Double the force of your hand",
+      "narration": "You pull the slider with 5 newtons, about the weight of a full glass. Change the slope until each row is pressed with at least 10 newtons. What does it cost you?",
+      "camera": {
+        "preset": "slider",
+        "zoom": 1.35
+      },
+      "sim": {
+        "closedMm": 24,
+        "view": 2
+      },
+      "focus": [],
+      "callouts": [
+        {
+          "target": "walls",
+          "label": "Change this slope"
+        },
+        {
+          "target": "wedge",
+          "label": "Wedge"
+        }
+      ],
+      "tryOut": {
+        "prompt": "Press each row with at least 10 newtons, with the same pull of 5 newtons. Use Slope of the walls in Tune.",
+        "successText": "Each row is now pressed with at least twice your pull.",
+        "expr": "worn == 0 && rowPushN >= 10"
+      },
+      "cues": [
+        {
+          "say": "the slider",
+          "part": "slider"
+        },
+        {
+          "say": "the slope",
+          "part": "walls"
+        }
+      ]
+    }
+  ],
+  "numbers": {
+    "95": {
+      "chosen": "The drawn heads need almost the full overlap to lock. Real zips have their own limit.",
+      "in": [
+        "lockedTeeth"
+      ]
+    },
+    "pitchMm": {
+      "chosen": "Wide enough to draw single teeth clearly. Zips come in many sizes."
+    },
+    "radPerDeg": {
+      "calculated": "3.14159265 / 180",
+      "why": "One degree in radians."
+    },
+    "handN": {
+      "chosen": "A light pull, about the weight of half a litre of water."
+    },
+    "mouthMm": {
+      "chosen": "Drawn wide enough for one row of these teeth to pass."
+    },
+    "wearMm": {
+      "chosen": "Enough wear that the drawn teeth no longer lock."
+    },
+    "hookMm": {
+      "chosen": "How far the drawn heads reach past each other."
+    },
+    "lengthMm": {
+      "chosen": "A length that is easy to picture, for comparing with buttons."
+    },
+    "buttonMm": {
+      "chosen": "A round, close spacing, so the comparison is kind to the buttons."
+    },
+    "testN": {
+      "chosen": "A firm pull, about the weight of 10 kilograms."
+    },
+    "holeMm": {
+      "calculated": "5.5 * pitchMm",
+      "why": "Five and a half steps from the closed end, so the space is easy to see."
+    },
+    "closedMm": {
+      "chosen": "Most of the drawn zip is closed, with some teeth still open."
+    },
+    "wallDeg": {
+      "chosen": "A fairly steep slope, so there is room to make it gentler."
+    },
+    "gentle.wallDeg": {
+      "chosen": "At this slope each row is pressed with twice the pull."
+    },
+    "tug.tugN": {
+      "chosen": "A firm pull, about the weight of 10 kilograms."
+    }
+  },
+  "picture": {
+    "looked": {
+      "of": "da90abd25f01",
+      "saw": "Every head sits behind the heads across from it. The sloping walls close the rows and the wedge opens them. A worn slider leaves the rows unlocked, and a lost tooth leaves one wider step. Nothing contradicts the words."
+    },
+    "parts": [
+      {
+        "part": "upper_teeth",
+        "shows": "Two rows of teeth, half a step apart. Each head sits behind the heads across from it.",
+        "claims": [
+          "nest",
+          "hold"
+        ],
+        "simplified": "Flat teeth with a neck and a head. The patent’s teeth are small cups, and coil zips look different again."
+      },
+      {
+        "part": "slider",
+        "shows": "A channel shaped like a Y, with both rows running through it.",
+        "claims": [
+          "rows"
+        ],
+        "simplified": "Its lid is clear, so you can look inside."
+      },
+      {
+        "part": "walls",
+        "shows": "Sloping sides that press the rows together as the slider moves forward.",
+        "claims": [
+          "one-by-one"
+        ],
+        "simplified": "The push follows a ramp without any rubbing."
+      },
+      {
+        "part": "wedge",
+        "shows": "A wedge between the arms of the Y that parts the rows on the way back.",
+        "claims": [
+          "part"
+        ]
+      },
+      {
+        "part": "cloth",
+        "shows": "The teeth are clamped to a strip along the edge of the cloth.",
+        "claims": [
+          "clamped"
+        ],
+        "simplified": "The zip is drawn about ten times larger than life."
+      }
+    ]
+  },
+  "evidence": {
+    "trace": {
+      "checked": {
+        "step.0.labels": "7d1abff0c070.051cfc",
+        "step.0.narration": "2cf0fdc0f03f.6335e2",
+        "step.1.labels": "0f4c643b63d4.916961",
+        "step.1.narration": "d6c3a917c5b8.615943",
+        "step.2.labels": "8661d91c9159.76ad29",
+        "step.2.narration": "43c1c9750d12.b168ab",
+        "step.3.labels": "1ee3f560a0dd.c591f0",
+        "step.3.narration": "9399fb5969ca.6f6385",
+        "step.4.labels": "9fbee9cc485f.d4434a",
+        "step.4.narration": "ec4a9da92004.9ec36e",
+        "step.5.labels": "d084b37ced24.90ba97",
+        "step.5.narration": "96a57feed945.346f93",
+        "step.6.labels": "023f270539ba.5768dd",
+        "step.6.narration": "9d62333f988c.db550f",
+        "step.6.prompt": "071247460ec1.a610e4",
+        "step.6.success": "12e32e975b31.1cf40d",
+        "case.rest": "ff9b7d99e796.d22519",
+        "case.gentle": "a6a99a7e4172.915bf1",
+        "case.worn": "54b6f4fbd885.65191d",
+        "case.lost": "46d3791333e7.29ecc0",
+        "case.tug": "27dd9e7c369a.9ea593",
+        "case.buttons": "55a3539e0b98.0617ef",
+        "case.double": "bc6ce037077b.35b2b8",
+        "case.not-double": "7f32436217e1.60f072",
+        "controls": "506df7a49a54.7aace2",
+        "about": "6bc50a3f5d20.2d51e8",
+        "parts": "b30586448d88.2b7a51",
+        "answer.worn": "c4c45d51952b.307f68",
+        "answer.lost": "be58ba3273d6.1f3cd3",
+        "answer.tug": "78ace9ef3f58.7deddc",
+        "answer.buttons": "91bd602c7aa4.eaab3f",
+        "guide": "4c7b5a4672fe.d87e51",
+        "twelve.step.0.labels": "7d1abff0c070.a9da2b",
+        "twelve.step.0.narration": "2cf0fdc0f03f.0cc5ff",
+        "twelve.step.1.labels": "0f4c643b63d4.56a2d9",
+        "twelve.step.1.narration": "d6c3a917c5b8.4a5f70",
+        "twelve.step.2.labels": "8661d91c9159.a47742",
+        "twelve.step.2.narration": "43c1c9750d12.449383",
+        "twelve.step.3.labels": "1ee3f560a0dd.25acf8",
+        "twelve.step.3.narration": "9399fb5969ca.97641b",
+        "twelve.step.4.labels": "9fbee9cc485f.35dce6",
+        "twelve.step.4.narration": "ec4a9da92004.6328d3",
+        "twelve.step.5.labels": "fb740b958cc5.33e1ce",
+        "twelve.step.5.narration": "15d185b31e6c.943d96",
+        "twelve.step.6.labels": "023f270539ba.5b7711",
+        "twelve.step.6.narration": "9d62333f988c.56dc33",
+        "twelve.step.6.prompt": "da2c4c3cb006.f34b0d",
+        "twelve.step.6.success": "12e32e975b31.81ad07",
+        "twelve.parts": "4800b91d9bf2.c73c5d",
+        "twelve.answer.worn": "6286c288eb02.89b8a8",
+        "twelve.answer.lost": "16c785aa5581.1187e4",
+        "twelve.answer.tug": "1c4cf8c188c0.d83b8b",
+        "twelve.answer.buttons": "3ecde4c12a39.e07558",
+        "twelve.guide": "7d41a33c81eb.dc75fb",
+        "engineer.step.0.labels": "c5bd48813a96.8f1e8f",
+        "engineer.step.0.narration": "2cf0fdc0f03f.c941ff",
+        "engineer.step.1.labels": "0f4c643b63d4.314d25",
+        "engineer.step.1.narration": "3c45e1875fe3.df3117",
+        "engineer.step.2.labels": "8661d91c9159.394282",
+        "engineer.step.2.narration": "a744d540f986.90b887",
+        "engineer.step.3.labels": "1ee3f560a0dd.bc9d74",
+        "engineer.step.3.narration": "9399fb5969ca.5d0461",
+        "engineer.step.4.labels": "9fbee9cc485f.663f45",
+        "engineer.step.4.narration": "ec4a9da92004.5658cf",
+        "engineer.step.5.labels": "ee5cf11cfc6f.8a7475",
+        "engineer.step.5.narration": "0517c9e8e15d.dd3e66",
+        "engineer.step.6.labels": "023f270539ba.6fe83b",
+        "engineer.step.6.narration": "9d62333f988c.1bcd55",
+        "engineer.step.6.prompt": "da2c4c3cb006.bc2c01",
+        "engineer.step.6.success": "12e32e975b31.cd76f1",
+        "engineer.answer.worn": "6286c288eb02.947597",
+        "engineer.answer.lost": "16c785aa5581.44d929",
+        "engineer.answer.tug": "37d76de03d54.924752",
+        "engineer.answer.buttons": "37402e1137ea.a95f27",
+        "engineer.guide": "588d58e244f3.03e843"
+      }
+    },
+    "version": 2,
+    "sources": [
+      {
+        "id": "patent",
+        "title": "US Patent 1,219,881 · Separable Fastener",
+        "url": "https://patentimages.storage.googleapis.com/b5/a6/50/9899aceccf7a6a/US1219881.pdf",
+        "location": "Pages 1 to 3, passages copied by hand from the scanned pages",
+        "type": "patent",
+        "publisher": "Gideon Sundback, 1917",
+        "accessed": "2026-12-25",
+        "sha256": "02437dba9d7738c5b82599e8f805828e0e75463e0055d69826075acc61cb31b8",
+        "verified": "b82b34337170",
+        "recheckBy": "2027-12-25",
+        "why": "The original patent by the engineer who designed this zip, in the scan of the printed document."
+      },
+      {
+        "id": "wedge",
+        "title": "Physics · Simple Machines",
+        "url": "https://openstax.org/books/physics/pages/9-3-simple-machines",
+        "location": "Section 9.3, inclined planes and wedges",
+        "type": "textbook",
+        "publisher": "OpenStax, Rice University",
+        "accessed": "2026-12-25",
+        "sha256": "f048c7a825a5c8af3cfcaeebeeb93ef9bf8324566dedb71cd3d93db805720591",
+        "verified": "32cce7fbaacb",
+        "recheckBy": "2027-12-25"
+      },
+      {
+        "id": "slider-wear",
+        "title": "US Patent Application 2010/0269312 · Slide Fastener Assembly",
+        "url": "https://patents.google.com/patent/US20100269312A1/en",
+        "location": "Background, how zips fail",
+        "type": "patent",
+        "publisher": "US Patent and Trademark Office",
+        "accessed": "2026-12-25",
+        "recheckBy": "2027-12-25",
+        "sha256": "461c7026151bc4bae811a3505a46d751f06f5995a34a53fd8d10ba2b7a77711b",
+        "verified": "9abb577799db"
+      },
+      {
+        "id": "slider-repair",
+        "title": "US Patent 6,839,949 · Zipper Repair Tool",
+        "url": "https://patents.google.com/patent/US6839949B1/en",
+        "location": "Detailed description, damaged slider",
+        "type": "patent",
+        "publisher": "US Patent and Trademark Office",
+        "accessed": "2026-12-25",
+        "recheckBy": "2027-12-25",
+        "sha256": "be3f2382da53dedd13e80c6b666dfb437e2697a3c4fa10f36d745ff738da1539",
+        "verified": "48254183080a"
+      }
+    ],
+    "coverage": [
+      {
+        "title": [
+          "rows",
+          "nest",
+          "clamped"
+        ],
+        "narration": [
+          "rows",
+          "nest",
+          "clamped"
+        ],
+        "callout.0": [
+          "rows",
+          "nest",
+          "drawing",
+          "clamped"
+        ],
+        "callout.1": [
+          "rows",
+          "nest",
+          "drawing",
+          "clamped"
+        ]
+      },
+      {
+        "title": [
+          "rows"
+        ],
+        "narration": [
+          "rows"
+        ],
+        "callout.0": [
+          "rows",
+          "drawing"
+        ],
+        "callout.1": [
+          "rows",
+          "drawing"
+        ]
+      },
+      {
+        "title": [
+          "one-by-one",
+          "nest"
+        ],
+        "narration": [
+          "one-by-one",
+          "nest"
+        ],
+        "callout.0": [
+          "one-by-one",
+          "nest",
+          "drawing"
+        ],
+        "callout.1": [
+          "one-by-one",
+          "nest",
+          "drawing"
+        ]
+      },
+      {
+        "title": [
+          "one-by-one",
+          "wedge",
+          "part"
+        ],
+        "narration": [
+          "one-by-one",
+          "wedge",
+          "part"
+        ],
+        "callout.0": [
+          "one-by-one",
+          "wedge",
+          "drawing",
+          "part"
+        ],
+        "callout.1": [
+          "one-by-one",
+          "wedge",
+          "drawing",
+          "part"
+        ]
+      },
+      {
+        "title": [
+          "hold",
+          "fold",
+          "part"
+        ],
+        "narration": [
+          "hold",
+          "fold",
+          "part"
+        ],
+        "callout.0": [
+          "hold",
+          "drawing",
+          "fold",
+          "part"
+        ],
+        "callout.1": [
+          "hold",
+          "drawing",
+          "fold",
+          "part"
+        ]
+      },
+      {
+        "title": [
+          "wedge"
+        ],
+        "narration": [
+          "wedge"
+        ],
+        "callout.0": [
+          "wedge",
+          "drawing"
+        ],
+        "callout.1": [
+          "wedge",
+          "drawing"
+        ]
+      },
+      {
+        "title": [
+          "goal",
+          "ramp",
+          "gentle",
+          "wedge"
+        ],
+        "narration": [
+          "goal",
+          "ramp",
+          "gentle",
+          "wedge"
+        ],
+        "callout.0": [
+          "goal",
+          "ramp",
+          "gentle",
+          "wedge",
+          "drawing"
+        ],
+        "callout.1": [
+          "goal",
+          "ramp",
+          "gentle",
+          "wedge",
+          "drawing"
+        ],
+        "prompt": [
+          "goal",
+          "gentle"
+        ],
+        "success": [
+          "goal"
+        ]
+      }
+    ],
+    "cases": [
+      {
+        "id": "rest",
+        "claim": "ramp",
+        "step": 6,
+        "variant": "rest",
+        "params": {
+          "view": 0,
+          "closedMm": 24,
+          "wallDeg": 25,
+          "worn": 0,
+          "lost": 0,
+          "tugN": 0,
+          "buttons": 0
+        },
+        "basis": "5 N ÷ 2 ÷ tan 25° = 2.5 ÷ 0.4663 = 5.36 N.",
+        "checks": [
+          {
+            "field": "rowPushN",
+            "eq": 5.4
+          }
+        ],
+        "accepted": false
+      },
+      {
+        "id": "gentle",
+        "claim": "gentle",
+        "step": 6,
+        "variant": "gentle",
+        "params": {
+          "view": 0,
+          "closedMm": 24,
+          "wallDeg": 14,
+          "worn": 0,
+          "lost": 0,
+          "tugN": 0,
+          "buttons": 0
+        },
+        "basis": "5 N ÷ 2 ÷ tan 14° = 2.5 ÷ 0.2493 = 10.03 N. Along the zip, the slope takes up 2.75 mm ÷ 0.2493 = 11.03 mm.",
+        "checks": [
+          {
+            "field": "rowPushN",
+            "eq": 10
+          },
+          {
+            "field": "channelMm",
+            "eq": 11
+          }
+        ],
+        "accepted": true
+      },
+      {
+        "id": "worn",
+        "claim": "worn",
+        "step": 0,
+        "variant": "worn",
+        "params": {
+          "view": 0,
+          "closedMm": 24,
+          "wallDeg": 25,
+          "worn": 1,
+          "lost": 0,
+          "tugN": 0,
+          "buttons": 0
+        },
+        "basis": "0.4 mm of 1.8 mm is missing, so the rows are pressed 78% of the way.",
+        "checks": [
+          {
+            "field": "wallGapMm",
+            "eq": 0.4
+          },
+          {
+            "field": "pressedPct",
+            "eq": 78
+          },
+          {
+            "field": "lockedTeeth",
+            "eq": 0
+          }
+        ]
+      },
+      {
+        "id": "lost",
+        "claim": "lost",
+        "step": 0,
+        "variant": "lost",
+        "params": {
+          "view": 0,
+          "closedMm": 24,
+          "wallDeg": 25,
+          "worn": 0,
+          "lost": 1,
+          "tugN": 0,
+          "buttons": 0
+        },
+        "basis": "2.5 mm × 2 = 5 mm.",
+        "checks": [
+          {
+            "field": "spaceMm",
+            "eq": 5
+          },
+          {
+            "field": "gripCount",
+            "eq": 1
+          }
+        ]
+      },
+      {
+        "id": "tug",
+        "claim": "tug",
+        "step": 4,
+        "variant": "tug",
+        "params": {
+          "view": 0,
+          "closedMm": 38,
+          "wallDeg": 25,
+          "worn": 0,
+          "lost": 0,
+          "tugN": 100,
+          "buttons": 0
+        },
+        "basis": "38 mm ÷ 2.5 mm × 2 = 30.4, so 30 teeth, 15 in each row. Each row carries the whole pull: 100 N ÷ 15 = 6.67 N.",
+        "checks": [
+          {
+            "field": "lockedTeeth",
+            "eq": 30
+          },
+          {
+            "field": "toothN",
+            "eq": 6.7
+          }
+        ]
+      },
+      {
+        "id": "buttons",
+        "claim": "buttons",
+        "step": 0,
+        "variant": "buttons",
+        "params": {
+          "view": 0,
+          "closedMm": 24,
+          "wallDeg": 25,
+          "worn": 0,
+          "lost": 0,
+          "tugN": 0,
+          "buttons": 1
+        },
+        "basis": "Zip: 100 ÷ 2.5 = 40 teeth on one side, 100 N ÷ 40 = 2.5 N. Buttons: 100 ÷ 20 = 5, and 100 N ÷ 5 = 20 N.",
+        "checks": [
+          {
+            "field": "zipPoints",
+            "eq": 40
+          },
+          {
+            "field": "zipEachN",
+            "eq": 2.5
+          },
+          {
+            "field": "buttonPoints",
+            "eq": 5
+          },
+          {
+            "field": "buttonEachN",
+            "eq": 20
+          }
+        ]
+      },
+      {
+        "id": "double",
+        "claim": "goal",
+        "step": 6,
+        "variant": "rest",
+        "params": {
+          "view": 0,
+          "closedMm": 24,
+          "wallDeg": 13,
+          "worn": 0,
+          "lost": 0,
+          "tugN": 0,
+          "buttons": 0
+        },
+        "basis": "2.5 ÷ tan 13° = 2.5 ÷ 0.2309 = 10.83 N.",
+        "checks": [
+          {
+            "field": "rowPushN",
+            "eq": 10.8
+          }
+        ],
+        "accepted": true
+      },
+      {
+        "id": "not-double",
+        "claim": "goal",
+        "step": 6,
+        "variant": "rest",
+        "params": {
+          "view": 0,
+          "closedMm": 24,
+          "wallDeg": 16,
+          "worn": 0,
+          "lost": 0,
+          "tugN": 0,
+          "buttons": 0
+        },
+        "basis": "2.5 ÷ tan 16° = 2.5 ÷ 0.2867 = 8.72 N.",
+        "checks": [
+          {
+            "field": "rowPushN",
+            "eq": 8.7
+          }
+        ],
+        "accepted": false
+      }
+    ],
+    "uses": {
+      "about": [
+        "rows",
+        "hold",
+        "ramp",
+        "worn",
+        "drawing",
+        "pitch",
+        "coils"
+      ],
+      "parts": [
+        "rows",
+        "nest",
+        "part",
+        "wedge",
+        "drawing",
+        "clamped"
+      ],
+      "answer.worn": [
+        "worn",
+        "worn-source",
+        "pliers"
+      ],
+      "answer.lost": [
+        "lost",
+        "weakest"
+      ],
+      "answer.tug": [
+        "tug",
+        "hold",
+        "part"
+      ],
+      "answer.buttons": [
+        "buttons",
+        "worn-source",
+        "one-by-one"
+      ],
+      "guide": [
+        "ramp",
+        "gentle",
+        "goal",
+        "wedge",
+        "worn",
+        "worn-source",
+        "pliers",
+        "hold",
+        "part"
+      ]
+    }
+  },
+  "claims": [
+    {
+      "id": "rows",
+      "kind": "sourced",
+      "steps": [
+        0,
+        1
+      ],
+      "text": "A zip is two rows of teeth that interlock, moved by a slider with a Y-shaped channel.",
+      "basis": "The drawing shows flat teeth with a neck and a head. Metal and coil zips have other shapes that lock in the same way.",
+      "sources": [
+        "patent"
+      ],
+      "passages": {
+        "patent": "Y-shaped channel forming a tongue"
+      }
+    },
+    {
+      "id": "pitch",
+      "kind": "illustrative",
+      "steps": [
+        0
+      ],
+      "text": "The teeth are drawn 2.5 mm apart.",
+      "basis": "Chosen for this lesson. Zips come in many sizes."
+    },
+    {
+      "id": "nest",
+      "kind": "sourced",
+      "steps": [
+        0,
+        2
+      ],
+      "text": "Each tooth nests behind its neighbours, and the two rows alternate.",
+      "basis": "The rows are drawn half a step apart.",
+      "sources": [
+        "patent"
+      ],
+      "passages": {
+        "patent": "the outside of one member nests within the recess of an adjoining member when in locked relation. Consequently, it will be seen that the members on one stringer alternate with those on the other"
+      }
+    },
+    {
+      "id": "one-by-one",
+      "kind": "sourced",
+      "steps": [
+        2,
+        3
+      ],
+      "text": "Moving the slider one way locks the teeth, and moving it back unlocks them.",
+      "basis": "In the drawing the walls and the wedge follow the same curve as the teeth.",
+      "sources": [
+        "patent"
+      ],
+      "passages": {
+        "patent": "the locking being effected by movement in one direction and unlocking by an opposite movement"
+      }
+    },
+    {
+      "id": "hold",
+      "kind": "sourced",
+      "steps": [
+        4
+      ],
+      "text": "Locked rows have practically no room to part.",
+      "basis": "The model has no force at which the teeth break.",
+      "sources": [
+        "patent"
+      ],
+      "passages": {
+        "patent": "when engaged, the stringers have practically no movement of separation"
+      }
+    },
+    {
+      "id": "fold",
+      "kind": "sourced",
+      "steps": [
+        4
+      ],
+      "text": "The rows stay locked even when the zip is folded almost double.",
+      "basis": "The inventor says this of his own design.",
+      "sources": [
+        "patent"
+      ],
+      "passages": {
+        "patent": "remain locked even while the fastener is almost doubled on itself"
+      }
+    },
+    {
+      "id": "part",
+      "kind": "sourced",
+      "steps": [
+        3,
+        4
+      ],
+      "text": "A tongue inside the slider separates and unlocks the teeth.",
+      "basis": "The lesson calls this tongue the wedge.",
+      "sources": [
+        "patent"
+      ],
+      "passages": {
+        "patent": "the said slide having a separating tongue adapted to engage the free ends of the said interlocking members to separate and unlock the members on moving the slide in one direction"
+      }
+    },
+    {
+      "id": "ramp",
+      "kind": "simulated",
+      "steps": [
+        6
+      ],
+      "text": "At a slope of 25 degrees, a pull of 5 newtons presses each row with 5.4 newtons.",
+      "basis": "Half of 5 newtons, divided by the tangent of 25 degrees. Friction is left out.",
+      "when": "preset",
+      "variant": "rest",
+      "checks": [
+        {
+          "field": "rowPushN",
+          "eq": 5.4
+        }
+      ]
+    },
+    {
+      "id": "gentle",
+      "kind": "simulated",
+      "steps": [
+        6
+      ],
+      "text": "At 14 degrees, the same pull of 5 newtons gives 10 newtons on each row, and the slope takes up 11 mm of the slider.",
+      "basis": "Half of 5 newtons, divided by the tangent of 14 degrees.",
+      "when": "preset",
+      "variant": "gentle",
+      "checks": [
+        {
+          "field": "rowPushN",
+          "eq": 10
+        },
+        {
+          "field": "channelMm",
+          "eq": 11
+        }
+      ]
+    },
+    {
+      "id": "wedge",
+      "kind": "derived",
+      "steps": [
+        3,
+        5,
+        6
+      ],
+      "text": "The smaller the angle of a wedge, the more it multiplies the force.",
+      "basis": "A wedge is two ramps. The gentler the ramp, the further it moves for the same lift, so the force grows. A push on both sides halves the share of each.",
+      "sources": [
+        "wedge"
+      ],
+      "passages": {
+        "wedge": "A wedge is simply two inclined planes back to back."
+      }
+    },
+    {
+      "id": "goal",
+      "kind": "simulated",
+      "steps": [
+        6
+      ],
+      "text": "Each row is pressed with at least 10 newtons once the slope is about 14 degrees or gentler.",
+      "basis": "The push grows as the slope gets gentler.",
+      "when": "success",
+      "checks": [
+        {
+          "field": "rowPushN",
+          "min": 10
+        },
+        {
+          "field": "worn",
+          "eq": 0
+        }
+      ]
+    },
+    {
+      "id": "worn",
+      "kind": "simulated",
+      "steps": [
+        0
+      ],
+      "text": "With walls that are 0.4 mm too far apart, no teeth lock.",
+      "basis": "The model needs the rows pressed at least 95% of the way.",
+      "when": "preset",
+      "variant": "worn",
+      "checks": [
+        {
+          "field": "wallGapMm",
+          "eq": 0.4
+        },
+        {
+          "field": "lockedTeeth",
+          "eq": 0
+        }
+      ]
+    },
+    {
+      "id": "worn-source",
+      "kind": "sourced",
+      "steps": [
+        0
+      ],
+      "text": "A worn slider does not press the two rows together properly, so the teeth do not lock.",
+      "basis": "The source says the gaps in the slider widen slightly with repeated use. The amount of wear here is chosen for the lesson.",
+      "sources": [
+        "slider-wear"
+      ],
+      "passages": {
+        "slider-wear": "When a damaged or worn slider does not push the chain halves together precisely, the teeth are prevented from engaging one another. With repeated use, a slight widening of critical slider gaps in the two separate planes can occur"
+      }
+    },
+    {
+      "id": "lost",
+      "kind": "simulated",
+      "steps": [
+        0
+      ],
+      "text": "One missing tooth doubles the space in its row to 5 mm.",
+      "basis": "2 times 2.5 mm.",
+      "when": "preset",
+      "variant": "lost",
+      "checks": [
+        {
+          "field": "spaceMm",
+          "eq": 5
+        },
+        {
+          "field": "gripCount",
+          "eq": 1
+        }
+      ]
+    },
+    {
+      "id": "tug",
+      "kind": "simulated",
+      "steps": [
+        4
+      ],
+      "text": "A pull of 100 newtons is shared by 15 locked teeth in each row, about 6.7 newtons each.",
+      "basis": "Each cloth hangs on its own row, so only that row shares the pull. The model shares it evenly.",
+      "when": "preset",
+      "variant": "tug",
+      "checks": [
+        {
+          "field": "toothN",
+          "eq": 6.7
+        }
+      ]
+    },
+    {
+      "id": "buttons",
+      "kind": "simulated",
+      "steps": [
+        0
+      ],
+      "text": "In 10 cm, one side of a zip has 40 teeth, and buttons 2 cm apart hold at 5 points.",
+      "basis": "100 mm divided by each spacing. Each side carries the whole pull, so only one side is counted.",
+      "when": "preset",
+      "variant": "buttons",
+      "checks": [
+        {
+          "field": "zipPoints",
+          "eq": 40
+        },
+        {
+          "field": "buttonPoints",
+          "eq": 5
+        },
+        {
+          "field": "buttonEachN",
+          "eq": 20
+        }
+      ]
+    },
+    {
+      "id": "drawing",
+      "kind": "illustrative",
+      "steps": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "text": "The zip is drawn about ten times larger than life, with a clear lid on the slider.",
+      "basis": "The gap behind a worn slider and the gaping cloth are drawn wide so you can see them."
+    },
+    {
+      "id": "pliers",
+      "kind": "sourced",
+      "steps": [
+        0
+      ],
+      "text": "People squeeze a spread slider closed with pliers. It often ends up uneven, and sometimes the slider breaks.",
+      "basis": "The source is a patent for a better tool, so it has a reason to stress the risk.",
+      "sources": [
+        "slider-repair"
+      ],
+      "passages": {
+        "slider-repair": "people use tools such as pliers to squeeze the grooves closed. This procedure is clumsy at best. Closing the grooves by such means often results in unbalanced grooves. These must be reopened and then squeezed down again until the repair is complete. Occasionally, the use of such tools breaks the zipper guide"
+      }
+    },
+    {
+      "id": "weakest",
+      "kind": "derived",
+      "steps": [
+        0
+      ],
+      "text": "Next to a missing tooth, the zip is weakest.",
+      "basis": "Every other tooth is held from both sides. The teeth beside the space are held from one."
+    },
+    {
+      "kind": "sourced",
+      "id": "clamped",
+      "steps": [
+        0
+      ],
+      "text": "The teeth are clamped onto a strip of tape along the edge of the cloth.",
+      "basis": "The tape is then fastened to the garment.",
+      "sources": [
+        "patent"
+      ],
+      "passages": {
+        "patent": "contractible jaw portions which are clamped upon the tape"
+      }
+    },
+    {
+      "kind": "sourced",
+      "id": "coils",
+      "steps": [
+        0,
+        1
+      ],
+      "text": "Some zips have coils in place of separate teeth.",
+      "basis": "The lesson draws separate teeth.",
+      "sources": [
+        "slider-wear"
+      ],
+      "passages": {
+        "slider-wear": "in the form of slide fastener coils or interlocking teeth fastened thereto"
+      }
+    }
+  ]
+}

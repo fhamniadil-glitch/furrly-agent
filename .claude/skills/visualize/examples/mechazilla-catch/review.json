@@ -1,0 +1,37 @@
+{
+  "reviewer": "independent",
+  "round": 2,
+  "htmlSha256": "d7c2a93324a5c587a37127f723dbef12b65a01117b9b81dfc0da58414a096575",
+  "modelSha256": "92fd2f4f87cf71387e9e0fa8762b0ec68ae1c136105d9e6e7452950ae56e650d",
+  "shotSha256s": {
+    "step0-light.png": "10cea014ed61e5d183e5a7582b7f0a5f39cbe37df37beba8d78c4691b752ba7b",
+    "step0-dark.png": "3c2d8ced44e482781a79d7f618af6143eb4bd9f7d36830d0252279a2d05739a1",
+    "mid-focus.png": "1075932edc38a49385d6beef1e4bcf257af0b40c35012c64d87cea779be038fe",
+    "final-step.png": "f689ed48e9ce0dd8fee47ad48f6eee37d363e10ab286ae44fce2b1a87559200a"
+  },
+  "sceneId": "mechazilla-catch",
+  "conceptual": {
+    "status": "pass",
+    "summary": "Pass — verified real-world Mechazilla OLIT-1 and Super Heavy Booster 12 hardware topology (4-column truss with 3-leg guide rails, wrap-around carriage, crown sheaves to ground drawworks, twin hydraulic swing rams, 120°-60°-120°-60° asymmetric grid fins, ±Z catch fittings beneath the 60° fin pairs, and 20+10+3 Raptor cluster), exact vertical kinematics and Newton-2nd-law rail-load balance in model.mjs, directionality across all variants/bounds, and exact tryOut/narration/telemetry alignment.",
+    "verifiedFacts": [
+      "Starbase OLIT-1 (Mechazilla) is a ~146 m 4-column square steel lattice tower with vertical guide rails mounted on 3 of the 4 columns, a wrap-around sliding carriage riding those 3 rails on skates, steel hoist cables routed over top crown sheaves down to ground-level drawworks winches at the tower base, and twin hydraulic swing actuators articulating ~36 m chopstick arms outfitted with shock-absorbing cushion catch rails.",
+      "Super Heavy Block 1 (Booster 12, Flight 5, ~71 m tall, 9 m diameter) uses 4 non-folding electric grid fins in an asymmetric 120°-60°-120°-60° paired arrangement leaving wide 120° gaps facing toward and away from the tower, with 2 opposing load-bearing catch fittings located directly beneath each 60° fin pair.",
+      "Super Heavy's 33 Raptor engines consist of 20 fixed outer-ring engines (off throughout landing), 10 inner/middle-ring engines, and 3 gimbaling center engines: 13 inner Raptors ignite for high-deceleration braking (>2 g net upward deceleration, TWR > 3:1), then the 10 middle-ring engines shut down leaving only the 3 gimbaling center Raptors for lateral divert into the open arms and final touchdown.",
+      "During terminal arrest and full catch, vertical force balance requires F_rail + F_thrust - m*g = m*a_net (with a_net = T/m - g during powered braking/approach and v^2 - v_end^2 = 2*a_net*dy), and once engines shut down at zero velocity the entire hanging weight m*g0 is supported solely across the two catch fittings on the cushion rails."
+    ],
+    "blockers": [],
+    "nits": [
+      "In scene.mjs (lines 505-518), the Super Heavy shell cutaway uses startDeg: -22, which after engine-a.ts's geo.rotateY(Math.PI / 3) faces toward -Z/+X (away from the default +Z hero camera), hiding the modeled upper CH4 tank, common bulkhead dome, central CH4 downcomer, and lower LOX baffle unless the user orbits behind the booster (no narration claims to show the tanks, so non-blocking).",
+      "For 16:9 CAD legibility of pins, dampers, and Raptor bells, the tower (~4.86 units) and booster (~3.50 units) are vertically compressed relative to the 9 m booster diameter (0.91 units) and ~36 m arms; proportions preserve all relative functional clearances and physical topology."
+    ]
+  },
+  "visual": {
+    "status": "pass",
+    "summary": "All four screenshots render cleanly in the Engine A 3D matte-clay CAD medium with coherent tower, cable/pulley drawworks, wrap-around carriage, hydraulic arm actuators, shock-absorbing rails, catch fittings, grid fins, and Raptor cluster geometry. Light and dark modes preserve strong figure-ground contrast, callouts are capped at 2 per view with zero label/leader overlaps, and the 3D assembly clears the subtitle card, bottom dock, and challenge card cleanly.",
+    "blockers": [],
+    "nits": [
+      "The Super Heavy booster cylinder uses a slightly compacted height-to-diameter aspect ratio relative to the full 71 m × 9 m vehicle so the full tower-to-plume stack fits cleanly above the subtitle card.",
+      "In final-step.png, from the default camera elevation, the near catch pin settles tightly onto the near chopstick damper rail and is partially occluded by the rail's outer edge compared to its clearer silhouette in step0-light.png."
+    ]
+  }
+}

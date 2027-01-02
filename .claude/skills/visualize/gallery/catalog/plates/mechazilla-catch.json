@@ -1,0 +1,24 @@
+{
+  "slug": "mechazilla-catch",
+  "title": "How Mechazilla catches a booster",
+  "summary": "A tower with two arms catches a falling rocket booster: grid fins steer, the engines brake and divert, and the chopsticks close under the catch fittings.",
+  "prompt": "explain how Mechazilla catches Super Heavy",
+  "searchPhrases": ["booster catch", "rocket retrieval", "spacex tower"],
+  "wing": "aerospace",
+  "shelf": "launch-recovery",
+  "stage": "3d",
+  "variants": [
+    "Nominal divert",
+    "Crosswind"
+  ],
+  "voiced": true,
+  "lesson": "lessons/mechazilla-catch.html",
+  "preview": "previews/mechazilla-catch.webp",
+  "author": {
+    "name": "Visualize",
+    "github": "Aaryan1524"
+  },
+  "source": "curated",
+  "added": "2026-12-04",
+  "order": 4
+}

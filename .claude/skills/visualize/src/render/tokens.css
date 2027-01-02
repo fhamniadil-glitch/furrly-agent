@@ -1,0 +1,63 @@
+/* Visual standard 01: neutral instruments, coloured evidence.
+ * These tokens belong to the figure; host pages keep their own styling.
+ */
+.vz {
+  --radius-card: 16px;
+  --radius-stage: 10px;
+  --material-base: #e1e4e6;
+  --material-structure: #a8b1ba;
+  --material-subject: #c0c7ce;
+  --material-muted: #dce1e5;
+  --signal-request: #426fa8;
+  --signal-processing: #ad7534;
+  --signal-success: #317b6c;
+  --signal-error: #b34d49;
+  --stage: #fffefa;
+  --screen: #253442;
+  --rim-light: #ffffff;
+  --shadow-foundation: #1e2a3830;
+  --shadow-contact: #19263535;
+}
+.vz[data-presentation="editorial"] {
+  --paper: #f7f5ef;
+  --card: #fffefa;
+  --ink: #262521;
+  --ink-2: #625f58;
+  --hair: #e5e1d8;
+  --focus: #262521;
+  --shade-side: #233343;
+}
+@media (prefers-color-scheme: dark) {
+  .vz:not([data-theme="light"]) {
+    --material-base: #303b49;
+    --material-structure: #65778a;
+    --material-subject: #8899aa;
+    --material-muted: #405265;
+    --signal-request: #81a8dc;
+    --signal-processing: #d6a56a;
+    --signal-success: #74beaa;
+    --signal-error: #e4928a;
+    --stage: #121212;
+    --screen: #101b28;
+    --rim-light: #c7d8e9;
+    --shadow-foundation: #02081355;
+    --shadow-contact: #02081366;
+  }
+  .vz:not([data-theme="light"])[data-presentation="editorial"] { --card: #121212; --ink: #f1f0eb; --ink-2: #b6b4ae; --hair: #30302e; --focus: #f1f0eb; --shade-side: #0d1826; }
+}
+.vz[data-theme="dark"] {
+  --material-base: #303b49;
+  --material-structure: #65778a;
+  --material-subject: #8899aa;
+  --material-muted: #405265;
+  --signal-request: #81a8dc;
+  --signal-processing: #d6a56a;
+  --signal-success: #74beaa;
+  --signal-error: #e4928a;
+  --stage: #121212;
+  --screen: #101b28;
+  --rim-light: #c7d8e9;
+  --shadow-foundation: #02081355;
+  --shadow-contact: #02081366;
+}
+.vz[data-theme="dark"][data-presentation="editorial"] { --card: #121212; --ink: #f1f0eb; --ink-2: #b6b4ae; --hair: #30302e; --focus: #f1f0eb; --shade-side: #0d1826; }

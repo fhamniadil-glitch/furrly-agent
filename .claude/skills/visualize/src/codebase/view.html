@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-SCRIPT_HASH'; style-src 'unsafe-inline'; font-src data:; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>Code review · Visualize</title>
+<style>/* STYLE */</style>
+</head>
+<body>
+<header>
+ <div class="shell bar">
+  <div class="brand">Visualize</div>
+  <span class="slash">/</span><span class="context">Code review</span>
+  <div class="spacer"></div>
+  <button id="meta" class="subtle" title="View commits, digests and scope"></button>
+  <button id="export" class="primary"><span data-icon="download"></span> Export</button>
+ </div>
+</header>
+<main class="shell">
+ <section class="intro">
+  <h1 id="question"></h1>
+  <div class="summary"><span id="brief"></span><button id="coverage" class="link"></button></div>
+ </section>
+ <div class="workspace">
+  <aside class="files card" aria-label="File explorer">
+   <div class="files-head">
+    <div class="strip" id="filter" aria-label="File filter"></div>
+    <label class="search"><span data-icon="search"></span><input type="search" placeholder="File or symbol" id="search" aria-label="Search files and symbols" autocomplete="off" spellcheck="false"><kbd>/</kbd></label>
+   </div>
+   <div id="tree"></div>
+   <button class="aside-footer" id="reset"><span data-icon="home"></span>Return to starting point</button>
+  </aside>
+  <section class="right">
+   <section class="card map" aria-label="Dependency map">
+    <div class="map-bar">
+     <div class="selection"><button id="path" title="View file evidence"></button><span class="slash">/</span><select id="symbol" aria-label="Focus declaration"></select></div>
+     <div class="strip" id="views" aria-label="Diagram type"></div>
+     <div class="strip" id="revision" aria-label="Revision"></div>
+    </div>
+    <div class="trace" id="trace" hidden></div>
+    <div class="canvas-wrap">
+     <div id="canvas"><svg id="wires" aria-hidden="true"></svg><div id="nodes"></div></div>
+    </div>
+    <div class="map-footer">
+     <span id="legend"></span>
+     <button class="link" id="details"></button>
+    </div>
+   </section>
+   <section class="card details" aria-label="Review evidence">
+    <div class="tabs" id="tabs" aria-label="Evidence views"></div>
+    <div id="panel"></div>
+   </section>
+  </section>
+ </div>
+ <p id="status" role="status" class="sr"></p>
+</main>
+<dialog id="modal" aria-labelledby="dialog-title"><div class="dialog-bar"><h2 id="dialog-title"></h2><button id="close" aria-label="Close dialog"><span data-icon="close"></span></button></div><div id="dialog-body"></div></dialog>
+<script id="data" type="application/json">/* DATA */</script>
+<script>/* APP */</script>
+</body>
+</html>

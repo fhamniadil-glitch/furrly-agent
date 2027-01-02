@@ -1,0 +1,60 @@
+{
+  "control/rk4-pid-plant": {
+    "observe": "At Kp=4, Ki=0, Kd=1.5, the carriage tracks near the green setpoint ring with 13.9% overshoot and stops 0.035 m short because of the constant load disturbance.",
+    "predict": "If you drop Kd to 0 and raise Kp to 10 (P-Only Ringing), what happens to the carriage and response curve?",
+    "predictChoice": {
+      "prompt": "Before switching to P-Only Ringing (Kp=10, Kd=0), predict how the carriage behaves:",
+      "options": [
+        "It locks directly onto the setpoint with zero overshoot",
+        "It overshoots past the setpoint ring and oscillates without settling in 6 s",
+        "It moves slower and never reaches half the setpoint"
+      ],
+      "correctIndex": 1,
+      "explanation": "High proportional gain without derivative damping accelerates the carriage aggressively into the target, carrying momentum past the setpoint and ringing."
+    },
+    "manipulate": "Start with P-Only Ringing (Kp = 10, target = 1 m). Raise Kd = 4.5 to brake the carriage, then set Ki = 0.5 to trim the final error. Check the overshoot and settling time.",
+    "discover": "Derivative action brakes velocity to cut overshoot, gentle integral action trims load offset, and excessive integral gain (e.g. Kp=1, Ki=4, Kd=1) violates Routh stability and diverges!",
+    "explain": "All telemetry, the 3D carriage, and the step-response plot share the exact same 6 s RK4 closed-loop simulation: stability requires (0.4 + Kd) * Kp > Ki.",
+    "test": "Tune Kp, Ki, and Kd until simulated Overshoot is <= 5%, Err (6 s) <= 0.02 m, and Settling time <= 5 s.",
+    "transfer": "When integral gain is raised too high relative to Kp and Kd (e.g. Kp=1, Ki=4, Kd=1), why does the carriage diverge instead of settling?",
+    "transferChoice": {
+      "prompt": "Why does Kp=1, Ki=4, Kd=1 become unstable and overshoot past 200%?",
+      "options": [
+        "Integral action lags error and violates the Routh-Hurwitz bound (0.4 + Kd)*Kp > Ki",
+        "Proportional gain is too large for the viscous drag",
+        "Derivative gain pushes the carriage in the wrong direction"
+      ],
+      "correctIndex": 0,
+      "explanation": "Here (0.4 + 1)*1 = 1.4 < 4 = Ki, placing closed-loop poles in the right half-plane so accumulated integral error drives growing oscillations."
+    }
+  },
+  "ml/softmax-attention-1d": {
+    "observe": "At temperature 1.0 and focus 1.0, token 'cat' receives the largest attention weight while neighboring tokens still share probability mass.",
+    "predict": "Before dragging Temperature from 1.0 down to 0.25, predict whether total weight sum changes or only how sharply weight concentrates on 'cat'.",
+    "predictChoice": {
+      "prompt": "If Temperature drops from 1.0 to 0.25, what happens to the attention weights?",
+      "options": [
+        "All weights spread evenly toward 25% each",
+        "Weights stay summing to 1, while mass concentrates sharply onto 'cat'",
+        "Total weight sum grows above 1.0 as scores are amplified"
+      ],
+      "correctIndex": 1,
+      "explanation": "Softmax always normalizes probabilities to sum to 1. Dividing logits by a smaller temperature magnifies gaps before exp(), concentrating mass on the top token."
+    },
+    "manipulate": "Lower Temperature toward 0.25, then raise it toward 3.0 while watching the 3D arcs, matrix bars, and entropy readout.",
+    "discover": "At focus 1 and affinity 2, lowering temperature from 1 to 0.25 raises the peak from 0.565 to 0.981. The underlying probabilities still sum to 1. Displayed values are rounded.",
+    "explain": "Dividing similarity logits by a smaller temperature magnifies differences before exponentiation inside softmax.",
+    "test": "Tune Temperature and Affinity until the peak attention weight reaches at least 85% and entropy drops below 0.9 bits.",
+    "transfer": "For d_k = 16, dropping the divisor sqrt(d_k) multiplies each scaled score by 4. What temperature change has the same effect?",
+    "transferChoice": {
+      "prompt": "Which change multiplies all scores by 4 before softmax?",
+      "options": [
+        "Lower temperature from 1 to 0.25",
+        "Raise temperature from 1 to 3",
+        "Keep temperature fixed and move the focus"
+      ],
+      "correctIndex": 0,
+      "explanation": "Softmax divides scores by temperature. Dividing by 0.25 multiplies each score by 4, just like removing a divisor of 4. Here the largest weight rises to 0.981."
+    }
+  }
+}

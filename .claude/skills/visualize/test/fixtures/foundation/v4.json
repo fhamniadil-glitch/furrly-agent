@@ -1,0 +1,134 @@
+{
+  "revision": "3f2a18f",
+  "exports": {
+    "src/studio/engine-a.ts": [
+      "ACCENT_TOKENS",
+      "ARCHITECTURAL_EDGE_COLOR",
+      "ARCHITECTURAL_EDGE_DIM_OPACITY",
+      "ARCHITECTURAL_EDGE_FOCUS_OPACITY",
+      "ARCHITECTURAL_EDGE_OPACITY",
+      "MONOCHROME_TOKENS",
+      "addArchitecturalEdges",
+      "airVolume",
+      "airfoilWing",
+      "baseMount",
+      "bladeRing",
+      "boxPlate",
+      "buildCutawayCylinderGeometry",
+      "buildGlassVesselGeometry",
+      "buildLiquidVolumeGeometry",
+      "buildLoftedShellGeometry",
+      "combustorRing",
+      "createClayMaterial",
+      "createStudioSoftboxScene",
+      "createStudioStage",
+      "createSurfaceMaterial",
+      "curvedRim",
+      "cutawayCylinder",
+      "fastenerRing",
+      "finArray",
+      "flowRibbon",
+      "forgedWheel",
+      "gasVolume",
+      "gear",
+      "getSurfaceTextures",
+      "glassVessel",
+      "jetPlume",
+      "liquidVolume",
+      "loftedShell",
+      "mistCone",
+      "pipe",
+      "pistonPlunger",
+      "projectObjectAnchor",
+      "shaft",
+      "spring",
+      "strut",
+      "strutBatch",
+      "tunedStrings"
+    ],
+    "src/studio/engine-a-detail.ts": [
+      "airfoilWing",
+      "buildLoftedShellGeometry",
+      "createStudioSoftboxScene",
+      "createSurfaceMaterial",
+      "curvedRim",
+      "fastenerRing",
+      "finArray",
+      "forgedWheel",
+      "getSurfaceTextures",
+      "loftedShell",
+      "strut",
+      "strutBatch",
+      "tunedStrings"
+    ],
+    "src/studio/engine-c.ts": [
+      "ACCENT_TOKENS",
+      "MONOCHROME_TOKENS",
+      "THEME_PALETTES",
+      "buildArcBezier",
+      "buildRoundedOrthogonalPath",
+      "computeFlowPipeGeometry",
+      "computeLiftArcOffset",
+      "createEditorialStage",
+      "formatFlowPipeLabel",
+      "logicalToViewport",
+      "routeOrthogonal",
+      "sampleCubicBezier",
+      "samplePolyline",
+      "segmentIntersectsRect",
+      "snapToGrid",
+      "stepSpring",
+      "viewportToLogical"
+    ],
+    "src/studio/director.mjs": [
+      "directorCss",
+      "embeddedModel",
+      "esc",
+      "studioPage"
+    ],
+    "src/studio/evidence.mjs": [
+      "kinds",
+      "onGrid",
+      "stepCopy",
+      "validateEvidence"
+    ],
+    "src/studio/router.mjs": [
+      "ENGINES",
+      "routeTopic"
+    ],
+    "scripts/check-studio.mjs": [
+      "BAD_VALUE_RE",
+      "CHECK_STAMP_FILE",
+      "auditStepMeta",
+      "checkCalloutChromeOverlap",
+      "checkSubjectHudClearance",
+      "checkVariantOverrideConflict",
+      "computeVariantKeys",
+      "isBadTelemetryValue",
+      "normalizeEngineId",
+      "parseArgs",
+      "parseStudioConfigFromHtml",
+      "shouldUseHardwareGpu"
+    ],
+    "scripts/studio-voice.mjs": [
+      "extractStudioConfigFromHtml",
+      "normalizeDisplayText",
+      "normalizeSpokenText"
+    ],
+    "scripts/lib/benchmarks.mjs": [
+      "benchmarkCases",
+      "benchmarkStatus",
+      "packRecord",
+      "runBenchmarks"
+    ],
+    "scripts/lib/review-record.mjs": [
+      "EXPECTED_SHOTS",
+      "checkReviewRecord"
+    ]
+  },
+  "benchmarks": {
+    "lru-trace": "0b4b13fd6617a1e66ca3822d8d51e43fc311d1b119746ceb2fe9ab15654de6d9",
+    "turbofan-split": "bcd133929e4f564a6036f3424c3e8ff2e2bbe5d24e6a601bdc20c13c3ba572fa",
+    "schwarzschild": "348c29f96893e0207ab8d8f19c1a475e72ce4dd4cf38d22b25b533ec7d357244"
+  }
+}

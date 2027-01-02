@@ -1,0 +1,12 @@
+export * from "./core/types.ts";
+export { defineScene, compile, type Compiled, type Frame, type StepInfo } from "./core/scene.ts";
+export { buildTimeline, frameIndexAt, DEFAULT_PHASES, DEFAULT_DURATION, DEFAULT_HOLD } from "./core/timeline.ts";
+export { resolveFrame, DROP } from "./core/interpolate.ts";
+export { easeInOut, easeOut, easeIn, lerp, lerp3, bump } from "./core/ease.ts";
+export { TRUST_LEVELS, TRUST_LABEL, TRUST_MEANING } from "./core/trust.ts";
+export { project, depth, viewVector, ellipseAxes, type Pt } from "./iso/project.ts";
+export { geometryOf, boundsOf, screenExtent, type Bounds, type Face, type Shade, type SolidGeometry } from "./iso/solids.ts";
+export { depthSort, paintOrder, screenOverlap, type SortResult } from "./iso/sort.ts";
+export { mount, type PlayerApi } from "./render/player.ts";
+export { createStage, fitViewBox, type StageRenderer } from "./render/svg.ts";
+export { tex, linked, grid, formatNumber, type GridOptions } from "./render/math.ts";

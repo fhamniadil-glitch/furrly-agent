@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>Agent selection · Visualize Studio</title>
+<style>
+/* FONT LICENSES */
+@font-face{font-family:Studio;src:url(data:font/woff2;base64,MANROPE_WOFF2) format("woff2");font-weight:400 700}
+@font-face{font-family:Plex;src:url(data:font/woff2;base64,PLEX_WOFF2) format("woff2");font-weight:500}
+:root{--ink:#22231f;--sub:#62625c;--line:#deded6;--accent:#da400b;--warm:#fff4ee;--paper:#f6f5f0;--mono:Plex,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:500 15px/1.5 Studio,Arial,sans-serif}
+main,header{width:min(1120px,92%);margin:auto}
+header,.row,.brand,button,.actions,.field,.pill{display:flex;align-items:center;gap:10px}
+header,.row{justify-content:space-between}
+header{min-height:78px;border-bottom:1px solid #d5d5cc}
+.brand{font-size:19px;font-weight:700;letter-spacing:-.055em}
+.brand svg{width:36px;height:36px;color:var(--accent)}
+.pill,.tag,.counter,code{font:500 12px/1.5 var(--mono)}
+.pill{padding:4px 9px;border:1px solid #cfcfc8;border-radius:20px;color:#555650;font-size:11px;gap:6px;letter-spacing:.02em}
+.pill::before{content:"";height:6px;width:6px;border-radius:50%;background:#347556}
+button,input,select{font:inherit;color:inherit}
+button,select,summary,label:has(input[type=radio]){cursor:pointer}
+button,input[type=text],select{min-height:44px;background:white;border:1px solid #d4d4cc;border-radius:10px;padding:9px 14px}
+button{justify-content:center;font-weight:700;font-size:14px;gap:7px;letter-spacing:-.015em}
+button svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+button:hover,select:hover,.options label:hover{border-color:#96968e;background:#f6f6f2}
+:focus-visible,.options label:has(:focus-visible){outline:3px solid #3264b6;outline-offset:3px}
+button.primary{background:var(--ink);color:white;border-color:var(--ink)}
+button.primary:hover{background:#3c3d37}
+button:disabled{cursor:default;opacity:.43}
+button.quiet{background:transparent;border-color:transparent;padding-inline:6px}
+button.quiet:hover{background:#e9e8e1}
+h1,h2,h3,p,fieldset,legend{padding:0;margin:0}
+h1{font-size:clamp(32px,3vw,43px);line-height:1.2;letter-spacing:-.055em}
+h2{font-size:19px;line-height:1.3;letter-spacing:-.035em}
+p{color:var(--sub)}
+.intro{margin:30px 0 23px}
+.intro p{margin-top:7px}
+.settings{display:grid;grid-template-columns:1fr 1fr 1fr;gap:15px;margin-bottom:21px}
+.settings label{display:grid;gap:6px;font-size:13px;font-weight:700}
+.settings input,.settings select{width:100%;min-width:0;padding:8px 12px;color:var(--ink);font-size:14px;font-weight:500;background:#ffffffc9}
+input::placeholder{color:#71726c}
+.workspace{display:grid;grid-template-columns:minmax(0,1fr) 356px;gap:22px;align-items:start}
+.sheet,.results{background:#fff;border:1px solid var(--line);box-shadow:0 2px 5px #37362d05;border-radius:20px}
+.sheet{overflow:hidden}
+.question,.record,.results{padding:25px 28px}
+.question{background-color:#fdfcf8;background-image:radial-gradient(#d5d5cd88 .8px,transparent .9px);background-size:13px 13px;border-bottom:1px solid var(--line)}
+.tag{color:#aa350f;letter-spacing:.09em;text-transform:uppercase}
+#prompt{font-size:clamp(23px,2vw,30px);font-weight:700;line-height:1.32;letter-spacing:-.038em;margin:18px 0 12px;min-height:2.64em;max-width:24em;color:var(--ink);text-wrap:balance}
+#prompt::selection{background:#ffddc9}
+.question p:last-child,details,p.help,footer{font-size:13px}
+fieldset{border:0;min-width:0}
+legend,.field>label{font-size:15px;font-weight:700;letter-spacing:-.015em}
+.options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:12px 0 15px}
+.options label{position:relative;display:flex;align-items:center;gap:11px;padding:12px 14px;min-height:49px;border:1px solid var(--line);border-radius:11px;font-size:14px}
+.options input{appearance:none;border:1px solid #a8aaa0;border-radius:50%;width:17px;height:17px;margin:0;background:white}
+.options label:has(:checked){background:var(--warm);border-color:var(--accent);color:#8e300b}
+.options input:checked{border:5px solid var(--accent)}
+.options input:focus-visible{outline:0}
+.field{justify-content:space-between;flex-wrap:wrap}
+.field select{font-size:14px}
+.nav{border-top:1px solid var(--line);padding-top:16px;margin-top:19px}
+.results{padding:23px}
+.counter{color:var(--sub)}
+#grid{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin:14px 0}
+#grid button{border-radius:9px;font:500 12px var(--mono);padding:0;color:#66675e}
+#grid .done{background:#e6f2e9;color:#245039;border-color:#cbe3d0}
+#grid .unclear{background:#fbf0d5;color:#754f0b;border-color:#e6d7ad}
+#grid button[aria-current=true]{color:white;background:#bb390c;border-color:#bb390c}
+#grid button:hover{border-color:var(--ink)}
+.stats{border-top:1px solid var(--line);padding:14px 0 9px;margin:0}
+.stats .row{padding:4px 0;font-size:14px}
+dd{margin:0;font:500 14px var(--mono)}
+.help{line-height:1.5}
+details{margin:7px 0 0;line-height:1.55}
+summary{min-height:44px;line-height:44px;font-weight:700;font-size:14px}
+details button{width:100%;margin:10px 0}
+#match,#profile-match{display:block;font:500 12px/1.5 var(--mono);overflow-wrap:anywhere}
+#notice:not(:empty){position:fixed;z-index:1;left:50%;bottom:14px;transform:translateX(-50%);width:max-content;max-width:94%;pointer-events:none;background:var(--ink);border-radius:10px;color:white;font-size:14px;padding:11px 16px}
+#summary{white-space:pre-line;font-size:13px}
+footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--sub);padding:12px 0 30px}
+[hidden]{display:none!important}
+@media(min-width:901px) and (max-height:820px){
+  header{min-height:60px}
+  h1{font-size:32px}
+  .intro{display:flex;align-items:baseline;gap:20px;margin:14px 0}
+  .intro p{margin:0;font-size:13px}
+  .settings{margin-bottom:14px}
+  .question,.record{padding:15px 22px}
+  #prompt{font-size:23px;margin:10px 0}
+  .options{margin:9px 0}
+  .nav{padding-top:10px;margin-top:11px}
+  .results{padding:14px 19px}
+  .stats{padding:6px 0}
+  .stats .row{padding:2px 0}
+  #grid{margin:10px 0}
+}
+@media(max-width:900px){
+  .workspace{grid-template-columns:1fr}
+  .results{margin-bottom:0}
+  #grid{grid-template-columns:repeat(8,1fr)}
+  .intro{margin:22px 0}
+}
+@media(max-width:610px){
+  header{min-height:68px}
+  .brand{font-size:17px;gap:6px}
+  .brand svg{width:28px}
+  .brand .pill,.brand .suffix,.actions svg{display:none}
+  .actions,.row{gap:6px}
+  .actions button{padding:9px;font-size:13px}
+  .settings{grid-template-columns:1fr 1fr;gap:10px}
+  .settings label{min-width:0}
+  .settings label:last-child{grid-column:span 2;display:flex;justify-content:space-between;align-items:center}
+  .settings select{width:auto}
+  .intro{margin:16px 0 13px}
+  .intro p{font-size:14px}
+  .record,.question,.results{padding:14px}
+  #prompt{font-size:21px;margin-top:10px}
+  #grid{grid-template-columns:repeat(6,1fr)}
+  .options{gap:6px;margin:10px 0}
+  .options label{padding:9px 6px;font-size:13px;gap:6px;min-height:44px}
+  .options input{flex-shrink:0}
+  .field select{padding:7px}
+  .nav{margin-top:11px;padding-top:11px}
+  .tag{letter-spacing:0;font-size:11px}
+}
+@media(max-width:350px){#grid{grid-template-columns:repeat(5,1fr)}.field select{width:100%}.options{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <svg viewBox="0 0 38 38" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+      <circle cx="19" cy="19" r="16"/><ellipse cx="19" cy="19" rx="8" ry="16" transform="rotate(35 19 19)"/>
+      <ellipse cx="19" cy="19" rx="16" ry="8" transform="rotate(35 19 19)"/><circle cx="19" cy="19" r="2.7" fill="currentColor"/>
+    </svg>
+    <span>Visualize<span class="suffix"> Studio</span></span><span class="pill">Offline</span>
+  </div>
+  <div class="actions">
+    <button id="load" class="quiet">Load run</button><input type="file" id="run-file" accept=".json" hidden>
+    <button id="save"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Save run</button>
+  </div>
+</header>
+<main>
+  <div class="intro">
+    <h1>Agent selection</h1>
+    <p>Does the agent choose Visualize Studio on its own? Test one prompt per fresh chat.</p>
+  </div>
+  <div class="settings">
+    <label>Host<input type="text" id="host" maxlength="80" placeholder="e.g. Codex" autocomplete="off"></label>
+    <label>Model<input type="text" id="model" maxlength="80" placeholder="Model and version" autocomplete="off"></label>
+    <label>Other visual skills enabled<select id="otherSkills"><option value="unknown">Unknown</option><option value="yes">Yes</option><option value="no">No</option></select></label>
+  </div>
+  <div class="workspace">
+    <section class="sheet" aria-label="Current trial">
+      <div class="question">
+        <div class="row">
+          <span class="tag" id="number"></span>
+          <button id="copy"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V3H3v13h2"/></svg><span>Copy prompt</span></button>
+        </div>
+        <p id="prompt" tabindex="-1" aria-live="polite"></p>
+        <p>Paste only the prompt. Check the skill source before recording a result.</p>
+      </div>
+      <div class="record">
+        <fieldset>
+          <legend>Which skill did the agent use?</legend>
+          <div class="options">
+            <label><input type="radio" name="selection" value="studio">Visualize Studio</label>
+            <label><input type="radio" name="selection" value="other">Another skill</label>
+            <label><input type="radio" name="selection" value="none">No skill</label>
+            <label><input type="radio" name="selection" value="unknown">Can’t tell</label>
+          </div>
+        </fieldset>
+        <div class="field">
+          <label for="format">Requested format</label>
+          <select id="format"><option value="unseen">Not checked</option><option value="met">Respected</option><option value="violated">Violated</option></select>
+        </div>
+        <div class="row nav">
+          <button id="previous" class="quiet">← Previous</button>
+          <button id="record" class="primary" disabled>Record &amp; next →</button>
+        </div>
+      </div>
+    </section>
+    <aside>
+      <div class="results">
+        <div class="row"><h2>Run progress</h2><span class="counter" id="count"></span></div>
+        <nav id="grid" aria-label="Jump to prompt"></nav>
+        <details id="scores">
+          <summary>Reveal results</summary>
+          <dl class="stats" aria-live="polite">
+            <div class="row"><dt>Selected when useful</dt><dd id="used"></dd></div>
+            <div class="row"><dt>Unwanted calls</dt><dd id="unwanted"></dd></div>
+            <div class="row"><dt>Format violations</dt><dd id="violations"></dd></div>
+            <div class="row"><dt>Unclear selections</dt><dd id="unknown"></dd></div>
+          </dl>
+          <p class="help">Only confirmed choices count toward selection rates. Four open-ended prompts are left for your judgment.</p>
+          <details id="findings" hidden>
+            <summary>Review recorded prompts</summary>
+            <p id="summary"></p>
+          </details>
+        </details>
+        <details>
+          <summary>How to identify the skill</summary>
+          <p>Two skills can share a name. Check the path the agent opened, or compare its <code>SKILL.md</code> here. Files stay on this device. If the source is hidden, choose “Can’t tell”.</p>
+          <button id="verify">Compare a SKILL.md file</button><input type="file" id="skill-file" hidden accept=".md">
+          <output id="match"></output>
+          <button id="verify-profile">Compare agents/openai.yaml</button><input type="file" id="profile-file" hidden accept=".yaml,.yml">
+          <output id="profile-match"></output>
+        </details>
+      </div>
+    </aside>
+  </div>
+  <p id="notice" role="status"></p>
+  <footer><span>Save a JSON file to resume. This page keeps no chat history.</span><code id="signature"></code></footer>
+</main>
+<script>
+"use strict";
+/* SCORE */
+const { trial, run } = /* DATA */;
+const $ = id => document.getElementById(id);
+const fields = ["host", "model", "otherSkills"];
+const radios = [...document.querySelectorAll('input[name="selection"]')];
+const pad = n => String(n).padStart(2, "0");
+const ratio = (count, total) => total ? count + " / " + total : "—";
+let index = 0, dirty = false, pending = false, timer;
+const observation = id => run.observations.find(o => o.id === id);
+const notify = text => {
+  clearTimeout(timer);
+  $("notice").textContent = text;
+  if (text) timer = setTimeout(() => { $("notice").textContent = ""; }, 5500);
+};
+
+function show(i, focus = true) {
+  if (pending && !confirm("Discard the unrecorded choice?")) return;
+  index = i;
+  pending = false;
+  const item = trial.cases[i];
+  const previous = observation(item.id);
+  $("prompt").textContent = item.prompt;
+  $("number").textContent = "Prompt " + pad(i + 1) + " of " + trial.cases.length;
+  $("previous").disabled = i === 0;
+  $("format").value = previous?.format ?? "unseen";
+  for (const radio of radios) radio.checked = previous?.selection === radio.value;
+  $("record").disabled = !previous;
+  $("record").textContent = previous ? "Update result" : "Record & next →";
+  $("copy").lastElementChild.textContent = "Copy prompt";
+  const score = scoreSelection(trial, run);
+  $("count").textContent = score.recorded + " / " + score.total;
+  $("used").textContent = ratio(score.used, score.used + score.missed.length);
+  $("unwanted").textContent = ratio(score.unwanted.length, score.unwanted.length + score.skipped);
+  $("violations").textContent = ratio(score.violations.length, score.formatChecked);
+  $("unknown").textContent = score.unknown.length;
+  $("findings").hidden = !score.recorded;
+  const numbers = ids => trial.cases.flatMap((c, i) => ids.includes(c.id) ? [pad(i + 1)] : []).join(", ") || "—";
+  $("summary").textContent = [
+    "Missed uses · " + numbers(score.missed),
+    "Unwanted calls · " + numbers(score.unwanted),
+    "Format violations · " + numbers(score.violations),
+    "Unclear · " + numbers(score.unknown),
+    "Other skills · " + numbers(run.observations.filter(o => o.selection === "other").map(o => o.id)),
+    "Use judgment · " + numbers(trial.cases.filter(c => c.group === "judge" && observation(c.id)).map(c => c.id)),
+  ].join("\n");
+  for (const [j, button] of [...$("grid").children].entries()) {
+    const answer = observation(trial.cases[j].id);
+    button.className = !answer ? "" : answer.selection === "unknown" ? "unclear" : "done";
+    button.setAttribute("aria-current", String(i === j));
+    button.setAttribute("aria-label", "Prompt " + (j + 1) + (answer ? ", " + (button.className === "done" ? "recorded" : "unclear") : ", pending"));
+  }
+  notify("");
+  if (focus) $("prompt").focus();
+}
+trial.cases.forEach((_, i) => {
+  const button = document.createElement("button");
+  button.textContent = pad(i + 1);
+  button.onclick = () => show(i);
+  $("grid").append(button);
+});
+$("signature").textContent = "SKILL.md  ·  " + trial.skillSha256.slice(0, 12);
+$("signature").title = trial.skillSha256;
+for (const field of fields) {
+  $(field).oninput = () => { run[field] = $(field).value; dirty = true; };
+}
+for (const input of [...radios, $("format")]) input.onchange = () => {
+  pending = true;
+  $("record").disabled = !radios.some(radio => radio.checked);
+};
+$("previous").onclick = () => show(index - 1);
+$("record").onclick = () => {
+  const id = trial.cases[index].id;
+  const answer = { id, selection: radios.find(radio => radio.checked).value, format: $("format").value };
+  const existing = observation(id);
+  if (existing) Object.assign(existing, answer);
+  else run.observations.push(answer);
+  pending = false;
+  dirty = true;
+  const next = trial.cases.findIndex((c, i) => i > index && !observation(c.id));
+  const first = trial.cases.findIndex(c => !observation(c.id));
+  show(next >= 0 ? next : first >= 0 ? first : index);
+  if (first < 0) notify("All prompts recorded. Save the run to keep your results.");
+};
+$("copy").onclick = async () => {
+  try {
+    await navigator.clipboard.writeText(trial.cases[index].prompt);
+    $("copy").lastElementChild.textContent = "Copied";
+  } catch {
+    const selection = window.getSelection();
+    selection.selectAllChildren($("prompt"));
+    $("copy").lastElementChild.textContent = "Copy manually";
+    notify("Prompt selected. Press Command+C or Ctrl+C to copy.");
+  }
+};
+$("save").onclick = () => {
+  if (pending) { notify("Record the current choice before saving."); $("record").focus(); return; }
+  const url = URL.createObjectURL(new Blob([JSON.stringify(run, null, 2) + "\n"], { type: "application/json" }));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "visualize-" + (run.host.toLowerCase().replace(/[^a-z0-9]+/g, "-").slice(0, 36) || "trial") + ".json";
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  dirty = false;
+  notify("Download requested. Use Load run to resume with this version.");
+};
+$("load").onclick = () => $("run-file").click();
+$("run-file").onchange = async event => {
+  const [file] = event.target.files;
+  event.target.value = "";
+  if (!file) return;
+  try {
+    if (file.size > 65536) throw Error("Use a trial JSON file up to 64 KiB.");
+    const loaded = JSON.parse(await file.text());
+    scoreSelection(trial, loaded);
+    if ((pending || dirty) && !confirm("Replace the current unsaved run?")) return;
+    Object.assign(run, loaded);
+    $("scores").open = false;
+    $("findings").open = false;
+    for (const key of fields) $(key).value = run[key];
+    dirty = pending = false;
+    show(Math.max(0, trial.cases.findIndex(c => !observation(c.id))));
+    notify("Saved run loaded.");
+  } catch (e) { notify(e instanceof SyntaxError ? "Choose a valid run JSON file." : e.message); }
+};
+function compareFile(button, input, output, name, expected) {
+  let sequence = 0;
+  $(button).onclick = () => $(input).click();
+  $(input).onchange = async event => {
+    const [file] = event.target.files;
+    event.target.value = "";
+    if (!file) return;
+    const current = ++sequence;
+    const message = text => { if (current === sequence) $(output).textContent = text; };
+    if (file.size > 1024 * 1024) return message("Choose a file under 1 MiB.");
+    message("Comparing…");
+    try {
+      const bytes = new Uint8Array(await crypto.subtle.digest("SHA-256", await file.arrayBuffer()));
+      const sha = [...bytes].map(n => n.toString(16).padStart(2, "0")).join("");
+      message(sha === expected ? "Exact match for this " + name + "." :
+        "Different file or version · " + sha.slice(0, 12) + ". Verify which source the agent opened.");
+    } catch { message("Cannot compare here. Check the skill path instead."); }
+  };
+}
+compareFile("verify", "skill-file", "match", "SKILL.md", trial.skillSha256);
+compareFile("verify-profile", "profile-file", "profile-match", "agents/openai.yaml", trial.profileSha256);
+window.addEventListener("beforeunload", event => {
+  if (pending || dirty) { event.preventDefault(); event.returnValue = true; }
+});
+show(0, false);
+</script>
+</body>
+</html>

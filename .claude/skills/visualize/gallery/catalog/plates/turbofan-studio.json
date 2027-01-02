@@ -1,0 +1,25 @@
+{
+  "slug": "turbofan-studio",
+  "title": "How a jet engine works",
+  "summary": "Trace the airflow through a turbofan and change the bypass ratio to see how the model divides thrust between the fan and the core.",
+  "prompt": "explain how a jet engine works",
+  "searchPhrases": ["aircraft engine", "airplane engine", "aeroplane engine", "high bypass engine", "jet propulsion", "turbofan engine"],
+  "wing": "aerospace",
+  "shelf": "propulsion",
+  "stage": "3d",
+  "variants": [
+    "Airliner",
+    "Fighter"
+  ],
+  "voiced": true,
+  "lesson": "lessons/turbofan-studio.html",
+  "preview": "previews/turbofan-studio.webp",
+  "author": {
+    "name": "Visualize",
+    "github": "Aaryan1524"
+  },
+  "source": "curated",
+  "added": "2026-12-04",
+  "order": 1,
+  "featured": true
+}

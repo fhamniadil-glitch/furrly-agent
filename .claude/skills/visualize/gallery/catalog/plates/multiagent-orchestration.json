@@ -1,0 +1,24 @@
+{
+  "slug": "multiagent-orchestration",
+  "title": "How multi-agent orchestration works",
+  "summary": "One request split across several agents: give each a clear job, run independent work together, check and combine the results, and know when not to split.",
+  "prompt": "explain how multi-agent orchestration works",
+  "searchPhrases": ["ai agents", "agent coordination", "multiple agents", "agent orchestration"],
+  "wing": "computing",
+  "shelf": "ai-agents",
+  "stage": "2d",
+  "variants": [
+    "Three workers",
+    "One agent"
+  ],
+  "voiced": true,
+  "lesson": "lessons/multiagent-orchestration.html",
+  "preview": "previews/multiagent-orchestration.webp",
+  "author": {
+    "name": "Visualize",
+    "github": "Aaryan1524"
+  },
+  "source": "curated",
+  "added": "2026-12-04",
+  "order": 9
+}

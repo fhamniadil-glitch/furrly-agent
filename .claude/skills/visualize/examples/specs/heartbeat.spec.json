@@ -1,0 +1,2938 @@
+{
+  "schema": "visualize.spec/1",
+  "schemaVersion": "1.0",
+  "id": "heartbeat",
+  "title": "How Your Heart Beats",
+  "about": "A beating heart, cut open. Follow the blood through both pumps.",
+  "intent": "explain",
+  "domain": "general",
+  "engine": "A",
+  "mode": "interactive",
+  "requiredCapabilities": [
+    "expressions-v1",
+    "visual-plan-v1",
+    "custom-scene-v1",
+    "what-ifs-v1",
+    "comparisons-v1",
+    "depths-v1",
+    "session-v1",
+    "evidence-v2"
+  ],
+  "mechanism": {
+    "pumps": 2,
+    "arrangement": "in series",
+    "chambers": 4,
+    "valves": 4,
+    "drive": "muscle, started by its own electrical signal"
+  },
+  "visual": {
+    "shortTitle": "Heartbeat",
+    "question": "How does your heart move blood?",
+    "view": "scene",
+    "strategy": "literal",
+    "why": "A cutaway shows the chambers, valves and blood in their real places while they move together.",
+    "alternatives": [
+      {
+        "strategy": "mathematical",
+        "reason": "A pressure and volume chart is exact but does not show where the blood goes."
+      }
+    ],
+    "scene": {
+      "cameras": [
+        "hero",
+        "valves",
+        "left",
+        "walls",
+        "versus"
+      ],
+      "reads": [
+        "beatsPerMin",
+        "squeezeMs",
+        "fullMl",
+        "leftMl",
+        "leakPct",
+        "playbackPct",
+        "athlete",
+        "athleteBpm",
+        "athleteSqueezeMs",
+        "athleteFullMl",
+        "athleteLeftMl"
+      ]
+    },
+    "experiment": {
+      "control": "heartRate",
+      "observe": "fullMl"
+    }
+  },
+  "entities": [
+    {
+      "id": "right_ventricle",
+      "kind": "stage",
+      "label": "Right ventricle",
+      "description": "Pumps blood that is low in oxygen to the lungs."
+    },
+    {
+      "id": "left_ventricle",
+      "kind": "stage",
+      "label": "Left ventricle",
+      "description": "Pumps blood that is rich in oxygen to the whole body. Its wall is the thickest.",
+      "props": {
+        "metric": "fullMl"
+      }
+    },
+    {
+      "id": "right_atrium",
+      "kind": "stage",
+      "label": "Right atrium",
+      "description": "Collects blood coming back from the body."
+    },
+    {
+      "id": "left_atrium",
+      "kind": "stage",
+      "label": "Left atrium",
+      "description": "Collects blood coming back from the lungs."
+    },
+    {
+      "id": "inlet_valves",
+      "kind": "boundary",
+      "label": "Inlet valves",
+      "description": "Let blood down into the ventricles and stop it going back up."
+    },
+    {
+      "id": "outlet_valves",
+      "kind": "boundary",
+      "label": "Outlet valves",
+      "description": "Let blood out to the arteries and stop it falling back."
+    },
+    {
+      "id": "body_veins",
+      "kind": "boundary",
+      "label": "Veins from the body",
+      "description": "Two large veins bring blood back to the right atrium."
+    },
+    {
+      "id": "lung_veins",
+      "kind": "boundary",
+      "label": "Veins from the lungs",
+      "description": "Bring blood with fresh oxygen to the left atrium."
+    },
+    {
+      "id": "aorta",
+      "kind": "boundary",
+      "label": "Aorta",
+      "description": "The main artery to the body.",
+      "props": {
+        "metric": "beatMl"
+      }
+    },
+    {
+      "id": "lung_artery",
+      "kind": "boundary",
+      "label": "Lung artery",
+      "description": "Carries blood from the right ventricle to the lungs."
+    },
+    {
+      "id": "pacemaker",
+      "kind": "stage",
+      "label": "Pacemaker and wiring",
+      "description": "A patch of cells that starts each beat, and the fibres that spread the signal."
+    },
+    {
+      "id": "blue_blood",
+      "kind": "stage",
+      "label": "Blood low in oxygen",
+      "description": "Drawn blue so you can follow it. Real blood is always red."
+    },
+    {
+      "id": "red_blood",
+      "kind": "stage",
+      "label": "Blood rich in oxygen",
+      "description": "On its way from the lungs to the body."
+    },
+    {
+      "id": "athlete_heart",
+      "kind": "stage",
+      "label": "Athlete's heart",
+      "description": "A larger heart that beats less often, drawn at the same scale."
+    }
+  ],
+  "relationships": [
+    {
+      "from": "body_veins",
+      "to": "right_atrium",
+      "kind": "flows-to",
+      "label": "returns"
+    },
+    {
+      "from": "right_atrium",
+      "to": "right_ventricle",
+      "kind": "flows-to",
+      "label": "fills"
+    },
+    {
+      "from": "right_ventricle",
+      "to": "lung_artery",
+      "kind": "flows-to",
+      "label": "pumps"
+    },
+    {
+      "from": "lung_veins",
+      "to": "left_atrium",
+      "kind": "flows-to",
+      "label": "returns"
+    },
+    {
+      "from": "left_atrium",
+      "to": "left_ventricle",
+      "kind": "flows-to",
+      "label": "fills"
+    },
+    {
+      "from": "left_ventricle",
+      "to": "aorta",
+      "kind": "flows-to",
+      "label": "pumps"
+    },
+    {
+      "from": "pacemaker",
+      "to": "left_ventricle",
+      "kind": "drives",
+      "label": "starts"
+    },
+    {
+      "from": "pacemaker",
+      "to": "right_ventricle",
+      "kind": "drives",
+      "label": "starts"
+    }
+  ],
+  "parameters": [
+    {
+      "id": "heartRate",
+      "label": "Resting rate",
+      "min": 75,
+      "max": 200,
+      "step": 5,
+      "default": 75,
+      "unit": "beats/min",
+      "showWhen": "athlete == 0"
+    },
+    {
+      "id": "effortPct",
+      "label": "Exercise",
+      "min": 0,
+      "max": 100,
+      "step": 20,
+      "default": 0,
+      "unit": "%",
+      "showWhen": "athlete == 0"
+    },
+    {
+      "id": "squeezePct",
+      "label": "Strength",
+      "min": 30,
+      "max": 100,
+      "step": 10,
+      "default": 100,
+      "unit": "%",
+      "showWhen": "athlete == 0"
+    },
+    {
+      "id": "leakPct",
+      "label": "Valve leak",
+      "min": 0,
+      "max": 60,
+      "step": 10,
+      "default": 0,
+      "unit": "%",
+      "showWhen": "athlete == 0"
+    },
+    {
+      "id": "playbackPct",
+      "label": "Playback",
+      "min": 5,
+      "max": 100,
+      "step": 5,
+      "default": 35,
+      "unit": "%"
+    },
+    {
+      "id": "athlete",
+      "label": "Show the athlete's heart",
+      "min": 0,
+      "max": 1,
+      "step": 1,
+      "default": 0,
+      "unit": "",
+      "slider": false
+    },
+    {
+      "id": "athleteBpm",
+      "label": "Athlete's heart rate",
+      "min": 40,
+      "max": 60,
+      "step": 5,
+      "default": 45,
+      "unit": "beats/min",
+      "showWhen": "athlete > 0"
+    }
+  ],
+  "model": {
+    "id": "physiology/heart-output-teaching",
+    "version": "1.0.0",
+    "assumptions": [
+      "Fitted to a resting adult: 75 beats a minute, 130 mL full and 70 mL sent out.",
+      "The squeeze takes 270 ms at rest and shortens with the square root of the time for one beat.",
+      "Refilling slows as the ventricle fills. Its time constant is chosen so that flow levels off between 120 and 160 beats a minute.",
+      "Exercise raises the rate, the refill speed and the strength of the squeeze together. The rate stops at 200.",
+      "Both sides send out the same amount, unless the left inlet valve leaks.",
+      "A leak is sudden. The heart has not had time to grow.",
+      "The athlete's heart sends out the same flow at rest and the same share of its volume."
+    ],
+    "equations": [
+      {
+        "id": "beatsPerMin",
+        "label": "Beats",
+        "unit": "beats/min",
+        "expr": "round(heartRate + (topRate - heartRate) * exerciseShare * effortPct / 100)"
+      },
+      {
+        "id": "cycleMs",
+        "label": "One beat takes",
+        "unit": "ms",
+        "readout": false,
+        "expr": "60000 / beatsPerMin"
+      },
+      {
+        "id": "squeezeMs",
+        "label": "Squeezing",
+        "unit": "ms",
+        "readout": false,
+        "expr": "restSqueeze * sqrt(cycleMs / restCycle)"
+      },
+      {
+        "id": "restMs",
+        "label": "Time to refill",
+        "unit": "ms",
+        "readout": false,
+        "expr": "round(cycleMs - squeezeMs)"
+      },
+      {
+        "id": "refillSpeed",
+        "label": "Refill speed",
+        "unit": "x",
+        "readout": false,
+        "expr": "round(1 + 5.27 * effortPct / 100, 1)"
+      },
+      {
+        "id": "ejectPct",
+        "label": "Share pushed out",
+        "unit": "%",
+        "readout": false,
+        "expr": "restShare * squeezePct / 100 * (1 + 0.482 * effortPct / 100)"
+      },
+      {
+        "id": "unfilled",
+        "label": "Room left unfilled",
+        "unit": "",
+        "readout": false,
+        "expr": "exp(0 - restMs * refillSpeed / fillTime)"
+      },
+      {
+        "id": "fullMl",
+        "label": "Full",
+        "unit": "mL",
+        "readout": false,
+        "expr": "round(roomMl * (1 - unfilled) / (1 - (1 - ejectPct / 100) * unfilled), 1)"
+      },
+      {
+        "id": "pushedMl",
+        "label": "Pushed out",
+        "unit": "mL",
+        "readout": false,
+        "expr": "fullMl * ejectPct / 100"
+      },
+      {
+        "id": "leftMl",
+        "label": "Left behind",
+        "unit": "mL",
+        "readout": false,
+        "expr": "round(fullMl - pushedMl, 1)"
+      },
+      {
+        "id": "leakMl",
+        "label": "Leaks back",
+        "unit": "mL",
+        "readout": false,
+        "expr": "round(pushedMl * leakPct / 100, 1)"
+      },
+      {
+        "id": "beatMl",
+        "label": "Per beat",
+        "unit": "mL",
+        "expr": "round(pushedMl - leakMl, 1)"
+      },
+      {
+        "id": "outputL",
+        "label": "Per minute",
+        "unit": "L/min",
+        "expr": "round(beatMl * beatsPerMin / 1000, 1)"
+      },
+      {
+        "id": "beatsPerDay",
+        "label": "Beats a day",
+        "unit": "beats/day",
+        "readout": false,
+        "expr": "round(beatsPerMin * 1440)"
+      },
+      {
+        "id": "athleteBeats",
+        "label": "Athlete, beats",
+        "unit": "beats/min",
+        "readout": false,
+        "expr": "athleteBpm"
+      },
+      {
+        "id": "athleteCycleMs",
+        "label": "Athlete's beat takes",
+        "unit": "ms",
+        "readout": false,
+        "expr": "60000 / athleteBpm"
+      },
+      {
+        "id": "athleteSqueezeMs",
+        "label": "Athlete's squeeze",
+        "unit": "ms",
+        "readout": false,
+        "expr": "restSqueeze * sqrt(athleteCycleMs / restCycle)"
+      },
+      {
+        "id": "athleteBeatMl",
+        "label": "Athlete, per beat",
+        "unit": "mL",
+        "readout": false,
+        "expr": "round(beatMl * beatsPerMin / athleteBpm)"
+      },
+      {
+        "id": "athleteFullMl",
+        "label": "Athlete, full",
+        "unit": "mL",
+        "readout": false,
+        "expr": "round(beatMl * beatsPerMin / athleteBpm / (restShare / 100))"
+      },
+      {
+        "id": "athleteLeftMl",
+        "label": "Athlete, left behind",
+        "unit": "mL",
+        "readout": false,
+        "expr": "athleteFullMl - athleteBeatMl"
+      },
+      {
+        "id": "athleteOutputL",
+        "label": "Athlete, per minute",
+        "unit": "L/min",
+        "readout": false,
+        "expr": "round(beatMl * beatsPerMin / 1000, 1)"
+      },
+      {
+        "id": "athleteBeatsPerDay",
+        "label": "Athlete, beats a day",
+        "unit": "beats/day",
+        "readout": false,
+        "expr": "round(athleteBpm * 1440)"
+      }
+    ],
+    "constants": [
+      {
+        "id": "topRate",
+        "label": "Fastest heart rate in the model",
+        "value": 200,
+        "unit": "beats/min"
+      },
+      {
+        "id": "exerciseShare",
+        "label": "Share of the way to the fastest rate at full exercise",
+        "value": 0.6,
+        "unit": ""
+      },
+      {
+        "id": "restCycle",
+        "label": "Time for one beat at rest",
+        "value": 800,
+        "unit": "ms"
+      },
+      {
+        "id": "restSqueeze",
+        "label": "Length of the squeeze at rest",
+        "value": 270,
+        "unit": "ms"
+      },
+      {
+        "id": "fillTime",
+        "label": "Filling time constant, fitted",
+        "value": 600,
+        "unit": "ms"
+      },
+      {
+        "id": "roomMl",
+        "label": "Volume the ventricle would reach with unlimited time",
+        "value": 179.4,
+        "unit": "mL"
+      },
+      {
+        "id": "restShare",
+        "label": "Share pushed out at rest",
+        "value": 53.85,
+        "unit": "%"
+      }
+    ],
+    "provenance": {
+      "kind": "illustrative",
+      "disclosure": "Teaching model fitted to published resting and exercise values."
+    },
+    "limits": [
+      "A teaching fit for one healthy adult, not a tool for judging anyone's health.",
+      "Pressure, blood vessels and the nervous system are not calculated.",
+      "The right side is drawn with the same share squeezed out as the left."
+    ]
+  },
+  "variants": [
+    {
+      "name": "rest",
+      "label": "At rest",
+      "defaults": {
+        "heartRate": 75,
+        "effortPct": 0,
+        "leakPct": 0,
+        "athlete": 0
+      }
+    },
+    {
+      "name": "racing",
+      "label": "Racing",
+      "defaults": {
+        "heartRate": 160,
+        "effortPct": 0,
+        "leakPct": 0,
+        "athlete": 0
+      }
+    },
+    {
+      "name": "running",
+      "label": "Running",
+      "defaults": {
+        "heartRate": 75,
+        "effortPct": 100,
+        "leakPct": 0,
+        "athlete": 0
+      }
+    },
+    {
+      "name": "leaking",
+      "label": "Leaky valve",
+      "defaults": {
+        "heartRate": 75,
+        "effortPct": 0,
+        "leakPct": 40,
+        "athlete": 0
+      }
+    },
+    {
+      "name": "athlete",
+      "label": "Athlete",
+      "defaults": {
+        "heartRate": 75,
+        "effortPct": 0,
+        "leakPct": 0,
+        "athlete": 1
+      }
+    }
+  ],
+  "whatIfs": [
+    {
+      "id": "racing",
+      "question": "What if only the heart rate goes up?",
+      "asks": [
+        "the heart races",
+        "my heart races",
+        "the heart beats faster",
+        "my heart beats faster",
+        "the heart beats twice as fast",
+        "the heart rate goes up",
+        "the heart rate doubles",
+        "it beats too fast",
+        "speed up the heart"
+      ],
+      "set": {
+        "heartRate": 160
+      },
+      "variant": "racing",
+      "chain": [
+        {
+          "observe": "beatsPerMin",
+          "part": "pacemaker",
+          "moves": "up",
+          "text": "The pacemaker sparks more often."
+        },
+        {
+          "observe": "restMs",
+          "part": "inlet_valves",
+          "moves": "down",
+          "text": "The pause between squeezes shrinks the most, so there is less time to refill."
+        },
+        {
+          "observe": "fullMl",
+          "part": "left_ventricle",
+          "moves": "down",
+          "text": "The ventricle is squeezed again before it is full."
+        },
+        {
+          "observe": "beatMl",
+          "part": "aorta",
+          "moves": "down",
+          "text": "So each beat sends out less blood."
+        },
+        {
+          "observe": "outputL",
+          "part": "red_blood",
+          "moves": "up",
+          "text": "More beats, but smaller ones. The flow rises far less than the rate.",
+          "still": "The change in flow is too small to show here."
+        }
+      ],
+      "note": "A simple model of a healthy heart. At rest, the flow drifts down past about 160 beats a minute."
+    },
+    {
+      "id": "running",
+      "question": "What if you start running?",
+      "asks": [
+        "i start running",
+        "i run",
+        "you run",
+        "i exercise",
+        "you exercise",
+        "i work out",
+        "someone runs",
+        "i sprint"
+      ],
+      "set": {
+        "effortPct": 100
+      },
+      "variant": "running",
+      "chain": [
+        {
+          "observe": "refillSpeed",
+          "part": "body_veins",
+          "moves": "up",
+          "text": "Working muscles press on the veins and push blood back, so the heart refills faster."
+        },
+        {
+          "observe": "fullMl",
+          "part": "left_ventricle",
+          "moves": "up",
+          "text": "The ventricle gets fuller, even though the pause between beats is shorter."
+        },
+        {
+          "observe": "beatMl",
+          "part": "aorta",
+          "moves": "up",
+          "text": "It also squeezes harder and leaves less behind, so each beat sends out far more."
+        },
+        {
+          "observe": "outputL",
+          "part": "red_blood",
+          "moves": "up",
+          "text": "The heart also beats faster. More beats times bigger beats gives a huge flow."
+        }
+      ],
+      "note": "Set to match a healthy young adult: 150 beats a minute and about 130 mL a beat."
+    },
+    {
+      "id": "leaking-valve",
+      "question": "What if a valve leaks?",
+      "asks": [
+        "a valve leaks",
+        "the valve leaks",
+        "a valve does not close",
+        "the mitral valve leaks",
+        "a valve is broken",
+        "a valve fails",
+        "one valve stops working",
+        "the valve does not shut"
+      ],
+      "set": {
+        "leakPct": 40
+      },
+      "variant": "leaking",
+      "chain": [
+        {
+          "observe": "leakMl",
+          "part": "inlet_valves",
+          "moves": "up",
+          "text": "The left inlet valve no longer seals, so part of every squeeze goes back up. Those cells turn yellow."
+        },
+        {
+          "observe": "beatMl",
+          "part": "aorta",
+          "moves": "down",
+          "text": "Less of the squeeze reaches the aorta."
+        },
+        {
+          "observe": "outputL",
+          "part": "red_blood",
+          "moves": "down",
+          "text": "The body gets less blood each minute, though the heart squeezes out as much as before."
+        }
+      ],
+      "note": "Shows a sudden leak. Over months a real heart grows to make up for part of it."
+    }
+  ],
+  "comparisons": [
+    {
+      "id": "athlete",
+      "question": "How is an athlete's heart different?",
+      "asks": [
+        "compare with an athlete's heart",
+        "compare it with an athlete's heart",
+        "compare with an athlete",
+        "compare it to an athlete",
+        "compare it to an athlete's heart",
+        "show me an athlete's heart",
+        "an athlete's heart",
+        "how is an athlete's heart different"
+      ],
+      "set": {
+        "athlete": 1
+      },
+      "variant": "athlete",
+      "camera": "versus",
+      "callouts": [
+        {
+          "target": "aorta",
+          "label": "Everyday heart"
+        },
+        {
+          "target": "athlete_heart",
+          "label": "Athlete's heart"
+        }
+      ],
+      "a": "Everyday",
+      "b": "Athlete",
+      "rows": [
+        {
+          "label": "Beats a minute",
+          "a": "beatsPerMin",
+          "b": "athleteBeats",
+          "wins": "b",
+          "better": "low",
+          "text": "Both people are resting. The athlete's heart beats far less often."
+        },
+        {
+          "label": "Blood per beat",
+          "a": "beatMl",
+          "b": "athleteBeatMl",
+          "text": "The bigger chamber holds more, so each beat sends out more."
+        },
+        {
+          "label": "Blood per minute",
+          "a": "outputL",
+          "b": "athleteOutputL",
+          "text": "Two resting bodies of the same size need about the same flow."
+        },
+        {
+          "label": "Beats a day",
+          "a": "beatsPerDay",
+          "b": "athleteBeatsPerDay",
+          "text": "The saving adds up to tens of thousands of beats a day."
+        }
+      ],
+      "verdicts": [
+        {
+          "text": "The athlete's heart does the same work at rest in fewer, bigger beats."
+        }
+      ],
+      "note": "Drawn at the same scale. Assumes the same resting flow and the same share pushed out."
+    }
+  ],
+  "learningLoop": {
+    "observe": "At rest this heart beats 75 times a minute. Each beat sends out 70 mL, which makes about 5.3 litres a minute.",
+    "predict": "Now the heart races at 160 beats a minute while you sit still. Decide what happens to the flow before you see it.",
+    "predictChoice": {
+      "prompt": "The rate more than doubles, from 75 to 160. What happens to the blood it moves each minute?",
+      "options": [
+        "It more than doubles, to about 11 litres",
+        "It rises a little, to about 6.3 litres",
+        "It falls, because the heart is overworked"
+      ],
+      "correctIndex": 1,
+      "whyNot": [
+        "That would be true if every beat stayed the same size. But a faster heart has less time to refill, so each beat gets smaller.",
+        null,
+        "Each beat does shrink. Up to about 160 beats a minute, the extra beats make up for it."
+      ],
+      "explanation": "The flow rises to about 6.3 litres a minute. Each beat shrinks from 70 mL to about 40, because the pause for refilling is cut from 530 to 190 thousandths of a second."
+    },
+    "manipulate": "Set Resting rate to 120 in Tune, then to 200. Compare the flow each minute.",
+    "discover": "At 120 the flow is 6.2 litres. At 200 it is 6.2 again. All those extra beats bring nothing.",
+    "explain": "Flow is beats times the blood in each beat. Racing raises one and lowers the other. To move much more blood, the heart must also refill faster.",
+    "test": "Reach more than 15 litres a minute. Use Resting rate and Exercise in Tune.",
+    "transfer": "The same rule works in reverse. Look at an athlete at rest.",
+    "transferChoice": {
+      "prompt": "An athlete's heart can beat just 45 times a minute at rest. How does the body still get enough blood?",
+      "options": [
+        "It gets less blood and makes do",
+        "Each beat sends out more blood",
+        "Each beat sends the same blood, only faster"
+      ],
+      "correctIndex": 1,
+      "whyNot": [
+        "A resting body needs about the same flow, trained or not. Something else has to make up for the missing beats.",
+        null,
+        "Faster blood does not help if each beat holds the same amount. 45 beats of 70 mL is only about 3 litres."
+      ],
+      "explanation": "A bigger heart sends out about 117 mL a beat instead of 70. So 45 beats still move about 5.3 litres a minute."
+    }
+  },
+  "learningChecks": {
+    "version": 1,
+    "stages": {
+      "observe": "at-rest",
+      "predict": "racing",
+      "manipulate": "faster",
+      "discover": "faster",
+      "explain": "faster",
+      "test": "hard-work",
+      "transfer": "athlete"
+    },
+    "scenarios": [
+      {
+        "id": "at-rest",
+        "step": "What one beat moves",
+        "preset": "rest",
+        "checks": [
+          {
+            "field": "beatMl",
+            "eq": 70,
+            "unit": "mL"
+          },
+          {
+            "field": "outputL",
+            "eq": 5.3,
+            "unit": "L/min"
+          }
+        ]
+      },
+      {
+        "id": "racing",
+        "step": "What one beat moves",
+        "preset": "racing",
+        "before": "at-rest",
+        "checks": [
+          {
+            "field": "beatMl",
+            "eq": 39.5,
+            "unit": "mL"
+          },
+          {
+            "field": "outputL",
+            "eq": 6.3,
+            "unit": "L/min"
+          }
+        ],
+        "choiceChecks": [
+          "outputL > 10",
+          "outputL > 5.3 && outputL < 8",
+          "outputL < 5.3"
+        ]
+      },
+      {
+        "id": "faster",
+        "step": "What one beat moves",
+        "preset": "rest",
+        "params": {
+          "heartRate": 120
+        },
+        "checks": [
+          {
+            "field": "outputL",
+            "eq": 6.2,
+            "unit": "L/min"
+          }
+        ]
+      },
+      {
+        "id": "hard-work",
+        "step": "Get fifteen litres a minute",
+        "preset": "running",
+        "params": {
+          "effortPct": 80
+        },
+        "checks": [
+          {
+            "field": "outputL",
+            "eq": 16.4,
+            "unit": "L/min"
+          }
+        ],
+        "accepted": true
+      },
+      {
+        "id": "rate-alone",
+        "step": "Get fifteen litres a minute",
+        "preset": "rest",
+        "params": {
+          "heartRate": 200
+        },
+        "checks": [
+          {
+            "field": "outputL",
+            "eq": 6.2,
+            "unit": "L/min"
+          }
+        ],
+        "accepted": false
+      },
+      {
+        "id": "athlete",
+        "step": "What one beat moves",
+        "preset": "athlete",
+        "before": "at-rest",
+        "checks": [
+          {
+            "field": "athleteBeatMl",
+            "eq": 117,
+            "unit": "mL"
+          },
+          {
+            "field": "athleteOutputL",
+            "eq": 5.3,
+            "unit": "L/min"
+          }
+        ],
+        "choiceChecks": [
+          "athleteOutputL < outputL",
+          "athleteBeatMl > beatMl",
+          "athleteBeatMl == beatMl"
+        ]
+      }
+    ]
+  },
+  "depths": [
+    {
+      "id": "twelve",
+      "label": "Age 12",
+      "asks": [
+        "explain it like i am twelve",
+        "explain it like i m twelve",
+        "explain it like i m 12",
+        "explain it like i am 12",
+        "explain it to a twelve year old",
+        "explain it simply",
+        "explain it more simply",
+        "make it simpler",
+        "simpler",
+        "explain it to a kid",
+        "explain it like i m a kid",
+        "explain it like i m five",
+        "explain it like i m ten"
+      ],
+      "avoid": [
+        "ventricle",
+        "ventricles",
+        "atrium",
+        "atria",
+        "valve",
+        "valves",
+        "mitral",
+        "aorta",
+        "artery",
+        "vein",
+        "veins",
+        "systole",
+        "diastole",
+        "pacemaker",
+        "cardiac",
+        "ventricular",
+        "contract",
+        "millilitres",
+        "volume"
+      ],
+      "sentenceWords": 16,
+      "units": [
+        "%",
+        "mL",
+        "L",
+        "L/min",
+        "beats/min",
+        "x",
+        "beats/day",
+        "ms"
+      ],
+      "labels": {
+        "heartRate": "Heart speed at rest",
+        "effortPct": "Exercise",
+        "squeezePct": "Strength",
+        "leakPct": "Leaky door",
+        "playbackPct": "Slow motion",
+        "athleteBpm": "Athlete's heart speed",
+        "rest": "At rest",
+        "racing": "Racing",
+        "running": "Running",
+        "leaking": "Leaky door",
+        "athlete": "Athlete",
+        "beatsPerMin": "Beats",
+        "fullMl": "When full",
+        "beatMl": "Each beat",
+        "outputL": "Each minute",
+        "restMs": "Time to refill",
+        "refillSpeed": "Refill speed",
+        "ejectPct": "Pushed out",
+        "leakMl": "Goes back"
+      },
+      "parts": {
+        "right_ventricle": {
+          "label": "Right pump",
+          "description": "Sends blood to the lungs."
+        },
+        "left_ventricle": {
+          "label": "Left pump",
+          "description": "Sends blood to the whole body. It has the thickest wall."
+        },
+        "right_atrium": {
+          "label": "Right waiting room",
+          "description": "Blood from the body waits here."
+        },
+        "left_atrium": {
+          "label": "Left waiting room",
+          "description": "Blood from the lungs waits here."
+        },
+        "inlet_valves": {
+          "label": "Doors in",
+          "description": "Let blood down into the pumps, but not back up."
+        },
+        "outlet_valves": {
+          "label": "Doors out",
+          "description": "Let blood leave, but not come back."
+        },
+        "body_veins": {
+          "label": "Pipes from the body",
+          "description": "Bring blood back from your body."
+        },
+        "lung_veins": {
+          "label": "Pipes from the lungs",
+          "description": "Bring blood back from your lungs."
+        },
+        "aorta": {
+          "label": "Pipe to the body",
+          "description": "The biggest pipe that leaves the heart."
+        },
+        "lung_artery": {
+          "label": "Pipe to the lungs",
+          "description": "Takes blood to the lungs."
+        },
+        "pacemaker": {
+          "label": "Spark maker",
+          "description": "A tiny patch that starts each beat."
+        },
+        "blue_blood": {
+          "label": "Blood that needs oxygen",
+          "description": "Drawn blue so you can follow it. Real blood is always red."
+        },
+        "red_blood": {
+          "label": "Blood full of oxygen",
+          "description": "On its way from the lungs to your body."
+        },
+        "athlete_heart": {
+          "label": "Athlete's heart",
+          "description": "A bigger heart that beats less often."
+        }
+      },
+      "answers": {
+        "racing": {
+          "question": "What if only the heart speed goes up?",
+          "chain": [
+            {
+              "text": "The spark goes off more often."
+            },
+            {
+              "text": "The rest between squeezes gets much shorter, so there is less time to refill."
+            },
+            {
+              "text": "The pump squeezes again before it is full."
+            },
+            {
+              "text": "So each beat sends out less blood."
+            },
+            {
+              "text": "More beats, but smaller ones. So you get only a little more blood.",
+              "still": "The change is too small to show here."
+            }
+          ],
+          "note": "A simple version of a healthy heart. When it beats too fast, the blood flow starts to drop."
+        },
+        "running": {
+          "question": "What if you start running?",
+          "chain": [
+            {
+              "text": "Your leg muscles squeeze blood back up, so the heart refills faster."
+            },
+            {
+              "text": "The pump gets fuller, even with less time to rest."
+            },
+            {
+              "text": "It squeezes harder too, so each beat sends out far more blood."
+            },
+            {
+              "text": "Your heart also beats faster. More beats and bigger beats make a huge flow."
+            }
+          ],
+          "note": "This matches a healthy young adult who is running hard."
+        },
+        "leaking-valve": {
+          "question": "What if a door leaks?",
+          "chain": [
+            {
+              "text": "The door does not close, so some blood goes back up. It turns yellow here."
+            },
+            {
+              "text": "Less blood goes out to the body."
+            },
+            {
+              "text": "Your body gets less blood, but the heart still squeezes out just as much."
+            }
+          ],
+          "note": "This shows a sudden leak. A real heart can slowly grow to help."
+        },
+        "athlete": {
+          "question": "How is an athlete's heart different?",
+          "a": "Everyday",
+          "b": "Athlete",
+          "callouts": [
+            "Everyday heart",
+            "Athlete's heart"
+          ],
+          "rows": [
+            {
+              "label": "Beats each minute",
+              "text": "Both people are resting. The athlete's heart beats much less often."
+            },
+            {
+              "label": "Blood each beat",
+              "text": "A bigger heart holds more, so each beat sends out more."
+            },
+            {
+              "label": "Blood each minute",
+              "text": "Two resting bodies need about the same amount."
+            },
+            {
+              "label": "Beats each day",
+              "text": "That saves tens of thousands of beats a day."
+            }
+          ],
+          "verdicts": [
+            "The athlete's heart does the same job in fewer, bigger beats."
+          ],
+          "note": "Both hearts are drawn to the same scale."
+        }
+      },
+      "guide": {
+        "observe": "This heart is resting. It beats 75 times a minute and moves about 5.3 litres.",
+        "predict": "Now it races at 160 beats a minute. You are still sitting down. What happens to the blood flow?",
+        "predictChoice": {
+          "prompt": "The heart beats more than twice as fast. What happens to the blood it moves each minute?",
+          "options": [
+            "It doubles, to about 11 litres",
+            "It goes up a little, to about 6.3 litres",
+            "It drops, because the heart is tired"
+          ],
+          "whyNot": [
+            "That works only if each beat stays the same size. A fast heart has less time to refill, so each beat shrinks.",
+            null,
+            "Each beat does shrink. But there are so many more beats that the flow still goes up a little."
+          ],
+          "explanation": "It moves about 6.3 litres. Each beat drops from 70 mL to about 40."
+        },
+        "manipulate": "Set Heart speed at rest to 120 in Tune, then to 200. Watch the blood each minute.",
+        "discover": "At 120 it moves 6.2 litres. At 200 it moves 6.2 again. All those extra beats do not help.",
+        "explain": "What counts is how many beats there are and how big each beat is. Racing gives more beats but makes them smaller.",
+        "test": "Try to move more than 15 litres a minute. Use Heart speed at rest and Exercise in Tune.",
+        "transfer": "Now think about it the other way round, with an athlete who is resting.",
+        "transferChoice": {
+          "prompt": "An athlete's heart may beat only 45 times a minute. How does the body get enough blood?",
+          "options": [
+            "It gets less and copes",
+            "Each beat sends out more",
+            "Each beat sends the same, only faster"
+          ],
+          "whyNot": [
+            "A resting body needs about the same blood, athlete or not. Something else must help.",
+            null,
+            "Faster blood does not help if each beat is the same size. It would move only about 3 litres."
+          ],
+          "explanation": "A bigger heart sends out about 117 mL each beat, not 70. So 45 beats are enough."
+        }
+      },
+      "steps": [
+        {
+          "tab": "Two pumps",
+          "title": "Your heart is two pumps",
+          "narration": "Your heart is two pumps side by side. One pump sends blood to your lungs to pick up oxygen. The other pump sends it to the rest of you. The heart faces you, so its right side is on your left.",
+          "callouts": [
+            "To the lungs",
+            "To the body"
+          ],
+          "cues": [
+            {
+              "say": "One pump",
+              "part": "right_ventricle"
+            },
+            {
+              "say": "The other pump",
+              "part": "left_ventricle"
+            },
+            {
+              "say": "its right side",
+              "part": "right_ventricle"
+            }
+          ]
+        },
+        {
+          "tab": "Fill up",
+          "title": "Blood runs in while the heart rests",
+          "narration": "Between beats the heart rests and its doors hang open. Blood runs down and fills the pumps. Then the top rooms give one last push.",
+          "callouts": [
+            "Waiting room",
+            "Door in"
+          ],
+          "cues": [
+            {
+              "say": "its doors",
+              "part": "inlet_valves"
+            },
+            {
+              "say": "fills the pumps",
+              "part": "left_ventricle"
+            },
+            {
+              "say": "the top rooms",
+              "part": "left_atrium"
+            }
+          ]
+        },
+        {
+          "tab": "Spark",
+          "title": "The heart starts its own beat",
+          "narration": "Each beat starts with a tiny spark, right here. It crosses the top rooms and waits a moment. Then it runs down the middle and both pumps squeeze.",
+          "callouts": [
+            "Spark maker",
+            "Squeezes last"
+          ],
+          "cues": [
+            {
+              "say": "a tiny spark",
+              "part": "pacemaker"
+            },
+            {
+              "say": "the top rooms",
+              "part": "right_atrium"
+            },
+            {
+              "say": "runs down",
+              "part": "pacemaker"
+            },
+            {
+              "say": "both pumps",
+              "part": "left_ventricle"
+            }
+          ]
+        },
+        {
+          "tab": "Lub-dub",
+          "title": "Doors make the lub-dub sound",
+          "narration": "The squeeze slams the first doors shut. That is the lub. Blood rushes out through the next doors. Then they slam shut too. That is the dub.",
+          "callouts": [
+            "Shuts first: lub",
+            "Shuts second: dub"
+          ],
+          "cues": [
+            {
+              "say": "first doors",
+              "part": "inlet_valves"
+            },
+            {
+              "say": "Blood rushes",
+              "part": "red_blood"
+            },
+            {
+              "say": "they slam",
+              "part": "outlet_valves"
+            }
+          ]
+        },
+        {
+          "tab": "Each beat",
+          "title": "How much blood is in one beat?",
+          "narration": "Each beat sends out about 70 mL, a few big spoonfuls. In one minute that adds up to about five litres. A weak heart leaves more blood behind.",
+          "callouts": [
+            "The left pump",
+            "70 mL leaves at rest"
+          ],
+          "cues": [
+            {
+              "say": "sends out",
+              "part": "aorta"
+            },
+            {
+              "say": "A weak heart",
+              "set": {
+                "squeezePct": 50
+              }
+            }
+          ]
+        },
+        {
+          "tab": "Thick wall",
+          "title": "Why is one wall so thick?",
+          "narration": "Both pumps move the same amount of blood. The lungs are easy to push blood through, so that pump has a thin wall. The other pump must push much harder to reach your toes. So its wall is thick and strong.",
+          "callouts": [
+            "Thin wall",
+            "Thick wall"
+          ],
+          "cues": [
+            {
+              "say": "The lungs",
+              "part": "right_ventricle"
+            },
+            {
+              "say": "The other pump",
+              "part": "left_ventricle"
+            },
+            {
+              "say": "your toes",
+              "part": "aorta"
+            }
+          ]
+        },
+        {
+          "tab": "Your turn",
+          "title": "Move fifteen litres a minute",
+          "narration": "When you exercise hard, your body wants far more blood. A fast heart alone is not enough, because it has too little time to refill. Exercise helps it refill faster too.",
+          "callouts": [
+            "Blood coming back",
+            "Blood going out"
+          ],
+          "prompt": "Move more than 15 litres a minute. Use Heart speed at rest and Exercise in Tune.",
+          "success": "You moved 15 litres a minute. The heart had to refill faster too.",
+          "cues": [
+            {
+              "say": "A fast heart",
+              "part": "left_ventricle"
+            },
+            {
+              "say": "refill faster",
+              "part": "body_veins"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "curious",
+      "label": "Curious",
+      "asks": [
+        "explain it normally",
+        "the normal version",
+        "the normal explanation",
+        "back to normal",
+        "as it was"
+      ]
+    },
+    {
+      "id": "engineer",
+      "label": "Engineer",
+      "asks": [
+        "explain it like an engineer",
+        "the engineer version",
+        "more technical",
+        "show me the equations",
+        "show me the maths",
+        "give me the details",
+        "go deeper"
+      ],
+      "labels": {
+        "beatsPerMin": "Heart rate",
+        "fullMl": "EDV",
+        "beatMl": "Stroke volume",
+        "outputL": "Cardiac output",
+        "restMs": "Diastole",
+        "squeezeMs": "Systole",
+        "ejectPct": "Ejection fraction",
+        "leftMl": "ESV",
+        "leakMl": "Regurgitant volume",
+        "refillSpeed": "Filling rate"
+      },
+      "symbols": {
+        "beatsPerMin": "HR",
+        "beatMl": "SV",
+        "outputL": "CO",
+        "squeezeMs": "t_sys",
+        "cycleMs": "T",
+        "ejectPct": "EF",
+        "fullMl": "EDV",
+        "pushedMl": "SV_total",
+        "unfilled": "u",
+        "leakMl": "RVol",
+        "restMs": "t_dia",
+        "refillSpeed": "k_fill",
+        "effortPct": "E",
+        "heartRate": "HR_0",
+        "leakPct": "RF"
+      },
+      "answers": {
+        "racing": {
+          "question": "What if only the rate rises?",
+          "chain": [
+            {
+              "text": "The sinoatrial node fires at a shorter interval."
+            },
+            {
+              "text": "Systole shortens with the square root of the cycle, so diastole loses most of the time."
+            },
+            {
+              "text": "Filling is cut off earlier, so end diastolic volume falls."
+            },
+            {
+              "text": "Stroke volume falls with end diastolic volume at a constant ejection fraction."
+            },
+            {
+              "text": "Output is rate times stroke volume. At high rates the gain and the loss nearly cancel.",
+              "still": "The gain and the loss cancel to within rounding here."
+            }
+          ],
+          "note": "No change in venous return or contractility. The filling constant is fitted, not measured."
+        },
+        "running": {
+          "question": "What if the subject exercises?",
+          "chain": [
+            {
+              "text": "The muscle pump and faster relaxation raise the filling rate."
+            },
+            {
+              "text": "End diastolic volume rises although diastole is shorter."
+            },
+            {
+              "text": "Contractility and ejection fraction rise too, so stroke volume climbs further."
+            },
+            {
+              "text": "Sympathetic drive raises the rate as well. Output is the product of rate and stroke volume."
+            }
+          ],
+          "note": "Fitted to 150 per minute and 130 mL in a healthy young adult."
+        },
+        "leaking-valve": {
+          "question": "What if the mitral valve leaks?",
+          "chain": [
+            {
+              "text": "The regurgitant fraction of total stroke volume returns to the left atrium, shown in yellow."
+            },
+            {
+              "text": "Forward stroke volume is total stroke volume minus the regurgitant volume."
+            },
+            {
+              "text": "Cardiac output falls in proportion, with rate and total stroke volume unchanged."
+            }
+          ],
+          "note": "Acute case. Chronic regurgitation enlarges the ventricle, which restores part of the forward flow."
+        },
+        "athlete": {
+          "question": "How is an athlete's heart different?",
+          "a": "Untrained",
+          "b": "Trained",
+          "callouts": [
+            "Untrained",
+            "Trained"
+          ],
+          "rows": [
+            {
+              "label": "Heart rate",
+              "text": "Resting bradycardia is typical in endurance training."
+            },
+            {
+              "label": "Stroke volume",
+              "text": "Resting output divided by the lower rate."
+            },
+            {
+              "label": "Cardiac output",
+              "text": "Set equal at rest, because resting demand is about the same."
+            },
+            {
+              "label": "Beats a day",
+              "text": "Rate summed over a full day at rest."
+            }
+          ],
+          "verdicts": [
+            "At equal output and ejection fraction, a lower rate needs a proportionally larger chamber."
+          ],
+          "note": "Linear scale follows the cube root of end diastolic volume."
+        }
+      },
+      "guide": {
+        "observe": "At rest: 75 per minute, a stroke volume of 70 mL and a cardiac output of about 5.3 L/min.",
+        "predict": "Raise the rate to 160 per minute with no change in filling rate or contractility. Decide what cardiac output does.",
+        "predictChoice": {
+          "prompt": "Rate rises from 75 to 160 per minute at rest. What is the new cardiac output?",
+          "options": [
+            "About 11 L/min, in proportion to rate",
+            "About 6.3 L/min",
+            "Lower than at rest"
+          ],
+          "whyNot": [
+            "That holds stroke volume constant. Diastole shrinks from 530 to 190 ms, so end diastolic volume and stroke volume both fall.",
+            null,
+            "Stroke volume falls by less than the rate rises. Output only starts to drop beyond about 160 per minute."
+          ],
+          "explanation": "Output is about 6.3 L/min. Stroke volume falls to about 40 mL while the rate more than doubles."
+        },
+        "manipulate": "Set Resting rate to 120 in Tune, then to 200. Compare cardiac output.",
+        "discover": "6.2 L/min at 120 and 6.2 at 200. The curve rises slightly, then falls back over that range.",
+        "explain": "Cardiac output is rate times stroke volume. Filling follows an exponential, so shortening diastole costs little at first and a lot later.",
+        "test": "Reach a cardiac output of more than 15 L/min with Resting rate and Exercise in Tune.",
+        "transfer": "Apply the same product to resting bradycardia in an athlete.",
+        "transferChoice": {
+          "prompt": "Resting rate is 45 per minute. What keeps cardiac output normal?",
+          "options": [
+            "Nothing. Output is lower",
+            "A larger stroke volume",
+            "The same stroke volume, ejected faster"
+          ],
+          "whyNot": [
+            "Resting oxygen demand is about the same, so output has to be about the same as well.",
+            null,
+            "Ejection speed does not enter the product. At 70 mL, 45 beats give only about 3 L/min."
+          ],
+          "explanation": "Stroke volume is about 117 mL, so 45 per minute still gives about 5.3 L/min."
+        }
+      },
+      "steps": [
+        {
+          "tab": "Two circuits",
+          "title": "Two pumps in series",
+          "narration": "The right ventricle drives the pulmonary circuit. The left ventricle drives the systemic circuit. They sit side by side but work in series, so their average outputs must match. This is a frontal section, seen from the front.",
+          "callouts": [
+            "Pulmonary circuit",
+            "Systemic circuit"
+          ],
+          "cues": [
+            {
+              "say": "right ventricle",
+              "part": "right_ventricle"
+            },
+            {
+              "say": "left ventricle",
+              "part": "left_ventricle"
+            },
+            {
+              "say": "in series",
+              "part": "red_blood"
+            }
+          ]
+        },
+        {
+          "tab": "Diastole",
+          "title": "Filling is mostly passive",
+          "narration": "In diastole the atrioventricular valves are open. Most of the filling is passive. Atrial systole adds the rest just before the ventricles contract.",
+          "callouts": [
+            "Left atrium",
+            "Mitral valve"
+          ],
+          "show": [
+            "squeezeMs"
+          ],
+          "cues": [
+            {
+              "say": "atrioventricular valves",
+              "part": "inlet_valves"
+            },
+            {
+              "say": "passive",
+              "part": "left_ventricle"
+            },
+            {
+              "say": "Atrial systole",
+              "part": "left_atrium"
+            }
+          ]
+        },
+        {
+          "tab": "Conduction",
+          "title": "The impulse pauses at the AV node",
+          "narration": "The sinoatrial node fires and the impulse spreads across the atria. It is held at the atrioventricular node until the atria have emptied. Then the bundle carries it to both ventricles.",
+          "callouts": [
+            "Sinoatrial node",
+            "Contracts last"
+          ],
+          "cues": [
+            {
+              "say": "sinoatrial node",
+              "part": "pacemaker"
+            },
+            {
+              "say": "across the atria",
+              "part": "right_atrium"
+            },
+            {
+              "say": "atrioventricular node",
+              "part": "pacemaker"
+            },
+            {
+              "say": "both ventricles",
+              "part": "left_ventricle"
+            }
+          ]
+        },
+        {
+          "tab": "Heart sounds",
+          "title": "Heart sounds are valve closures",
+          "narration": "The first heart sound is the atrioventricular valves closing. Ejection follows once pressure opens the semilunar valves. The second sound is the semilunar valves closing.",
+          "callouts": [
+            "First sound",
+            "Second sound"
+          ],
+          "cues": [
+            {
+              "say": "atrioventricular valves",
+              "part": "inlet_valves"
+            },
+            {
+              "say": "Ejection",
+              "part": "red_blood"
+            },
+            {
+              "say": "semilunar valves closing",
+              "part": "outlet_valves"
+            }
+          ]
+        },
+        {
+          "tab": "Stroke volume",
+          "title": "Stroke volume times rate",
+          "narration": "End diastolic volume is 130 mL and stroke volume is 70 mL. Ejection fraction is the ratio of the second to the first. Lower contractility leaves more volume behind at the end of systole.",
+          "callouts": [
+            "EDV at rest 130 mL",
+            "SV at rest 70 mL"
+          ],
+          "show": [
+            "beatMl",
+            "outputL"
+          ],
+          "cues": [
+            {
+              "say": "End diastolic volume",
+              "part": "left_ventricle"
+            },
+            {
+              "say": "stroke volume",
+              "part": "aorta"
+            },
+            {
+              "say": "Lower contractility",
+              "set": {
+                "squeezePct": 50
+              }
+            }
+          ]
+        },
+        {
+          "tab": "Wall thickness",
+          "title": "Resistance sets the wall",
+          "narration": "Both ventricles eject the same volume per beat. Systemic resistance is far higher than pulmonary resistance, so the left ventricle must generate more pressure. Its thicker wall supplies it.",
+          "callouts": [
+            "Low resistance",
+            "High resistance"
+          ],
+          "cues": [
+            {
+              "say": "Systemic resistance",
+              "part": "aorta"
+            },
+            {
+              "say": "left ventricle",
+              "part": "left_ventricle"
+            },
+            {
+              "say": "thicker wall",
+              "part": "left_ventricle"
+            }
+          ]
+        },
+        {
+          "tab": "Your turn",
+          "title": "Pass 15 L/min",
+          "narration": "Rate alone reaches a plateau, because diastole shortens faster than systole. Raising output further takes a faster filling rate and a higher ejection fraction. Exercise changes both.",
+          "callouts": [
+            "Venous return",
+            "Cardiac output"
+          ],
+          "show": [
+            "fullMl"
+          ],
+          "prompt": "Reach more than 15 L/min. Use Resting rate and Exercise in Tune.",
+          "success": "Cardiac output is more than 15 L/min. It took filling rate and contractility as well as rate.",
+          "cues": [
+            {
+              "say": "diastole",
+              "part": "left_ventricle"
+            },
+            {
+              "say": "filling rate",
+              "part": "body_veins"
+            },
+            {
+              "say": "ejection fraction",
+              "part": "left_ventricle"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "tab": "Two pumps",
+      "title": "Two pumps in one heart",
+      "narration": "Your heart is two pumps side by side. The right pump sends blood to your lungs. The left pump sends it to the rest of your body. You are facing this heart, so its right side is on your left.",
+      "camera": {
+        "preset": "hero",
+        "zoom": 0.94
+      },
+      "sim": {
+        "playbackPct": 35
+      },
+      "callouts": [
+        {
+          "target": "right_ventricle",
+          "label": "To the lungs"
+        },
+        {
+          "target": "left_ventricle",
+          "label": "To the body"
+        }
+      ],
+      "cues": [
+        {
+          "say": "right pump",
+          "part": "right_ventricle"
+        },
+        {
+          "say": "left pump",
+          "part": "left_ventricle"
+        },
+        {
+          "say": "its right side",
+          "part": "right_ventricle"
+        }
+      ]
+    },
+    {
+      "tab": "Fill",
+      "title": "Blood runs in while the muscle rests",
+      "narration": "Between beats the muscle relaxes and the inlet valves hang open. Blood runs down from each atrium and fills the ventricle below. Just before the squeeze, each atrium pushes in a little more.",
+      "camera": {
+        "preset": "valves",
+        "zoom": 0.96
+      },
+      "sim": {
+        "playbackPct": 25
+      },
+      "callouts": [
+        {
+          "target": "left_atrium",
+          "label": "Left atrium"
+        },
+        {
+          "target": "inlet_valves",
+          "label": "Inlet valve"
+        }
+      ],
+      "cues": [
+        {
+          "say": "inlet valves",
+          "part": "inlet_valves"
+        },
+        {
+          "say": "each atrium",
+          "part": "left_atrium"
+        },
+        {
+          "say": "the ventricle",
+          "part": "left_ventricle"
+        },
+        {
+          "say": "each atrium pushes",
+          "part": "right_atrium"
+        }
+      ],
+      "focus": [
+        "inlet_valves",
+        "blue_blood",
+        "red_blood"
+      ],
+      "accents": {
+        "inlet_valves": "gold",
+        "blue_blood": "cobalt",
+        "red_blood": "ember"
+      }
+    },
+    {
+      "tab": "Spark",
+      "title": "The heart starts its own beat",
+      "narration": "Every beat starts inside the heart. A spark leaves this small patch, crosses both atria and waits a moment. Then it runs down the middle, and both ventricles squeeze together.",
+      "camera": {
+        "preset": "hero",
+        "zoom": 0.94
+      },
+      "sim": {
+        "playbackPct": 15
+      },
+      "callouts": [
+        {
+          "target": "pacemaker",
+          "label": "Pacemaker"
+        },
+        {
+          "target": "left_ventricle",
+          "label": "Squeezes last"
+        }
+      ],
+      "cues": [
+        {
+          "say": "this small patch",
+          "part": "pacemaker"
+        },
+        {
+          "say": "both atria",
+          "part": "right_atrium"
+        },
+        {
+          "say": "runs down",
+          "part": "pacemaker"
+        },
+        {
+          "say": "both ventricles",
+          "part": "left_ventricle"
+        }
+      ],
+      "focus": [
+        "pacemaker"
+      ],
+      "accents": {
+        "pacemaker": "gold"
+      }
+    },
+    {
+      "tab": "Lub-dub",
+      "title": "Two sets of valves make the sound",
+      "narration": "The squeeze snaps the inlet valves shut. That is the lub. Then the outlet valves open and blood rushes out. When the muscle relaxes they snap shut too, and that is the dub.",
+      "camera": {
+        "preset": "valves",
+        "zoom": 0.96
+      },
+      "sim": {
+        "playbackPct": 20
+      },
+      "callouts": [
+        {
+          "target": "inlet_valves",
+          "label": "Shuts first: lub"
+        },
+        {
+          "target": "outlet_valves",
+          "label": "Shuts second: dub"
+        }
+      ],
+      "cues": [
+        {
+          "say": "inlet valves",
+          "part": "inlet_valves"
+        },
+        {
+          "say": "outlet valves",
+          "part": "outlet_valves"
+        },
+        {
+          "say": "blood rushes out",
+          "part": "red_blood"
+        },
+        {
+          "say": "they snap",
+          "part": "outlet_valves"
+        }
+      ],
+      "focus": [
+        "inlet_valves",
+        "outlet_valves",
+        "blue_blood",
+        "red_blood"
+      ],
+      "accents": {
+        "inlet_valves": "gold",
+        "outlet_valves": "gold",
+        "blue_blood": "cobalt",
+        "red_blood": "ember"
+      }
+    },
+    {
+      "tab": "Each beat",
+      "title": "What one beat moves",
+      "narration": "At rest a full ventricle holds about 130 millilitres and pushes out 70. At 75 beats a minute that is about five litres. If the muscle weakens, more blood stays behind after each squeeze.",
+      "camera": {
+        "preset": "left",
+        "zoom": 0.94
+      },
+      "sim": {
+        "playbackPct": 35
+      },
+      "callouts": [
+        {
+          "target": "left_ventricle",
+          "label": "Holds 130 mL at rest"
+        },
+        {
+          "target": "aorta",
+          "label": "70 mL leaves at rest"
+        }
+      ],
+      "cues": [
+        {
+          "say": "a full ventricle",
+          "part": "left_ventricle"
+        },
+        {
+          "say": "pushes out",
+          "part": "aorta"
+        },
+        {
+          "say": "the muscle weakens",
+          "set": {
+            "squeezePct": 50
+          }
+        }
+      ],
+      "focus": [
+        "left_ventricle",
+        "aorta",
+        "red_blood"
+      ],
+      "accents": {
+        "left_ventricle": "ember",
+        "aorta": "ember",
+        "red_blood": "ember"
+      }
+    },
+    {
+      "tab": "Thick wall",
+      "title": "Same blood, different pressure",
+      "narration": "Both sides pump the same amount of blood with each beat. The right side only has to reach the lungs next door. The left side pushes blood around the whole body, so it needs more pressure and a thicker wall.",
+      "camera": {
+        "preset": "walls",
+        "zoom": 0.94
+      },
+      "sim": {
+        "playbackPct": 35
+      },
+      "callouts": [
+        {
+          "target": "right_ventricle",
+          "label": "Thin wall"
+        },
+        {
+          "target": "left_ventricle",
+          "label": "Thick wall"
+        }
+      ],
+      "cues": [
+        {
+          "say": "the lungs",
+          "part": "right_ventricle"
+        },
+        {
+          "say": "The left side",
+          "part": "left_ventricle"
+        },
+        {
+          "say": "whole body",
+          "part": "aorta"
+        },
+        {
+          "say": "thicker wall",
+          "part": "left_ventricle"
+        }
+      ],
+      "focus": [
+        "right_ventricle",
+        "left_ventricle"
+      ],
+      "accents": {
+        "right_ventricle": "cobalt",
+        "left_ventricle": "ember"
+      }
+    },
+    {
+      "tab": "Your turn",
+      "title": "Get fifteen litres a minute",
+      "narration": "In hard exercise, your body may need fifteen litres a minute or more. A faster heart rate alone will not get there, because each beat has less time to refill. Exercise also speeds up the refill and strengthens the squeeze.",
+      "camera": {
+        "preset": "hero",
+        "zoom": 0.94
+      },
+      "sim": {
+        "playbackPct": 35
+      },
+      "callouts": [
+        {
+          "target": "body_veins",
+          "label": "Blood coming back"
+        },
+        {
+          "target": "aorta",
+          "label": "Blood going out"
+        }
+      ],
+      "tryOut": {
+        "prompt": "Reach more than 15 litres a minute. Use Resting rate and Exercise in Tune.",
+        "successText": "You reached 15 litres a minute. It took a faster refill as well as more beats.",
+        "expr": "outputL > 15"
+      },
+      "cues": [
+        {
+          "say": "each beat",
+          "part": "left_ventricle"
+        },
+        {
+          "say": "the refill",
+          "part": "body_veins"
+        },
+        {
+          "say": "the squeeze",
+          "part": "left_ventricle"
+        }
+      ],
+      "focus": []
+    }
+  ],
+  "numbers": {
+    "1000": {
+      "calculated": "1000",
+      "why": "Millilitres in a litre.",
+      "in": [
+        "outputL",
+        "athleteOutputL"
+      ]
+    },
+    "1440": {
+      "calculated": "24 * 60",
+      "why": "Minutes in a day.",
+      "in": [
+        "beatsPerDay",
+        "athleteBeatsPerDay"
+      ]
+    },
+    "60000": {
+      "calculated": "60 * 1000",
+      "why": "Milliseconds in a minute.",
+      "in": [
+        "cycleMs",
+        "athleteCycleMs"
+      ]
+    },
+    "topRate": {
+      "chosen": "A round ceiling for a young adult. The highest rate falls with age and differs between people."
+    },
+    "exerciseShare": {
+      "calculated": "(150 - 75) / (200 - 75)",
+      "why": "Full exercise takes the rate from 75 to 150, out of a possible 75 to 200.",
+      "source": "output",
+      "passage": "In healthy young individuals, HR may increase to 150 bpm during exercise."
+    },
+    "restCycle": {
+      "calculated": "60000 / 75",
+      "why": "At 75 beats a minute, one beat takes 800 ms.",
+      "source": "output",
+      "passage": "An average resting HR would be approximately 75 bpm"
+    },
+    "restSqueeze": {
+      "source": "cycle",
+      "passage": "It may be conveniently divided into two phases, lasting a total of 270 ms."
+    },
+    "fillTime": {
+      "chosen": "Fitted so that the flow levels off between 120 and 160 beats a minute, as the source describes."
+    },
+    "roomMl": {
+      "chosen": "Fitted so that the ventricle holds 130 mL at rest, as the source gives."
+    },
+    "restShare": {
+      "calculated": "100 * 70 / 130",
+      "why": "70 mL sent out of 130 mL.",
+      "source": "cycle",
+      "passage": "the ventricles contain approximately 130 mL blood in a resting adult"
+    },
+    "5.27": {
+      "chosen": "Fitted so that full exercise gives 130 mL a beat at 150 beats, the source's example.",
+      "in": [
+        "refillSpeed"
+      ]
+    },
+    "0.482": {
+      "chosen": "Fitted so that full exercise gives 130 mL a beat at 150 beats, the source's example.",
+      "in": [
+        "ejectPct"
+      ]
+    },
+    "heartRate": {
+      "source": "output",
+      "passage": "An average resting HR would be approximately 75 bpm"
+    },
+    "playbackPct": {
+      "chosen": "Slowed down so that each stage of a beat can be seen."
+    },
+    "athleteBpm": {
+      "chosen": "An example of a very low resting rate. Athletes differ."
+    },
+    "racing.heartRate": {
+      "source": "output",
+      "passage": "As HR increases from 120 to 160 bpm, CO remains stable"
+    },
+    "leaking.leakPct": {
+      "chosen": "A large leak, so the backward flow is easy to see."
+    }
+  },
+  "picture": {
+    "looked": {
+      "of": "361d84948d16",
+      "saw": "The low-oxygen side is on the viewer’s left. The left wall is about three times as thick, and leaked cells turn yellow and go back up. A test checks the wait of the signal. The order of the valves was read in the scene code, not seen in still pictures."
+    },
+    "parts": [
+      {
+        "part": "right_ventricle",
+        "shows": "The right side sends blood to the lungs, the left side to the body. You see the heart from the front, so its right side is on your left.",
+        "claims": [
+          "two-circuits"
+        ],
+        "simplified": "The heart is cut open. The routes of the vessels are simplified."
+      },
+      {
+        "part": "left_ventricle",
+        "shows": "The left wall is much thicker than the right.",
+        "claims": [
+          "wall"
+        ],
+        "simplified": "Drawn about three times as thick, so the difference is easy to see."
+      },
+      {
+        "part": "inlet_valves",
+        "shows": "The inlet valves shut first, then the outlet valves.",
+        "claims": [
+          "sounds"
+        ],
+        "simplified": "The number and shape of the flaps are simplified."
+      },
+      {
+        "part": "pacemaker",
+        "shows": "A signal that starts at the top, waits, and then runs down to the ventricles.",
+        "claims": [
+          "signal"
+        ],
+        "simplified": "The gold path and the spark are drawn so you can follow it. Nothing glows in a real heart."
+      },
+      {
+        "part": "blue_blood",
+        "shows": "Blood on its way to the lungs is low in oxygen.",
+        "claims": [
+          "two-circuits"
+        ],
+        "simplified": "Blue is only a colour code. Real blood is always red."
+      }
+    ]
+  },
+  "evidence": {
+    "trace": {
+      "checked": {
+        "step.0.labels": "594df2deffc1.9bff76",
+        "step.0.narration": "c635594d7dd2.0d8366",
+        "step.1.labels": "910f23a40dda.a37f87",
+        "step.1.narration": "76084a45255f.50b500",
+        "step.2.labels": "959495c4bdb9.7e54eb",
+        "step.2.narration": "c116e45f20f7.747101",
+        "step.3.labels": "383931fc5f45.b1dab4",
+        "step.3.narration": "4f1582bdadc1.c23b38",
+        "step.4.labels": "43a8e24f733b.7ed230",
+        "step.4.narration": "5d519da8eb55.72b5a9",
+        "step.5.labels": "f651adf4a2b5.69973a",
+        "step.5.narration": "d2391676d6b3.10a78f",
+        "step.6.labels": "fcb033d3f5aa.f086e5",
+        "step.6.narration": "6132efee391c.fc1e28",
+        "step.6.prompt": "3e22398d37a4.b4c49a",
+        "step.6.success": "3e22398d37a4.db5b97",
+        "case.rest": "21bf4a8d05a8.829118",
+        "case.racing": "c37f8aed05b9.af92c9",
+        "case.running": "92a2041f2ed3.66a6fd",
+        "case.rate-alone": "1a2b81520bd6.2d132d",
+        "case.reached": "426f2605a562.f9a493",
+        "case.just-short": "3fb8693670ea.88de6f",
+        "case.leak": "67994383e82f.5b83e4",
+        "case.athlete": "94ab4b167d85.b01b6c",
+        "controls": "d86a4b1557fc.f10266",
+        "about": "c114e0a825ec.660352",
+        "parts": "932646f2103c.a04682",
+        "answer.racing": "6211ba6dd8ba.35a00f",
+        "answer.running": "788b75b216a1.131cfe",
+        "answer.leaking-valve": "8fd48e9c6bf2.7951a6",
+        "answer.athlete": "10f1063c43a4.436765",
+        "guide": "04efd1962716.688275",
+        "twelve.step.0.labels": "ea75e54776ad.f945fa",
+        "twelve.step.0.narration": "85a54d2a3068.3333fb",
+        "twelve.step.1.labels": "910f23a40dda.58a4a8",
+        "twelve.step.1.narration": "1fe71b76545c.4ffcc8",
+        "twelve.step.2.labels": "959495c4bdb9.4b4c51",
+        "twelve.step.2.narration": "c116e45f20f7.860c9b",
+        "twelve.step.3.labels": "383931fc5f45.50f293",
+        "twelve.step.3.narration": "4f1582bdadc1.fb85c5",
+        "twelve.step.4.labels": "052373153ca5.35f44c",
+        "twelve.step.4.narration": "6eb1a4faebe0.090d64",
+        "twelve.step.5.labels": "569e19197bbb.13204f",
+        "twelve.step.5.narration": "d2391676d6b3.b38ca3",
+        "twelve.step.6.labels": "fcb033d3f5aa.9e6272",
+        "twelve.step.6.narration": "6132efee391c.a80ebc",
+        "twelve.step.6.prompt": "3e22398d37a4.b380d0",
+        "twelve.step.6.success": "3e22398d37a4.4bc5a0",
+        "twelve.parts": "e3e2a0878a02.f83107",
+        "twelve.answer.racing": "27b18d185ece.8ea317",
+        "twelve.answer.running": "3c5ef46dd6bf.da6a7d",
+        "twelve.answer.leaking-valve": "4f1f196b2095.0abf87",
+        "twelve.answer.athlete": "5003e031f2d3.14e849",
+        "twelve.guide": "3d1a28d42414.3236a3",
+        "engineer.step.0.labels": "ea75e54776ad.4de81b",
+        "engineer.step.0.narration": "c635594d7dd2.d2375b",
+        "engineer.step.1.labels": "910f23a40dda.a371f7",
+        "engineer.step.1.narration": "76084a45255f.bf394d",
+        "engineer.step.2.labels": "959495c4bdb9.7bacdb",
+        "engineer.step.2.narration": "c116e45f20f7.cf10ad",
+        "engineer.step.3.labels": "383931fc5f45.b6b714",
+        "engineer.step.3.narration": "4f1582bdadc1.435e8c",
+        "engineer.step.4.labels": "c885da251fb9.967aa4",
+        "engineer.step.4.narration": "b12eaadb6d8e.6cda79",
+        "engineer.step.5.labels": "f651adf4a2b5.2a95bf",
+        "engineer.step.5.narration": "d2391676d6b3.05582d",
+        "engineer.step.6.labels": "808be07bdf50.896d8a",
+        "engineer.step.6.narration": "6132efee391c.ef9eb4",
+        "engineer.step.6.prompt": "3e22398d37a4.9638c3",
+        "engineer.step.6.success": "3e22398d37a4.c28bc8",
+        "engineer.answer.racing": "27b18d185ece.1f0721",
+        "engineer.answer.running": "ee6003b14c25.79ad46",
+        "engineer.answer.leaking-valve": "4f1f196b2095.9bfd70",
+        "engineer.answer.athlete": "d641ef6ce8de.91b03a",
+        "engineer.guide": "355d7f826194.ecf4dd",
+        "number.exerciseShare": "db1d3eb9079d",
+        "number.restCycle": "7d4853054a46",
+        "number.restSqueeze": "f94268ee8610",
+        "number.restShare": "6254e0963d12",
+        "number.heartRate": "4f7fd6b7ac03",
+        "number.racing.heartRate": "7db30b3c7999"
+      }
+    },
+    "version": 2,
+    "sources": [
+      {
+        "id": "anatomy",
+        "title": "OpenStax Anatomy and Physiology 2e · Heart Anatomy",
+        "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy",
+        "location": "Dual circulation, ventricle walls, valves and athletes",
+        "accessed": "2026-12-25",
+        "sha256": "7ff53a28a80594d923862724e5ceac97852b1b90209bf8a6a2158ff9ae430738",
+        "verified": "057099f94565",
+        "recheckBy": "2027-12-25"
+      },
+      {
+        "id": "electric",
+        "title": "OpenStax Anatomy and Physiology 2e · Cardiac Muscle and Electrical Activity",
+        "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/19-2-cardiac-muscle-and-electrical-activity",
+        "location": "Conduction from the sinoatrial node to the ventricles",
+        "accessed": "2026-12-25",
+        "sha256": "94cb3fdf830c91462e12c03122b8e114d8149fe0b56db290db80bba415ecb4c0",
+        "verified": "70e2ab561a74",
+        "recheckBy": "2027-12-25"
+      },
+      {
+        "id": "cycle",
+        "title": "OpenStax Anatomy and Physiology 2e · Cardiac Cycle",
+        "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/19-3-cardiac-cycle",
+        "location": "Phases, volumes and heart sounds",
+        "accessed": "2026-12-25",
+        "sha256": "9823527519089cbd962ae65b6778583ac8f4a80a0fe0559db2094258ac18d7f8",
+        "verified": "823130bf1cbb",
+        "recheckBy": "2027-12-25"
+      },
+      {
+        "id": "output",
+        "title": "OpenStax Anatomy and Physiology 2e · Cardiac Physiology",
+        "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/19-4-cardiac-physiology",
+        "location": "Resting output, exercise and the effect of heart rate",
+        "accessed": "2026-12-25",
+        "sha256": "6546eb6b3b24ed33d374ad0bf84f1bd6902e6fd26e9df77a164c4b9dbdfca205",
+        "verified": "953957fd6008",
+        "recheckBy": "2027-12-25"
+      }
+    ],
+    "coverage": [
+      {
+        "title": [
+          "two-circuits"
+        ],
+        "narration": [
+          "two-circuits"
+        ],
+        "callout.0": [
+          "two-circuits",
+          "drawing"
+        ],
+        "callout.1": [
+          "two-circuits",
+          "drawing"
+        ]
+      },
+      {
+        "title": [
+          "filling"
+        ],
+        "narration": [
+          "filling"
+        ],
+        "callout.0": [
+          "filling",
+          "drawing"
+        ],
+        "callout.1": [
+          "filling",
+          "drawing"
+        ]
+      },
+      {
+        "title": [
+          "signal"
+        ],
+        "narration": [
+          "signal"
+        ],
+        "callout.0": [
+          "signal",
+          "drawing"
+        ],
+        "callout.1": [
+          "signal",
+          "drawing"
+        ]
+      },
+      {
+        "title": [
+          "sounds"
+        ],
+        "narration": [
+          "sounds"
+        ],
+        "callout.0": [
+          "sounds",
+          "drawing"
+        ],
+        "callout.1": [
+          "sounds",
+          "drawing"
+        ]
+      },
+      {
+        "title": [
+          "resting",
+          "resting-source"
+        ],
+        "narration": [
+          "resting",
+          "resting-source"
+        ],
+        "callout.0": [
+          "resting",
+          "drawing"
+        ],
+        "callout.1": [
+          "resting",
+          "drawing"
+        ]
+      },
+      {
+        "title": [
+          "wall",
+          "two-circuits"
+        ],
+        "narration": [
+          "wall",
+          "two-circuits"
+        ],
+        "callout.0": [
+          "wall",
+          "drawing"
+        ],
+        "callout.1": [
+          "wall",
+          "drawing"
+        ]
+      },
+      {
+        "title": [
+          "goal",
+          "rate-source",
+          "exercise-source"
+        ],
+        "narration": [
+          "goal",
+          "rate-source",
+          "exercise-source"
+        ],
+        "callout.0": [
+          "goal",
+          "drawing"
+        ],
+        "callout.1": [
+          "goal",
+          "drawing"
+        ],
+        "prompt": [
+          "goal"
+        ],
+        "success": [
+          "goal"
+        ]
+      }
+    ],
+    "cases": [
+      {
+        "id": "rest",
+        "claim": "resting",
+        "step": 4,
+        "variant": "rest",
+        "params": {
+          "heartRate": 75,
+          "effortPct": 0,
+          "squeezePct": 100,
+          "leakPct": 0,
+          "playbackPct": 35,
+          "athlete": 0,
+          "athleteBpm": 45
+        },
+        "basis": "OpenStax gives 130 mL, 70 mL and 75 beats. 75 × 70 mL = 5.25 L, shown as 5.3.",
+        "checks": [
+          {
+            "field": "fullMl",
+            "eq": 130
+          },
+          {
+            "field": "beatMl",
+            "eq": 70
+          },
+          {
+            "field": "outputL",
+            "eq": 5.3
+          }
+        ]
+      },
+      {
+        "id": "racing",
+        "claim": "racing",
+        "step": 4,
+        "variant": "racing",
+        "params": {
+          "heartRate": 160,
+          "effortPct": 0,
+          "squeezePct": 100,
+          "leakPct": 0,
+          "playbackPct": 35,
+          "athlete": 0,
+          "athleteBpm": 45
+        },
+        "basis": "Cycle 375 ms, squeeze 270 × √(375/800) = 185 ms, so 190 ms to fill. u = e^(−190/600) = 0.729. Full = 179.4 × 0.271 / (1 − 0.4615 × 0.729) = 73.4 mL. 53.85% is 39.5 mL. × 160 = 6.3 L.",
+        "checks": [
+          {
+            "field": "fullMl",
+            "eq": 73.4
+          },
+          {
+            "field": "beatMl",
+            "eq": 39.5
+          },
+          {
+            "field": "outputL",
+            "eq": 6.3
+          }
+        ]
+      },
+      {
+        "id": "running",
+        "claim": "running",
+        "step": 6,
+        "variant": "running",
+        "params": {
+          "heartRate": 75,
+          "effortPct": 100,
+          "squeezePct": 100,
+          "leakPct": 0,
+          "playbackPct": 35,
+          "athlete": 0,
+          "athleteBpm": 45
+        },
+        "basis": "OpenStax example: 150 beats × 130 mL = 19.5 L.",
+        "checks": [
+          {
+            "field": "beatsPerMin",
+            "eq": 150
+          },
+          {
+            "field": "beatMl",
+            "min": 129.5,
+            "max": 130.5
+          },
+          {
+            "field": "outputL",
+            "eq": 19.5
+          }
+        ],
+        "accepted": true
+      },
+      {
+        "id": "rate-alone",
+        "claim": "goal",
+        "step": 6,
+        "variant": "rest",
+        "params": {
+          "heartRate": 200,
+          "effortPct": 0,
+          "squeezePct": 100,
+          "leakPct": 0,
+          "playbackPct": 35,
+          "athlete": 0,
+          "athleteBpm": 45
+        },
+        "basis": "At 200 beats and rest: cycle 300 ms, squeeze 270 × √(300/800) = 165 ms, so 135 ms to fill. u = e^(−135/600) = 0.799. The ventricle fills to 57 mL and sends out 31 mL. 200 × 30.8 mL = 6.2 L.",
+        "checks": [
+          {
+            "field": "outputL",
+            "eq": 6.2
+          }
+        ],
+        "accepted": false
+      },
+      {
+        "id": "reached",
+        "claim": "goal",
+        "step": 6,
+        "variant": "running",
+        "params": {
+          "heartRate": 75,
+          "effortPct": 80,
+          "squeezePct": 100,
+          "leakPct": 0,
+          "playbackPct": 35,
+          "athlete": 0,
+          "athleteBpm": 45
+        },
+        "basis": "80% exercise goes 0.8 × 0.6 = 48% of the way from 75 to 200, which is 135 beats. The model sends out about 121 mL a beat, and 135 × 0.1213 L = 16.4 L.",
+        "checks": [
+          {
+            "field": "outputL",
+            "min": 16.2,
+            "max": 16.5
+          }
+        ],
+        "accepted": true
+      },
+      {
+        "id": "just-short",
+        "claim": "goal",
+        "step": 6,
+        "variant": "running",
+        "params": {
+          "heartRate": 75,
+          "effortPct": 60,
+          "squeezePct": 100,
+          "leakPct": 0,
+          "playbackPct": 35,
+          "athlete": 0,
+          "athleteBpm": 45
+        },
+        "basis": "At 60% exercise the model gives 120 beats × 112 mL = 13.5 L, below the goal.",
+        "checks": [
+          {
+            "field": "outputL",
+            "eq": 13.5
+          }
+        ],
+        "accepted": false
+      },
+      {
+        "id": "leak",
+        "claim": "leaking",
+        "step": 4,
+        "variant": "leaking",
+        "params": {
+          "heartRate": 75,
+          "effortPct": 0,
+          "squeezePct": 100,
+          "leakPct": 40,
+          "playbackPct": 35,
+          "athlete": 0,
+          "athleteBpm": 45
+        },
+        "basis": "40% of 70 mL is 28 mL back and 42 mL out. × 75 = 3.15 L.",
+        "checks": [
+          {
+            "field": "leakMl",
+            "eq": 28
+          },
+          {
+            "field": "beatMl",
+            "eq": 42
+          },
+          {
+            "field": "outputL",
+            "min": 3.1,
+            "max": 3.2
+          }
+        ]
+      },
+      {
+        "id": "athlete",
+        "claim": "athlete-size",
+        "step": 0,
+        "variant": "athlete",
+        "params": {
+          "heartRate": 75,
+          "effortPct": 0,
+          "squeezePct": 100,
+          "leakPct": 0,
+          "playbackPct": 35,
+          "athlete": 1,
+          "athleteBpm": 45
+        },
+        "basis": "5,250 mL ÷ 45 = 116.7 mL. ÷ 0.5385 = 216.6 mL.",
+        "checks": [
+          {
+            "field": "athleteBeatMl",
+            "eq": 117
+          },
+          {
+            "field": "athleteFullMl",
+            "eq": 217
+          }
+        ]
+      }
+    ]
+  },
+  "claims": [
+    {
+      "id": "two-circuits",
+      "kind": "sourced",
+      "steps": [
+        0,
+        5
+      ],
+      "text": "The right side pumps blood to the lungs and the left side pumps it to the body.",
+      "basis": "The drawing separates the two paths by colour.",
+      "sources": [
+        "anatomy"
+      ],
+      "passages": {
+        "anatomy": "Blood flows from the right atrium to the right ventricle, where it is pumped into the pulmonary circuit"
+      }
+    },
+    {
+      "id": "filling",
+      "kind": "sourced",
+      "steps": [
+        1
+      ],
+      "text": "Most filling happens while the muscle is relaxed. The atria add the last part.",
+      "basis": "The model gives the atria a quarter of the filling.",
+      "sources": [
+        "cycle"
+      ],
+      "passages": {
+        "cycle": "contributes the remaining 20–30 percent of filling"
+      }
+    },
+    {
+      "id": "signal",
+      "kind": "sourced",
+      "steps": [
+        2
+      ],
+      "text": "The sinoatrial node starts each beat. The signal pauses for about 100 ms before it reaches the ventricles.",
+      "basis": "The gold path is simplified. The spark is a drawing of a moving electrical change.",
+      "sources": [
+        "electric"
+      ],
+      "passages": {
+        "electric": "there is a delay of approximately 100 ms"
+      }
+    },
+    {
+      "id": "sounds",
+      "kind": "sourced",
+      "steps": [
+        3
+      ],
+      "text": "The first heart sound is the inlet valves closing. The second is the outlet valves closing.",
+      "basis": "The valves in the drawing close at those moments.",
+      "sources": [
+        "cycle"
+      ],
+      "passages": {
+        "cycle": "S1 is the sound created by the closing of the atrioventricular valves during ventricular contraction"
+      }
+    },
+    {
+      "id": "resting",
+      "kind": "simulated",
+      "steps": [
+        4
+      ],
+      "text": "At rest a ventricle holds 130 mL, sends out 70 mL and moves about 5.3 litres a minute.",
+      "basis": "The model is fitted to these resting values. 75 beats of 70 mL make 5.25 litres.",
+      "when": "preset",
+      "variant": "rest",
+      "checks": [
+        {
+          "field": "fullMl",
+          "eq": 130
+        },
+        {
+          "field": "beatMl",
+          "eq": 70
+        },
+        {
+          "field": "outputL",
+          "eq": 5.3
+        }
+      ]
+    },
+    {
+      "id": "resting-source",
+      "kind": "sourced",
+      "steps": [
+        4
+      ],
+      "text": "A resting adult has a filled volume of about 130 mL and a flow of about 5.25 litres a minute.",
+      "basis": "The model is fitted to these values.",
+      "sources": [
+        "cycle",
+        "output"
+      ],
+      "passages": {
+        "cycle": "the ventricles contain approximately 130 mL blood in a resting adult",
+        "output": "the mean CO is 5.25 L/min"
+      }
+    },
+    {
+      "id": "wall",
+      "kind": "sourced",
+      "steps": [
+        5
+      ],
+      "text": "Both ventricles pump the same amount, but the left wall is much thicker because it works against more resistance.",
+      "basis": "The drawn left wall is about three times as thick as the right.",
+      "sources": [
+        "anatomy"
+      ],
+      "passages": {
+        "anatomy": "the muscle of the left ventricle is much thicker and better developed than that of the right ventricle"
+      }
+    },
+    {
+      "id": "goal",
+      "kind": "simulated",
+      "steps": [
+        6
+      ],
+      "text": "At rest, no heart rate in the model reaches 15 litres a minute. Exercise does, because it also speeds up filling and strengthens the squeeze.",
+      "basis": "Flow is the rate times the blood sent out in each beat.",
+      "when": "success",
+      "checks": [
+        {
+          "field": "outputL",
+          "min": 15.1
+        }
+      ]
+    },
+    {
+      "id": "rate-source",
+      "kind": "sourced",
+      "steps": [
+        6
+      ],
+      "text": "Flow rises up to about 120 beats a minute, stays steady to about 160, then falls.",
+      "basis": "The filling time constant is chosen to give this shape.",
+      "sources": [
+        "output"
+      ],
+      "passages": {
+        "output": "As HR increases from 120 to 160 bpm, CO remains stable"
+      }
+    },
+    {
+      "id": "exercise-source",
+      "kind": "sourced",
+      "steps": [
+        6
+      ],
+      "text": "In hard exercise a healthy young heart can move about 19.5 litres a minute.",
+      "basis": "The Running preset is fitted to this example.",
+      "sources": [
+        "output"
+      ],
+      "passages": {
+        "output": "increase CO to approximately 19.5 L/min"
+      }
+    },
+    {
+      "id": "racing",
+      "kind": "simulated",
+      "steps": [
+        4
+      ],
+      "text": "At 160 beats a minute and at rest, the model sends out about 40 mL a beat and 6.3 litres a minute.",
+      "basis": "Filling time falls from 530 to 190 ms, so the ventricle fills to about 73 mL.",
+      "when": "preset",
+      "variant": "racing",
+      "checks": [
+        {
+          "field": "beatMl",
+          "eq": 39.5
+        },
+        {
+          "field": "outputL",
+          "eq": 6.3
+        }
+      ]
+    },
+    {
+      "id": "running",
+      "kind": "simulated",
+      "steps": [
+        6
+      ],
+      "text": "At full exercise the model reaches 150 beats a minute, 130 mL a beat and 19.5 litres a minute.",
+      "basis": "Fitted to the textbook example of a healthy young adult.",
+      "when": "preset",
+      "variant": "running",
+      "checks": [
+        {
+          "field": "beatsPerMin",
+          "eq": 150
+        },
+        {
+          "field": "beatMl",
+          "min": 129.5,
+          "max": 130.5
+        },
+        {
+          "field": "outputL",
+          "eq": 19.5
+        }
+      ]
+    },
+    {
+      "id": "leaking",
+      "kind": "simulated",
+      "steps": [
+        4
+      ],
+      "text": "With 40% of each squeeze leaking back, 42 mL a beat reaches the body.",
+      "basis": "70 mL times 0.6 is 42 mL.",
+      "when": "preset",
+      "variant": "leaking",
+      "checks": [
+        {
+          "field": "leakMl",
+          "eq": 28
+        },
+        {
+          "field": "beatMl",
+          "eq": 42
+        }
+      ]
+    },
+    {
+      "id": "leak-source",
+      "kind": "sourced",
+      "steps": [
+        3
+      ],
+      "text": "A valve that does not close lets blood flow backwards.",
+      "basis": "The model shows the left inlet valve, the most common place for a leak.",
+      "sources": [
+        "anatomy"
+      ],
+      "passages": {
+        "anatomy": "mitral regurgitation is the most common"
+      }
+    },
+    {
+      "id": "athlete-source",
+      "kind": "sourced",
+      "steps": [
+        0
+      ],
+      "text": "Endurance athletes can have considerably larger hearts that pump well at lower rates.",
+      "basis": "The exact size and rate in the comparison are examples.",
+      "sources": [
+        "anatomy",
+        "output"
+      ],
+      "passages": {
+        "anatomy": "Hearts of athletes can pump blood more effectively at lower rates than those of nonathletes",
+        "output": "Trained athletes typically have very low HRs"
+      }
+    },
+    {
+      "id": "athlete-size",
+      "kind": "simulated",
+      "steps": [
+        0
+      ],
+      "text": "At 45 beats a minute, the same resting flow takes about 117 mL a beat.",
+      "basis": "5,250 mL divided by 45 is about 117 mL.",
+      "when": "preset",
+      "variant": "athlete",
+      "checks": [
+        {
+          "field": "athleteBeatMl",
+          "eq": 117
+        },
+        {
+          "field": "athleteFullMl",
+          "eq": 217
+        }
+      ]
+    },
+    {
+      "id": "drawing",
+      "kind": "illustrative",
+      "steps": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "text": "The heart is simplified and slowed down. Its left chamber is drawn with the volume the model gives it.",
+      "basis": "Vessel routes, wall texture and the number of cells are drawing choices. Blue marks blood that is low in oxygen, though real blood is always red."
+    }
+  ]
+}

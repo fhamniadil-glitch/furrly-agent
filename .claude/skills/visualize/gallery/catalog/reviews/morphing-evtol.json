@@ -1,0 +1,29 @@
+{
+  "reviewer": "independent",
+  "round": 2,
+  "htmlSha256": "3aaa32c448fbac16dd0a5dc41359a45c5b0d5a18478cb46c54ff5fc44a9408d7",
+  "modelSha256": "d6b3313633b0cc74321ae912ea40deac17065fdd38c9ce790cbacb38fa66f495",
+  "shotSha256s": {
+    "step0-light.png": "2aa378c9afcc25705d9f9b4e75ef65904872fb9bcf9e62a0a3627c9a92571a51",
+    "step0-dark.png": "56f5ac641c7af49ce29310f92fca48193db79c3ded9c0bb134eebbccd52830a6",
+    "mid-focus.png": "3be612b15f06eb673efe9b094e5fddf50b14ff342616360d7e44dcf63b45d0fd",
+    "final-step.png": "234f30058b561ec34b85f5ac63422cfd10898e4a4575f36702543721cfedbf20"
+  },
+  "sceneId": "morphing-evtol",
+  "conceptual": {
+    "status": "pass",
+    "summary": "Independent Concept & Physics Auditor verified actuator-disk momentum theory, ISA density lapse, parabolic drag polar, disk-loading contrast between Alef Model A (8 enclosed rotors, 230 kW hover -> 45 kW 90-degree biplane cruise, 145 km/h, 181 km range) and Joby S4 (6 open 2.9 m proprotors, <50% disk loading, 322 km/h cruise), variant-consistent narration across all 6 steps, and tryOut monotonicity on unchanged model.mjs (sha256: d6b33136...) with zero blockers.",
+    "blockers": [],
+    "nits": []
+  },
+  "visual": {
+    "status": "pass",
+    "summary": "All four screenshots render cleanly in Engine A 3D Physical CAD style with crisp architectural contour edges, clear light/dark mode contrast, recognizable Alef 90-degree biplane morphing car geometry in both hover and wingborne cruise, exactly 2 non-overlapping callouts per step, and zero hero-model clipping behind the subtitle card, bottom dock, or floating Challenge card.",
+    "blockers": [],
+    "nits": [
+      "In step0-light.png and step0-dark.png, the feathered top halo of the rear far-side blue thrust plume subtly softens the bottom rim of the near-side rear tire.",
+      "In mid-focus.png, the near perimeter rim of the ground helipad and lower edge of the H marking tuck slightly behind the frosted subtitle card, and the wingborne aerodynamic highlight tints the wheel rims warm gold alongside the airframe hull.",
+      "In step0-dark.png, the inactive 'Joby S4 Tilt-Rotor' tab text in the bottom dock is slightly dim against the dark pill background, though still legible."
+    ]
+  }
+}

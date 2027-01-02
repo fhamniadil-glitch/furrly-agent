@@ -1,0 +1,2840 @@
+{
+  "schema": "visualize.spec/1",
+  "schemaVersion": "1.0",
+  "id": "web-request",
+  "title": "What Happens After You Click a Link",
+  "about": "Follow a web page from New York to Sydney, and see where the time goes.",
+  "intent": "explain",
+  "domain": "general",
+  "engine": "A",
+  "mode": "interactive",
+  "requiredCapabilities": [
+    "expressions-v1",
+    "visual-plan-v1",
+    "custom-scene-v1",
+    "what-ifs-v1",
+    "comparisons-v1",
+    "depths-v1",
+    "session-v1",
+    "evidence-v2"
+  ],
+  "mechanism": {
+    "source": "a click",
+    "path": "trips across the ocean",
+    "effect": "a page on the screen",
+    "control": "distance and number of trips"
+  },
+  "visual": {
+    "shortTitle": "A web request",
+    "question": "Where does the time go when a page loads?",
+    "view": "scene",
+    "strategy": "literal",
+    "why": "The Earth and the route have their real proportions, so distance and delay can be seen together.",
+    "alternatives": [
+      {
+        "strategy": "structural",
+        "reason": "A diagram of the messages shows their order but hides how far they travel."
+      }
+    ],
+    "scene": {
+      "cameras": [
+        "hero"
+      ],
+      "reads": [
+        "view",
+        "pathKm",
+        "rttMs",
+        "nameMs",
+        "setupTrips",
+        "asks",
+        "lostTrips",
+        "sendMs",
+        "totalMs",
+        "both",
+        "nearKm",
+        "nearRttMs",
+        "nearTotalMs"
+      ]
+    },
+    "experiment": {
+      "control": "distance",
+      "observe": "totalMs"
+    }
+  },
+  "entities": [
+    {
+      "id": "laptop",
+      "kind": "stage",
+      "label": "Your computer",
+      "description": "Asks for the page, and draws each piece as it arrives.",
+      "props": {
+        "metric": "totalMs"
+      }
+    },
+    {
+      "id": "server",
+      "kind": "stage",
+      "label": "The server",
+      "description": "A computer that keeps the page and sends it to anyone who asks.",
+      "props": {
+        "metric": "workMs"
+      }
+    },
+    {
+      "id": "earth",
+      "kind": "stage",
+      "label": "The Earth",
+      "description": "The route has its real length and follows the shortest way over the ground.",
+      "props": {
+        "metric": "pathKm"
+      }
+    },
+    {
+      "id": "cable",
+      "kind": "stage",
+      "label": "The cable",
+      "description": "A glass fiber on the sea floor. Messages cross it as flashes of light.",
+      "props": {
+        "metric": "rttMs"
+      }
+    },
+    {
+      "id": "message",
+      "kind": "stage",
+      "label": "The message",
+      "description": "What is on its way right now.",
+      "props": {
+        "metric": "trips"
+      }
+    },
+    {
+      "id": "clock",
+      "kind": "stage",
+      "label": "The clock",
+      "description": "Every trip and every pause, as long as it takes. Blue is saying hello, orange is asking, yellow is the server at work, and purple is the sending.",
+      "props": {
+        "metric": "totalMs"
+      }
+    },
+    {
+      "id": "copy",
+      "kind": "stage",
+      "label": "A copy close by",
+      "description": "The same page, kept on a second server near you.",
+      "props": {
+        "metric": "nearTotalMs"
+      }
+    }
+  ],
+  "relationships": [
+    {
+      "from": "laptop",
+      "to": "message",
+      "kind": "flows-to",
+      "label": "sends"
+    },
+    {
+      "from": "message",
+      "to": "cable",
+      "kind": "flows-to",
+      "label": "crosses"
+    },
+    {
+      "from": "cable",
+      "to": "server",
+      "kind": "flows-to",
+      "label": "reaches"
+    },
+    {
+      "from": "server",
+      "to": "message",
+      "kind": "flows-to",
+      "label": "answers with"
+    },
+    {
+      "from": "message",
+      "to": "clock",
+      "kind": "drives",
+      "label": "adds time to"
+    },
+    {
+      "from": "copy",
+      "to": "laptop",
+      "kind": "flows-to",
+      "label": "answers sooner"
+    }
+  ],
+  "parameters": [
+    {
+      "id": "distance",
+      "label": "Distance",
+      "min": 500,
+      "max": 16000,
+      "step": 500,
+      "default": 16000,
+      "unit": "km"
+    },
+    {
+      "id": "asks",
+      "label": "Requests in turn",
+      "min": 1,
+      "max": 6,
+      "step": 1,
+      "default": 3,
+      "unit": ""
+    },
+    {
+      "id": "view",
+      "label": "What is drawn",
+      "min": 1,
+      "max": 5,
+      "step": 1,
+      "default": 1,
+      "unit": "",
+      "slider": false
+    },
+    {
+      "id": "line",
+      "label": "Line ten times as fast",
+      "min": 0,
+      "max": 1,
+      "step": 1,
+      "default": 0,
+      "unit": "",
+      "slider": false
+    },
+    {
+      "id": "open",
+      "label": "Connection already open",
+      "min": 0,
+      "max": 1,
+      "step": 1,
+      "default": 0,
+      "unit": "",
+      "slider": false
+    },
+    {
+      "id": "lost",
+      "label": "One message gets lost",
+      "min": 0,
+      "max": 1,
+      "step": 1,
+      "default": 0,
+      "unit": "",
+      "slider": false
+    },
+    {
+      "id": "both",
+      "label": "Show a nearby copy",
+      "min": 0,
+      "max": 1,
+      "step": 1,
+      "default": 0,
+      "unit": "",
+      "slider": false
+    }
+  ],
+  "model": {
+    "id": "networks/web-request-teaching",
+    "version": "1.0.0",
+    "assumptions": [
+      "Messages travel at the speed of light in glass, along the shortest way.",
+      "Each request waits for the answer to the one before.",
+      "Connecting takes one trip, and agreeing on a key takes another."
+    ],
+    "equations": [
+      {
+        "id": "pathKm",
+        "label": "Length of the route",
+        "unit": "km",
+        "readout": false,
+        "expr": "distance"
+      },
+      {
+        "id": "oneWayMs",
+        "label": "One way",
+        "unit": "ms",
+        "readout": false,
+        "expr": "pathKm / kmPerMs"
+      },
+      {
+        "id": "rttMs",
+        "label": "One trip there and back",
+        "unit": "ms",
+        "expr": "2 * oneWayMs"
+      },
+      {
+        "id": "nameMs",
+        "label": "Looking up the address",
+        "unit": "ms",
+        "readout": false,
+        "expr": "open > 0 ? 0 : lookupMs"
+      },
+      {
+        "id": "setupTrips",
+        "label": "Trips to say hello",
+        "unit": "",
+        "readout": false,
+        "expr": "open > 0 ? 0 : 2"
+      },
+      {
+        "id": "lostTrips",
+        "label": "Trips to ask again",
+        "unit": "",
+        "readout": false,
+        "expr": "lost > 0 ? 1 : 0"
+      },
+      {
+        "id": "trips",
+        "label": "Trips there and back",
+        "unit": "",
+        "expr": "setupTrips + asks + lostTrips"
+      },
+      {
+        "id": "travelMs",
+        "label": "Time spent travelling",
+        "unit": "ms",
+        "readout": false,
+        "expr": "trips * rttMs"
+      },
+      {
+        "id": "workMs",
+        "label": "The server at work",
+        "unit": "ms",
+        "readout": false,
+        "expr": "asks * serverMs"
+      },
+      {
+        "id": "lineMbit",
+        "label": "Speed of your line in megabits a second",
+        "unit": "",
+        "readout": false,
+        "expr": "line > 0 ? 1000 : 100"
+      },
+      {
+        "id": "sendMs",
+        "label": "Sending the page",
+        "unit": "ms",
+        "readout": false,
+        "expr": "pageMbit * secondMs / lineMbit"
+      },
+      {
+        "id": "totalMs",
+        "label": "Page ready after",
+        "unit": "ms",
+        "expr": "nameMs + travelMs + workMs + sendMs"
+      },
+      {
+        "id": "nearKm",
+        "label": "Distance to the copy",
+        "unit": "km",
+        "readout": false,
+        "expr": "min(distance, copyKm)"
+      },
+      {
+        "id": "nearRttMs",
+        "label": "One trip to the copy and back",
+        "unit": "ms",
+        "readout": false,
+        "expr": "2 * nearKm / kmPerMs"
+      },
+      {
+        "id": "nearTotalMs",
+        "label": "Page ready from the copy",
+        "unit": "ms",
+        "readout": false,
+        "expr": "nameMs + trips * nearRttMs + workMs + sendMs"
+      }
+    ],
+    "constants": [
+      {
+        "id": "kmPerMs",
+        "label": "Speed of light in glass",
+        "value": 200,
+        "unit": "km/ms"
+      },
+      {
+        "id": "lookupMs",
+        "label": "Time to look up the address",
+        "value": 20,
+        "unit": "ms"
+      },
+      {
+        "id": "serverMs",
+        "label": "Time the server needs for each answer",
+        "value": 20,
+        "unit": "ms"
+      },
+      {
+        "id": "pageMbit",
+        "label": "Size of the page in megabits",
+        "value": 8,
+        "unit": ""
+      },
+      {
+        "id": "secondMs",
+        "label": "Milliseconds in a second",
+        "value": 1000,
+        "unit": "ms"
+      },
+      {
+        "id": "copyKm",
+        "label": "Distance to the nearest copy",
+        "value": 500,
+        "unit": "km"
+      }
+    ],
+    "provenance": {
+      "kind": "illustrative",
+      "disclosure": "The distance and the speed of light in glass come from a source. The other times are round numbers."
+    },
+    "limits": [
+      "Real routes are longer than the shortest way, and every router on the way adds a little.",
+      "Real browsers ask for many things at once, and only some requests have to wait for each other.",
+      "Large files start slowly, which takes more trips.",
+      "The newest kind of connection, HTTP/3, says hello and agrees on the key in one trip."
+    ]
+  },
+  "variants": [
+    {
+      "name": "rest",
+      "label": "First visit",
+      "defaults": {
+        "line": 0,
+        "open": 0,
+        "lost": 0,
+        "both": 0
+      }
+    },
+    {
+      "name": "line",
+      "label": "Faster line",
+      "defaults": {
+        "line": 1,
+        "open": 0,
+        "lost": 0,
+        "both": 0
+      }
+    },
+    {
+      "name": "open",
+      "label": "Second page",
+      "defaults": {
+        "line": 0,
+        "open": 1,
+        "lost": 0,
+        "both": 0
+      }
+    },
+    {
+      "name": "lost",
+      "label": "Lost message",
+      "defaults": {
+        "line": 0,
+        "open": 0,
+        "lost": 1,
+        "both": 0
+      }
+    },
+    {
+      "name": "nearby",
+      "label": "Nearby copy",
+      "defaults": {
+        "line": 0,
+        "open": 0,
+        "lost": 0,
+        "both": 1
+      }
+    }
+  ],
+  "whatIfs": [
+    {
+      "id": "line",
+      "question": "What if my line were ten times as fast?",
+      "asks": [
+        "my line were ten times as fast",
+        "my internet were faster",
+        "i had faster internet",
+        "i had a faster line",
+        "i get faster wifi",
+        "i pay for a faster connection",
+        "i had more bandwidth",
+        "i had fiber at home",
+        "my connection were faster"
+      ],
+      "set": {
+        "line": 1
+      },
+      "variant": "line",
+      "chain": [
+        {
+          "observe": "lineMbit",
+          "part": "laptop",
+          "moves": "up",
+          "text": "Your line now carries ten times as much in a second."
+        },
+        {
+          "observe": "sendMs",
+          "part": "message",
+          "moves": "down",
+          "text": "So sending the page takes a tenth of the time."
+        },
+        {
+          "observe": "totalMs",
+          "part": "clock",
+          "moves": "down",
+          "text": "The page is there sooner. But the trips take as long as before."
+        }
+      ],
+      "note": "A faster line is wider, not shorter. It helps a lot with films and big files, and little with small pages."
+    },
+    {
+      "id": "open",
+      "question": "What if I click a second page on the same site?",
+      "asks": [
+        "i click a second page",
+        "i click again",
+        "i open another page on the same site",
+        "i visit the site again",
+        "the connection is already open",
+        "the connection stays open",
+        "they already said hello",
+        "it already knows the address"
+      ],
+      "set": {
+        "open": 1
+      },
+      "variant": "open",
+      "chain": [
+        {
+          "observe": "setupTrips",
+          "part": "message",
+          "moves": "down",
+          "text": "The two computers have already said hello, and the key is still good."
+        },
+        {
+          "observe": "trips",
+          "part": "cable",
+          "moves": "down",
+          "text": "So there are fewer trips across the ocean."
+        },
+        {
+          "observe": "totalMs",
+          "part": "clock",
+          "moves": "down",
+          "text": "The page is ready much sooner."
+        }
+      ],
+      "note": "The address is known by now as well. Your computer also keeps pictures it already has, which this model leaves out."
+    },
+    {
+      "id": "lost",
+      "question": "What if a message gets lost?",
+      "asks": [
+        "a message gets lost",
+        "a message is lost",
+        "a packet gets lost",
+        "a packet is lost",
+        "something gets lost on the way",
+        "the cable drops a message",
+        "the signal is bad",
+        "part of it never arrives"
+      ],
+      "set": {
+        "lost": 1
+      },
+      "variant": "lost",
+      "chain": [
+        {
+          "observe": "lostTrips",
+          "part": "message",
+          "moves": "up",
+          "text": "No answer comes back, so your computer sends the same message again."
+        },
+        {
+          "observe": "trips",
+          "part": "cable",
+          "moves": "up",
+          "text": "That is one more trip."
+        },
+        {
+          "observe": "totalMs",
+          "part": "clock",
+          "moves": "up",
+          "text": "The page is late, but nothing is missing from it."
+        }
+      ],
+      "note": "Real computers often wait longer than one trip before they send it again."
+    }
+  ],
+  "comparisons": [
+    {
+      "id": "nearby",
+      "question": "What does a copy close by change?",
+      "asks": [
+        "there is a copy close by",
+        "there is a copy nearby",
+        "the page is nearby",
+        "the server were closer",
+        "why is one website faster than another",
+        "why are some websites slow",
+        "compare a far server with a near one",
+        "compare it with a copy close by",
+        "what is a content delivery network",
+        "what does a cdn do"
+      ],
+      "set": {
+        "both": 1
+      },
+      "variant": "nearby",
+      "camera": "hero",
+      "callouts": [
+        {
+          "target": "copy",
+          "label": "From the copy"
+        },
+        {
+          "target": "server",
+          "label": "The original"
+        }
+      ],
+      "a": "Far server",
+      "b": "Nearby copy",
+      "rows": [
+        {
+          "label": "Length of the route",
+          "a": "pathKm",
+          "b": "nearKm",
+          "wins": "b",
+          "better": "low",
+          "holds": "pathKm > nearKm",
+          "none": "the same",
+          "text": "The copy is at most 500 kilometers away."
+        },
+        {
+          "label": "One trip there and back",
+          "a": "rttMs",
+          "b": "nearRttMs",
+          "wins": "b",
+          "better": "low",
+          "holds": "rttMs > nearRttMs",
+          "none": "the same",
+          "text": "Light is no faster, so only a shorter way saves time."
+        },
+        {
+          "label": "Page ready after",
+          "a": "totalMs",
+          "b": "nearTotalMs",
+          "wins": "b",
+          "better": "low",
+          "holds": "totalMs > nearTotalMs",
+          "none": "the same",
+          "text": "It takes as many trips, but each one is short."
+        }
+      ],
+      "verdicts": [
+        {
+          "when": "totalMs > nearTotalMs",
+          "text": "The copy wins on every trip. Nobody can speed up the light, so big websites shorten the way."
+        },
+        {
+          "text": "The server is already as close as the copy, so there is nothing to gain."
+        }
+      ],
+      "note": "Copies suit things that are the same for everybody. Your own mail still has to come from where it is kept."
+    }
+  ],
+  "learningLoop": {
+    "observe": "The page is 16,000 kilometers away and needs 3 requests in turn. It is ready after 960 ms.",
+    "predict": "Now you get a line that is ten times as fast. Decide when the page is ready, before you see it.",
+    "predictChoice": {
+      "prompt": "Your line is now ten times as fast. When is the page ready?",
+      "options": [
+        "After about 100 ms",
+        "After about 500 ms",
+        "After about 900 ms"
+      ],
+      "correctIndex": 2,
+      "whyNot": [
+        "Only the sending gets faster. Every trip still takes 160 ms.",
+        "That would need half as many trips. The number of trips stays the same.",
+        null
+      ],
+      "explanation": "Sending took 80 of the 960 ms. Everything else is trips and the server's work, and that stays."
+    },
+    "manipulate": "Set Distance to 2,000 in Tune. Then put it back, and set Requests in turn to 1.",
+    "discover": "With the server 2,000 kilometers away, the page is ready after 260 ms. One request from 16,000 kilometers still takes 600 ms.",
+    "explain": "Each trip costs the distance, there and back. So the wait is the number of trips times the distance, plus a little.",
+    "test": "Get the page ready in less than 300 ms. Use the sliders in Tune.",
+    "transfer": "You read the page, and then you click on another page of the same website.",
+    "transferChoice": {
+      "prompt": "The connection is still open. When is the second page ready?",
+      "options": [
+        "Just as late as the first",
+        "Sooner than the first",
+        "Later than the first"
+      ],
+      "correctIndex": 1,
+      "whyNot": [
+        "The address and both hellos are already done. They do not have to be repeated.",
+        null,
+        "Nothing is added. Some of the trips are no longer needed."
+      ],
+      "explanation": "The address is known and the connection is open. Two trips across the ocean are saved."
+    }
+  },
+  "learningChecks": {
+    "version": 1,
+    "stages": {
+      "observe": "here",
+      "predict": "wide",
+      "manipulate": "closer",
+      "discover": "closer-again",
+      "explain": "closer-again",
+      "test": "solved",
+      "transfer": "second"
+    },
+    "scenarios": [
+      {
+        "id": "here",
+        "step": "Most of the wait is travel",
+        "preset": "rest",
+        "checks": [
+          {
+            "field": "totalMs",
+            "eq": 960,
+            "unit": "ms"
+          },
+          {
+            "field": "trips",
+            "eq": 5,
+            "unit": ""
+          }
+        ]
+      },
+      {
+        "id": "wide",
+        "step": "Most of the wait is travel",
+        "preset": "line",
+        "before": "here",
+        "params": {
+          "distance": 16000,
+          "asks": 3
+        },
+        "checks": [
+          {
+            "field": "totalMs",
+            "eq": 888,
+            "unit": "ms"
+          }
+        ],
+        "choiceChecks": [
+          "totalMs < 200",
+          "totalMs > 400 && totalMs < 600",
+          "totalMs > 850 && totalMs < 950"
+        ]
+      },
+      {
+        "id": "closer",
+        "step": "Most of the wait is travel",
+        "preset": "rest",
+        "params": {
+          "distance": 2000,
+          "asks": 3
+        },
+        "checks": [
+          {
+            "field": "rttMs",
+            "eq": 20,
+            "unit": "ms"
+          }
+        ]
+      },
+      {
+        "id": "closer-again",
+        "step": "Most of the wait is travel",
+        "preset": "rest",
+        "params": {
+          "distance": 2000,
+          "asks": 3
+        },
+        "checks": [
+          {
+            "field": "totalMs",
+            "eq": 260,
+            "unit": "ms"
+          }
+        ]
+      },
+      {
+        "id": "solved",
+        "step": "Make it quick",
+        "preset": "rest",
+        "params": {
+          "distance": 1000,
+          "asks": 5
+        },
+        "checks": [
+          {
+            "field": "totalMs",
+            "eq": 270,
+            "unit": "ms"
+          }
+        ],
+        "accepted": true
+      },
+      {
+        "id": "solved-too",
+        "step": "Make it quick",
+        "preset": "rest",
+        "params": {
+          "distance": 5000,
+          "asks": 1
+        },
+        "checks": [
+          {
+            "field": "totalMs",
+            "eq": 270,
+            "unit": "ms"
+          }
+        ],
+        "accepted": true
+      },
+      {
+        "id": "unsolved",
+        "step": "Make it quick",
+        "preset": "rest",
+        "params": {
+          "distance": 16000,
+          "asks": 5
+        },
+        "checks": [
+          {
+            "field": "totalMs",
+            "eq": 1320,
+            "unit": "ms"
+          }
+        ],
+        "accepted": false
+      },
+      {
+        "id": "second",
+        "step": "The page comes in pieces",
+        "preset": "open",
+        "before": "here",
+        "params": {
+          "distance": 16000,
+          "asks": 3
+        },
+        "checks": [
+          {
+            "field": "totalMs",
+            "eq": 620,
+            "unit": "ms"
+          }
+        ],
+        "choiceChecks": [
+          "totalMs == 960",
+          "totalMs < 960",
+          "totalMs > 960"
+        ]
+      }
+    ]
+  },
+  "depths": [
+    {
+      "id": "twelve",
+      "label": "Age 12",
+      "asks": [
+        "explain it like i am twelve",
+        "explain it like i m twelve",
+        "explain it like i m 12",
+        "explain it like i am 12",
+        "explain it to a twelve year old",
+        "explain it simply",
+        "explain it more simply",
+        "make it simpler",
+        "simpler",
+        "explain it to a kid",
+        "explain it like i m a kid",
+        "explain it like i m five",
+        "explain it like i m ten"
+      ],
+      "avoid": [
+        "latency",
+        "bandwidth",
+        "protocol",
+        "handshake",
+        "encryption",
+        "encrypted",
+        "packet",
+        "DNS",
+        "TCP",
+        "TLS",
+        "HTTP",
+        "CDN",
+        "round trip"
+      ],
+      "sentenceWords": 16,
+      "units": [
+        "km",
+        "ms",
+        ""
+      ],
+      "labels": {
+        "distance": "Distance",
+        "asks": "Requests in turn",
+        "rest": "First visit",
+        "line": "Faster line",
+        "open": "Second page",
+        "lost": "Lost message",
+        "nearby": "Nearby copy",
+        "rttMs": "One trip there and back",
+        "trips": "Trips there and back",
+        "totalMs": "Page ready after",
+        "lineMbit": "Speed of your line",
+        "sendMs": "Sending the page",
+        "setupTrips": "Trips to say hello",
+        "lostTrips": "Trips to ask again"
+      },
+      "parts": {
+        "laptop": {
+          "label": "Your computer",
+          "description": "It asks for the page and draws each piece."
+        },
+        "server": {
+          "label": "The server",
+          "description": "A computer that keeps the page. It sends it to anyone who asks."
+        },
+        "earth": {
+          "label": "The Earth",
+          "description": "The route is as long as it really is."
+        },
+        "cable": {
+          "label": "The cable",
+          "description": "A thin thread of glass on the sea floor. Messages cross it as light."
+        },
+        "message": {
+          "label": "The message",
+          "description": "What is on its way right now."
+        },
+        "clock": {
+          "label": "The clock",
+          "description": "Every trip and every pause in a row. Blue says hello, and orange asks."
+        },
+        "copy": {
+          "label": "A copy close by",
+          "description": "The same page on a second server near you."
+        }
+      },
+      "answers": {
+        "line": {
+          "question": "What if my line were ten times as fast?",
+          "chain": [
+            {
+              "text": "Your line can now carry ten times as much in a second."
+            },
+            {
+              "text": "So sending the page takes much less time."
+            },
+            {
+              "text": "The page is there sooner. But the trips take as long as before."
+            }
+          ],
+          "note": "A faster line is wider, not shorter. It helps with films and big games, but not much with small pages."
+        },
+        "open": {
+          "question": "What if I click a second page on the same site?",
+          "chain": [
+            {
+              "text": "The two computers have already said hello. The secret key still works."
+            },
+            {
+              "text": "So there are fewer trips across the ocean."
+            },
+            {
+              "text": "The page is ready much sooner."
+            }
+          ],
+          "note": "Your computer also keeps pictures it already has. This model leaves that out."
+        },
+        "lost": {
+          "question": "What if a message gets lost?",
+          "chain": [
+            {
+              "text": "No answer comes back. So your computer sends the same message again."
+            },
+            {
+              "text": "That is one more trip."
+            },
+            {
+              "text": "The page is late, but nothing is missing from it."
+            }
+          ],
+          "note": "Real computers often wait a bit longer before they send it again."
+        },
+        "nearby": {
+          "question": "What does a copy close by change?",
+          "a": "Far server",
+          "b": "Nearby copy",
+          "callouts": [
+            "From the copy",
+            "The original"
+          ],
+          "rows": [
+            {
+              "label": "Length of the route",
+              "text": "The copy is at most 500 kilometers away.",
+              "none": "the same"
+            },
+            {
+              "label": "One trip there and back",
+              "text": "Light is just as fast. Only a shorter way saves time.",
+              "none": "the same"
+            },
+            {
+              "label": "Page ready after",
+              "text": "There are as many trips, but each one is short.",
+              "none": "the same"
+            }
+          ],
+          "verdicts": [
+            "The copy wins on every trip. Nobody can make light faster, so big websites make the way shorter.",
+            "The server is already as close as the copy. So there is nothing to gain."
+          ],
+          "note": "Copies work for things that are the same for everybody. Your own mail still comes from where it is kept."
+        }
+      },
+      "guide": {
+        "observe": "The page is 16,000 kilometers away and needs 3 requests in turn. It is ready after 960 ms.",
+        "predict": "Now you get a line that is ten times as fast. When do you think the page is ready?",
+        "predictChoice": {
+          "prompt": "Your line is now ten times as fast. When is the page ready?",
+          "options": [
+            "After about 100 ms",
+            "After about 500 ms",
+            "After about 900 ms"
+          ],
+          "whyNot": [
+            "Only the sending gets faster. Every trip still takes 160 ms.",
+            "That would need half as many trips. But there are just as many.",
+            null
+          ],
+          "explanation": "Sending took only 80 of the 960 ms. The trips and the server take as long as before."
+        },
+        "manipulate": "Set Distance to 2,000 in Tune. Then put it back, and set Requests in turn to 1.",
+        "discover": "With the server 2,000 kilometers away, the page is ready after 260 ms. One request from 16,000 kilometers still takes 600 ms.",
+        "explain": "Every trip costs the whole way, there and back. So fewer trips or a shorter way make it quick.",
+        "test": "Get the page ready in less than 300 ms. Use the sliders in Tune.",
+        "transfer": "You read the page. Then you click on another page of the same website.",
+        "transferChoice": {
+          "prompt": "The connection is still open. When is the second page ready?",
+          "options": [
+            "Just as late as the first",
+            "Sooner than the first",
+            "Later than the first"
+          ],
+          "whyNot": [
+            "They have already said hello. They don't need to do it again.",
+            null,
+            "Nothing is added. Some trips are not needed any more."
+          ],
+          "explanation": "The two computers already know each other. That saves two trips across the ocean."
+        }
+      },
+      "steps": [
+        {
+          "tab": "Click",
+          "title": "A page from the other side of the Earth",
+          "narration": "You are in Sydney, and you click on a link. The page is on a server in New York. That is 16,000 kilometers away! Less than a second later, it is on your screen.",
+          "callouts": [
+            "You click here",
+            "The page is here"
+          ],
+          "cues": [
+            {
+              "say": "Sydney",
+              "part": "laptop"
+            },
+            {
+              "say": "a server in New York",
+              "part": "server"
+            },
+            {
+              "say": "Less than a second",
+              "part": "clock"
+            }
+          ]
+        },
+        {
+          "tab": "Address",
+          "title": "First, an address",
+          "narration": "You clicked on a name, but computers find each other by number. So yours asks a name server first. It is like a phone book for the Internet. Here that takes 20 milliseconds.",
+          "callouts": [
+            "Asks for an address",
+            "The first pause"
+          ],
+          "cues": [
+            {
+              "say": "You clicked",
+              "part": "laptop"
+            },
+            {
+              "say": "a phone book",
+              "part": "message"
+            },
+            {
+              "say": "20 milliseconds",
+              "part": "clock"
+            }
+          ]
+        },
+        {
+          "tab": "Light",
+          "title": "As fast as light in glass",
+          "narration": "Your message crosses the ocean in a cable on the sea floor. It travels as light. Light in glass covers 200,000 kilometers a second. But going there and back still takes 160 milliseconds.",
+          "callouts": [
+            "Light in glass",
+            "The time it takes"
+          ],
+          "cues": [
+            {
+              "say": "a cable on the sea floor",
+              "part": "cable"
+            },
+            {
+              "say": "Light in glass",
+              "part": "cable"
+            },
+            {
+              "say": "160 milliseconds",
+              "part": "clock"
+            }
+          ]
+        },
+        {
+          "tab": "Hello",
+          "title": "Two trips before the question",
+          "narration": "First your computer says hello, to check that the server is listening. Then they agree on a secret key. Now nobody on the way can read along. That is two trips, and still no page.",
+          "callouts": [
+            "On its way",
+            "Two blue trips"
+          ],
+          "cues": [
+            {
+              "say": "says hello",
+              "part": "message"
+            },
+            {
+              "say": "a secret key",
+              "part": "message"
+            },
+            {
+              "say": "two trips",
+              "part": "clock"
+            }
+          ]
+        },
+        {
+          "tab": "Pieces",
+          "title": "The page comes in pieces",
+          "narration": "Now your computer asks for the page. The page says what else is needed, such as pictures. So your computer has to ask again. It asks 3 times in turn, and the server answers each time.",
+          "callouts": [
+            "Piece by piece",
+            "Answers each time"
+          ],
+          "cues": [
+            {
+              "say": "asks for the page",
+              "part": "message"
+            },
+            {
+              "say": "such as pictures",
+              "part": "laptop"
+            },
+            {
+              "say": "3 times in turn",
+              "part": "clock"
+            },
+            {
+              "say": "the server answers",
+              "part": "server"
+            }
+          ]
+        },
+        {
+          "tab": "Waiting",
+          "title": "Most of the wait is travel",
+          "narration": "Look at the clock. The page took 960 milliseconds, and 800 of them were travel. If the server were closer, every trip would be shorter. That's why many websites keep copies around the world.",
+          "callouts": [
+            "Mostly travel",
+            "The long way"
+          ],
+          "cues": [
+            {
+              "say": "Look at the clock",
+              "part": "clock"
+            },
+            {
+              "say": "were travel",
+              "part": "cable"
+            },
+            {
+              "say": "If the server were closer",
+              "set": {
+                "distance": 4000
+              }
+            },
+            {
+              "say": "keep copies",
+              "part": "server"
+            }
+          ]
+        },
+        {
+          "tab": "Your turn",
+          "title": "Make it quick",
+          "narration": "This page needs 5 requests in turn, and the server is 16,000 kilometers away. That takes more than a second. Get the page ready in less than 300 milliseconds. There is more than one way.",
+          "callouts": [
+            "Far away",
+            "The time it takes"
+          ],
+          "prompt": "Get the page ready in less than 300 ms. Use the sliders in Tune.",
+          "success": "Now the page is there almost at once.",
+          "cues": [
+            {
+              "say": "5 requests in turn",
+              "part": "message"
+            },
+            {
+              "say": "16,000 kilometers away",
+              "part": "cable"
+            },
+            {
+              "say": "more than a second",
+              "part": "clock"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "curious",
+      "label": "Curious",
+      "asks": [
+        "explain it normally",
+        "the normal version",
+        "the normal explanation",
+        "back to normal",
+        "as it was"
+      ]
+    },
+    {
+      "id": "engineer",
+      "label": "Engineer",
+      "asks": [
+        "explain it like an engineer",
+        "the engineer version",
+        "more technical",
+        "show me the equations",
+        "show me the maths",
+        "give me the details",
+        "go deeper"
+      ],
+      "labels": {
+        "distance": "Path length",
+        "asks": "Sequential requests",
+        "pathKm": "Path length",
+        "oneWayMs": "One-way delay",
+        "rttMs": "Round-trip time",
+        "nameMs": "DNS lookup",
+        "setupTrips": "Handshake round trips",
+        "lostTrips": "Retransmissions",
+        "trips": "Round trips",
+        "travelMs": "Propagation time",
+        "workMs": "Server time",
+        "lineMbit": "Bandwidth in megabits a second",
+        "sendMs": "Transmission time",
+        "totalMs": "Page load time",
+        "nearRttMs": "Round-trip time to the edge",
+        "nearTotalMs": "Load time from the edge"
+      },
+      "symbols": {
+        "distance": "d",
+        "pathKm": "d",
+        "kmPerMs": "v",
+        "oneWayMs": "t_1",
+        "rttMs": "RTT",
+        "nameMs": "t_name",
+        "setupTrips": "n_setup",
+        "asks": "n_req",
+        "lostTrips": "n_lost",
+        "trips": "n",
+        "travelMs": "t_prop",
+        "workMs": "t_server",
+        "serverMs": "t_s",
+        "sendMs": "t_send",
+        "totalMs": "T"
+      },
+      "answers": {
+        "line": {
+          "question": "What if bandwidth rises tenfold?",
+          "chain": [
+            {
+              "text": "The access link carries ten times as many bits a second."
+            },
+            {
+              "text": "Transmission time falls to a tenth."
+            },
+            {
+              "text": "Load time falls by the same amount. Propagation takes as long as before."
+            }
+          ],
+          "note": "Small pages are bound by latency, and large transfers by bandwidth. Slow start, which is left out here, adds round trips of its own."
+        },
+        "open": {
+          "question": "What if the connection is reused?",
+          "chain": [
+            {
+              "text": "The TCP and TLS handshakes are not repeated."
+            },
+            {
+              "text": "Fewer round trips are needed."
+            },
+            {
+              "text": "Load time falls by the setup cost."
+            }
+          ],
+          "note": "A persistent connection also avoids the DNS lookup. Caching in the browser is not modelled."
+        },
+        "lost": {
+          "question": "What if a packet is lost?",
+          "chain": [
+            {
+              "text": "The missing acknowledgement triggers a retransmission."
+            },
+            {
+              "text": "That costs about one more round trip."
+            },
+            {
+              "text": "Load time rises, but the data stays complete and in order."
+            }
+          ],
+          "note": "The real cost depends on whether duplicate acknowledgements or a timer detect the loss."
+        },
+        "nearby": {
+          "question": "What does an edge server change?",
+          "a": "Origin",
+          "b": "Edge",
+          "callouts": [
+            "From the edge",
+            "The origin"
+          ],
+          "rows": [
+            {
+              "label": "Path length",
+              "text": "The edge is at most 500 kilometers away.",
+              "none": "the same"
+            },
+            {
+              "label": "Round-trip time",
+              "text": "Propagation speed is the same, so only path length matters.",
+              "none": "the same"
+            },
+            {
+              "label": "Page load time",
+              "text": "There are as many round trips, and each one is cheap.",
+              "none": "the same"
+            }
+          ],
+          "verdicts": [
+            "Propagation speed is fixed, so a content delivery network cuts the path length instead.",
+            "The origin is already as close as the edge, so nothing is gained."
+          ],
+          "note": "This holds for cacheable content. Personal or fresh data still needs the origin."
+        }
+      },
+      "guide": {
+        "observe": "The path is 16,000 kilometers long, with 3 sequential requests. The load time is 960 ms.",
+        "predict": "Bandwidth now rises tenfold. Estimate the load time before you see it.",
+        "predictChoice": {
+          "prompt": "Bandwidth rises tenfold. What is the load time?",
+          "options": [
+            "About 100 ms",
+            "About 500 ms",
+            "About 900 ms"
+          ],
+          "whyNot": [
+            "Only transmission time scales with bandwidth. The round-trip time does not.",
+            "That would need about half the round trips.",
+            null
+          ],
+          "explanation": "Transmission took 80 of the 960 ms. Propagation and server time are unchanged."
+        },
+        "manipulate": "Set Path length to 2,000 in Tune. Then put it back, and set Sequential requests to 1.",
+        "discover": "With a path of 2,000 kilometers, the load time is 260 ms. A single request over 16,000 kilometers still takes 600 ms.",
+        "explain": "Load time is close to the number of round trips times the round-trip time. Bandwidth enters only through transmission.",
+        "test": "Bring the load time below 300 ms. Use the sliders in Tune.",
+        "transfer": "A user opens another page on the same origin over the open connection.",
+        "transferChoice": {
+          "prompt": "The connection is reused. How does the load time change?",
+          "options": [
+            "It stays the same",
+            "It falls",
+            "It rises"
+          ],
+          "whyNot": [
+            "The lookup and both handshakes are skipped.",
+            null,
+            "No round trips are added."
+          ],
+          "explanation": "Reuse saves the DNS lookup and two round trips."
+        }
+      },
+      "steps": [
+        {
+          "tab": "Request",
+          "title": "From Sydney to New York",
+          "narration": "A user in Sydney opens a page on an origin server in New York, 16,000 kilometers away. It loads in less than a second. The clock below shows where that time goes.",
+          "callouts": [
+            "Client",
+            "Origin server"
+          ],
+          "cues": [
+            {
+              "say": "Sydney",
+              "part": "laptop"
+            },
+            {
+              "say": "an origin server",
+              "part": "server"
+            },
+            {
+              "say": "The clock",
+              "part": "clock"
+            }
+          ]
+        },
+        {
+          "tab": "DNS",
+          "title": "Name resolution",
+          "narration": "The browser needs an IP address for the host name. It asks a DNS resolver, which is usually close by and often has the answer cached. The model takes 20 milliseconds for this.",
+          "callouts": [
+            "DNS query",
+            "Lookup time"
+          ],
+          "show": [
+            "totalMs"
+          ],
+          "cues": [
+            {
+              "say": "The browser",
+              "part": "laptop"
+            },
+            {
+              "say": "a DNS resolver",
+              "part": "message"
+            },
+            {
+              "say": "20 milliseconds",
+              "part": "clock"
+            }
+          ]
+        },
+        {
+          "tab": "Propagation",
+          "title": "The speed of light in glass",
+          "narration": "Light in optical fiber covers about 200,000 kilometers a second. Over this path, the round-trip time is 160 milliseconds. It is a lower bound, since real cables take detours and routers add delay.",
+          "callouts": [
+            "Optical fiber",
+            "Round-trip time"
+          ],
+          "show": [
+            "rttMs"
+          ],
+          "cues": [
+            {
+              "say": "optical fiber",
+              "part": "cable"
+            },
+            {
+              "say": "round-trip time",
+              "part": "clock"
+            },
+            {
+              "say": "take detours",
+              "part": "earth"
+            }
+          ]
+        },
+        {
+          "tab": "Handshakes",
+          "title": "TCP, then TLS",
+          "narration": "The TCP handshake costs a round trip before data can flow. The TLS handshake costs another, and sets up the keys that encrypt the traffic. That is two round trips without a single request.",
+          "callouts": [
+            "In flight",
+            "Setup time"
+          ],
+          "show": [
+            "trips"
+          ],
+          "cues": [
+            {
+              "say": "The TCP handshake",
+              "part": "message"
+            },
+            {
+              "say": "The TLS handshake",
+              "part": "message"
+            },
+            {
+              "say": "two round trips",
+              "part": "clock"
+            }
+          ]
+        },
+        {
+          "tab": "Requests",
+          "title": "A chain of dependencies",
+          "narration": "The HTTP response names further resources, and some of those name more. Requests that depend on each other cannot run in parallel. This page has a chain of 3 sequential requests.",
+          "callouts": [
+            "Parses and asks",
+            "Responds"
+          ],
+          "show": [
+            "travelMs"
+          ],
+          "cues": [
+            {
+              "say": "The HTTP response",
+              "part": "message"
+            },
+            {
+              "say": "depend on each other",
+              "part": "laptop"
+            },
+            {
+              "say": "3 sequential requests",
+              "part": "clock"
+            }
+          ]
+        },
+        {
+          "tab": "Budget",
+          "title": "Latency dominates",
+          "narration": "Of the 960 milliseconds, 800 are propagation. A shorter path cuts every round trip at once. That is why content delivery networks serve copies from edge servers near the user.",
+          "callouts": [
+            "Mostly propagation",
+            "Path length"
+          ],
+          "show": [
+            "totalMs"
+          ],
+          "cues": [
+            {
+              "say": "are propagation",
+              "part": "clock"
+            },
+            {
+              "say": "A shorter path",
+              "set": {
+                "distance": 4000
+              }
+            },
+            {
+              "say": "content delivery networks",
+              "part": "server"
+            }
+          ]
+        },
+        {
+          "tab": "Your turn",
+          "title": "Meet the latency budget",
+          "narration": "This page needs 5 sequential requests over 16,000 kilometers, so it takes more than a second. Bring the load time below 300 milliseconds. There is more than one way.",
+          "callouts": [
+            "Origin server",
+            "Load time"
+          ],
+          "show": [
+            "totalMs"
+          ],
+          "prompt": "Bring the load time below 300 ms. Use the sliders in Tune.",
+          "success": "The page now loads almost at once.",
+          "cues": [
+            {
+              "say": "5 sequential requests",
+              "part": "message"
+            },
+            {
+              "say": "16,000 kilometers",
+              "part": "cable"
+            },
+            {
+              "say": "more than a second",
+              "part": "clock"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "tab": "Click",
+      "title": "A page from the other side of the Earth",
+      "narration": "You are in Sydney, and you click on a link. The page is on a server in New York, 16,000 kilometers away. Less than a second later, it is on your screen. Here is what happens in between.",
+      "camera": {
+        "preset": "hero",
+        "zoom": 1
+      },
+      "sim": {
+        "distance": 16000,
+        "asks": 3,
+        "view": 1
+      },
+      "focus": [],
+      "callouts": [
+        {
+          "target": "laptop",
+          "label": "You click here"
+        },
+        {
+          "target": "server",
+          "label": "The page is here"
+        }
+      ],
+      "cues": [
+        {
+          "say": "Sydney",
+          "part": "laptop"
+        },
+        {
+          "say": "a server in New York",
+          "part": "server"
+        },
+        {
+          "say": "in between",
+          "part": "clock"
+        }
+      ]
+    },
+    {
+      "tab": "Address",
+      "title": "First, an address",
+      "narration": "You clicked on a name, but computers find each other by number. So yours first asks a name server. It works like a phone book for the Internet, and it is usually close by. Here that takes 20 milliseconds.",
+      "camera": {
+        "preset": "hero",
+        "zoom": 1
+      },
+      "sim": {
+        "distance": 16000,
+        "asks": 3,
+        "view": 2
+      },
+      "focus": [],
+      "callouts": [
+        {
+          "target": "laptop",
+          "label": "Asks for an address"
+        },
+        {
+          "target": "clock",
+          "label": "The first pause"
+        }
+      ],
+      "cues": [
+        {
+          "say": "You clicked",
+          "part": "laptop"
+        },
+        {
+          "say": "a phone book",
+          "part": "message"
+        },
+        {
+          "say": "20 milliseconds",
+          "part": "clock"
+        }
+      ]
+    },
+    {
+      "tab": "Light",
+      "title": "As fast as light in glass",
+      "narration": "Your message crosses the ocean in a cable on the sea floor, as flashes of light. Light in glass covers 200,000 kilometers a second. Even so, the way to New York and back takes 160 milliseconds.",
+      "camera": {
+        "preset": "hero",
+        "zoom": 1
+      },
+      "sim": {
+        "distance": 16000,
+        "asks": 3,
+        "view": 3
+      },
+      "focus": [],
+      "callouts": [
+        {
+          "target": "cable",
+          "label": "Light in glass"
+        },
+        {
+          "target": "clock",
+          "label": "The time it takes"
+        }
+      ],
+      "cues": [
+        {
+          "say": "a cable on the sea floor",
+          "part": "cable"
+        },
+        {
+          "say": "Light in glass",
+          "part": "cable"
+        },
+        {
+          "say": "160 milliseconds",
+          "part": "clock"
+        }
+      ]
+    },
+    {
+      "tab": "Hello",
+      "title": "Two trips before the question",
+      "narration": "Before it asks for anything, your computer says hello, to check that the server is listening. Then they agree on a secret key, so that nobody on the way can read along. That is two trips there and back, and still no page.",
+      "camera": {
+        "preset": "hero",
+        "zoom": 1
+      },
+      "sim": {
+        "distance": 16000,
+        "asks": 3,
+        "view": 4
+      },
+      "focus": [],
+      "callouts": [
+        {
+          "target": "message",
+          "label": "On its way"
+        },
+        {
+          "target": "clock",
+          "label": "Two blue trips"
+        }
+      ],
+      "cues": [
+        {
+          "say": "says hello",
+          "part": "message"
+        },
+        {
+          "say": "a secret key",
+          "part": "message"
+        },
+        {
+          "say": "two trips",
+          "part": "clock"
+        }
+      ]
+    },
+    {
+      "tab": "Pieces",
+      "title": "The page comes in pieces",
+      "narration": "Now your computer asks for the page. When it arrives, it names more things that are needed, such as pictures. Some of them name even more. So your computer asks again, 3 times in turn, and the server answers each time.",
+      "camera": {
+        "preset": "hero",
+        "zoom": 1
+      },
+      "sim": {
+        "distance": 16000,
+        "asks": 3,
+        "view": 5
+      },
+      "focus": [],
+      "callouts": [
+        {
+          "target": "laptop",
+          "label": "Piece by piece"
+        },
+        {
+          "target": "server",
+          "label": "Answers each time"
+        }
+      ],
+      "cues": [
+        {
+          "say": "asks for the page",
+          "part": "message"
+        },
+        {
+          "say": "When it arrives",
+          "part": "laptop"
+        },
+        {
+          "say": "3 times in turn",
+          "part": "clock"
+        },
+        {
+          "say": "the server answers",
+          "part": "server"
+        }
+      ]
+    },
+    {
+      "tab": "Waiting",
+      "title": "Most of the wait is travel",
+      "narration": "Look at the clock. Of the 960 milliseconds, 800 were spent on the way. If the server were closer, every trip would be shorter. That is why many websites keep copies of their pages all over the world.",
+      "camera": {
+        "preset": "hero",
+        "zoom": 1
+      },
+      "sim": {
+        "distance": 16000,
+        "asks": 3,
+        "view": 1
+      },
+      "focus": [],
+      "callouts": [
+        {
+          "target": "clock",
+          "label": "Mostly travel"
+        },
+        {
+          "target": "cable",
+          "label": "The long way"
+        }
+      ],
+      "cues": [
+        {
+          "say": "Look at the clock",
+          "part": "clock"
+        },
+        {
+          "say": "on the way",
+          "part": "cable"
+        },
+        {
+          "say": "If the server were closer",
+          "set": {
+            "distance": 4000
+          }
+        },
+        {
+          "say": "keep copies",
+          "part": "server"
+        }
+      ]
+    },
+    {
+      "tab": "Your turn",
+      "title": "Make it quick",
+      "narration": "This page has to be asked for 5 times in turn, and the server is 16,000 kilometers away. It takes more than a second. Get it ready in less than 300 milliseconds. There is more than one way to do it.",
+      "camera": {
+        "preset": "hero",
+        "zoom": 1
+      },
+      "sim": {
+        "distance": 16000,
+        "asks": 5,
+        "view": 1
+      },
+      "focus": [],
+      "callouts": [
+        {
+          "target": "server",
+          "label": "Far away"
+        },
+        {
+          "target": "clock",
+          "label": "The time it takes"
+        }
+      ],
+      "tryOut": {
+        "prompt": "Get the page ready in less than 300 ms. Use the sliders in Tune.",
+        "successText": "Now the page is there almost at once.",
+        "expr": "totalMs < 300"
+      },
+      "cues": [
+        {
+          "say": "5 times in turn",
+          "part": "message"
+        },
+        {
+          "say": "16,000 kilometers away",
+          "part": "cable"
+        },
+        {
+          "say": "more than a second",
+          "part": "clock"
+        }
+      ]
+    }
+  ],
+  "numbers": {
+    "100": {
+      "chosen": "An ordinary home line of 100 megabits a second.",
+      "in": [
+        "lineMbit"
+      ]
+    },
+    "1000": {
+      "chosen": "A fast home line of 1,000 megabits a second, for comparison.",
+      "in": [
+        "lineMbit"
+      ]
+    },
+    "kmPerMs": {
+      "calculated": "1000 / 5",
+      "why": "One kilometre takes 5 µs, so one millisecond covers 200 km.",
+      "source": "fiber",
+      "passage": "Optical fibre cable system, digital transmission 5 µs/km"
+    },
+    "lookupMs": {
+      "chosen": "A round time for asking a name server nearby. Real times vary a lot."
+    },
+    "serverMs": {
+      "chosen": "A round time for a quick server. Real times vary a lot."
+    },
+    "pageMbit": {
+      "chosen": "One megabyte, a round size for a page. Real pages vary a lot."
+    },
+    "secondMs": {
+      "calculated": "1000",
+      "why": "Milliseconds in a second."
+    },
+    "copyKm": {
+      "chosen": "A copy in the same region as the reader."
+    },
+    "distance": {
+      "chosen": "Sydney and New York are 15,989 km apart along the shortest way over the globe, rounded."
+    }
+  },
+  "picture": {
+    "looked": {
+      "of": "f2033b8a2832",
+      "saw": "Sydney and New York sit at the edges of the globe where they belong, and each tile travels the whole route. The blocks add up to the time shown. The note first said the cable stays under the sea, but its last part crosses North America, so the note was corrected."
+    },
+    "parts": [
+      {
+        "part": "earth",
+        "shows": "Sydney and New York at their real places on the globe.",
+        "simplified": "Both are placed by latitude and longitude. Coasts are drawn with dots. Your computer and the server stand beside the globe, far larger than life."
+      },
+      {
+        "part": "cable",
+        "shows": "A cable along the shortest way over the globe, under the sea for most of it.",
+        "claims": [
+          "sea-floor"
+        ],
+        "simplified": "Real cables take longer routes, so real trips take longer."
+      },
+      {
+        "part": "message",
+        "shows": "Each request goes all the way there, and each answer comes all the way back.",
+        "claims": [
+          "ask-answer"
+        ],
+        "simplified": "One tile stands for a whole message. It is slowed down so you can follow it."
+      },
+      {
+        "part": "clock",
+        "shows": "One block for each trip or pause, as long as the time it takes.",
+        "simplified": "The times at the server and for the address are round numbers chosen for this lesson."
+      },
+      {
+        "part": "copy",
+        "shows": "A copy of the page much closer to you.",
+        "claims": [
+          "copies"
+        ],
+        "simplified": "It is placed 500 km away at most, a distance chosen for this lesson."
+      }
+    ]
+  },
+  "evidence": {
+    "trace": {
+      "checked": {
+        "step.0.labels": "357ab93bd881.a9b51f",
+        "step.0.narration": "6093e4d223a7.92dd25",
+        "step.1.labels": "3d1e03459396.8326e5",
+        "step.1.narration": "6998ff3cd875.37d0a8",
+        "step.2.labels": "12b4a02cf5f4.4a7623",
+        "step.2.narration": "603cb5a9d662.c44ae3",
+        "step.3.labels": "f95b5ba6aed1.6666f5",
+        "step.3.narration": "9ca2a38dc2e8.042e36",
+        "step.4.labels": "27a25dd0e8d5.abcb24",
+        "step.4.narration": "4b3f70333055.ed84e4",
+        "step.5.labels": "5bb7a712bbb4.5635a4",
+        "step.5.narration": "232f99a46bee.2d9144",
+        "step.6.labels": "8b11a80dad76.a4771b",
+        "step.6.narration": "d0f2dabf7511.727c75",
+        "step.6.prompt": "d86895acfcbd.21be53",
+        "step.6.success": "3af55e70be67.e6316f",
+        "case.rest": "44a81b349423.b3e7f6",
+        "case.rtt": "422ec32eeea8.294014",
+        "case.slow-page": "701c9d340660.a73fb0",
+        "case.line": "1d883085c3ef.659e79",
+        "case.open": "753e6da815ca.b7bec4",
+        "case.lost": "1595e0d3c8a6.1a20a6",
+        "case.nearby": "7d7c63c5cf04.2c4494",
+        "case.solved": "7b6c662b60f8.0904e8",
+        "case.solved-too": "d18044f7be2b.5b9eab",
+        "case.unsolved": "9a1ece29833b.a73fb0",
+        "controls": "863f86c4d2a4.dc9d79",
+        "about": "596cac1235f5.4dfeea",
+        "parts": "7a4cc6cd36dd.64188c",
+        "answer.line": "c1929ce29ef3.cfbeb8",
+        "answer.open": "4270ed0f0e4c.41d2d6",
+        "answer.lost": "38aa5e4b76cb.85e224",
+        "answer.nearby": "61725aa099ed.5435d5",
+        "guide": "3cb1bc17a300.8ff239",
+        "twelve.step.0.labels": "357ab93bd881.63d059",
+        "twelve.step.0.narration": "6093e4d223a7.e6b69f",
+        "twelve.step.1.labels": "3d1e03459396.70de79",
+        "twelve.step.1.narration": "6998ff3cd875.a12408",
+        "twelve.step.2.labels": "12b4a02cf5f4.dda0d4",
+        "twelve.step.2.narration": "603cb5a9d662.baf6f2",
+        "twelve.step.3.labels": "f95b5ba6aed1.778836",
+        "twelve.step.3.narration": "9ca2a38dc2e8.fd3914",
+        "twelve.step.4.labels": "27a25dd0e8d5.d0c04b",
+        "twelve.step.4.narration": "4b3f70333055.2a60bd",
+        "twelve.step.5.labels": "5bb7a712bbb4.37b2e1",
+        "twelve.step.5.narration": "232f99a46bee.091c21",
+        "twelve.step.6.labels": "8b11a80dad76.71bb7e",
+        "twelve.step.6.narration": "d0f2dabf7511.fb1044",
+        "twelve.step.6.prompt": "d86895acfcbd.21be53",
+        "twelve.step.6.success": "3af55e70be67.e6316f",
+        "twelve.parts": "9b4875848a70.c20a1b",
+        "twelve.answer.line": "5512d52cd2f2.2b19e9",
+        "twelve.answer.open": "5512d52cd2f2.72f231",
+        "twelve.answer.lost": "d20f6f4b2fe8.426140",
+        "twelve.answer.nearby": "532dd6a40691.3c47a1",
+        "twelve.guide": "9d57fb37f301.cd2e10",
+        "engineer.step.0.labels": "357ab93bd881.e8770c",
+        "engineer.step.0.narration": "6093e4d223a7.b4b3a1",
+        "engineer.step.1.labels": "3d1e03459396.dd9c95",
+        "engineer.step.1.narration": "6998ff3cd875.e500ff",
+        "engineer.step.2.labels": "12b4a02cf5f4.1fef16",
+        "engineer.step.2.narration": "603cb5a9d662.1eb5f7",
+        "engineer.step.3.labels": "8b185c390ff5.661abf",
+        "engineer.step.3.narration": "9ca2a38dc2e8.c22172",
+        "engineer.step.4.labels": "27a25dd0e8d5.95f8df",
+        "engineer.step.4.narration": "4b3f70333055.7057e2",
+        "engineer.step.5.labels": "374c14e173f0.2a07f4",
+        "engineer.step.5.narration": "eb34982a5424.bc419c",
+        "engineer.step.6.labels": "8b11a80dad76.b0162e",
+        "engineer.step.6.narration": "d0f2dabf7511.27c8ae",
+        "engineer.step.6.prompt": "d86895acfcbd.cb021e",
+        "engineer.step.6.success": "3af55e70be67.8c1f10",
+        "engineer.answer.line": "5512d52cd2f2.c2e4ec",
+        "engineer.answer.open": "5512d52cd2f2.7689d0",
+        "engineer.answer.lost": "d20f6f4b2fe8.20897a",
+        "engineer.answer.nearby": "23ca153d494d.6b5a71",
+        "engineer.guide": "0af8e4706a11.48fc99",
+        "number.kmPerMs": "9b2c45268409"
+      }
+    },
+    "version": 2,
+    "sources": [
+      {
+        "id": "fiber",
+        "title": "ITU-T Recommendation G.114 · One-way transmission time",
+        "url": "https://www.itu.int/rec/dologin_pub.asp?lang=e&id=T-REC-G.114-200305-I%21%21PDF-E&type=items",
+        "location": "Table A.1, optical fibre cable system",
+        "type": "standard",
+        "publisher": "International Telecommunication Union",
+        "accessed": "2026-12-25",
+        "sha256": "284da6ce5bdd8149885ba675d4c22d0d093e1048c68f0c8ba85befdb47ba5eb3",
+        "verified": "fb9c205f65af",
+        "recheckBy": "2027-12-25"
+      },
+      {
+        "id": "submarine",
+        "title": "Launch of international advisory body to support resilience of submarine telecom cables",
+        "url": "https://www.itu.int/en/mediacentre/Pages/PR-2024-11-29-advisory-body-submarine-cable-resilience.aspx",
+        "location": "Statement by the Secretary-General",
+        "type": "institution",
+        "publisher": "International Telecommunication Union",
+        "accessed": "2026-12-25",
+        "sha256": "67d500642e4cb66771e5f52e339c66ebb370f2b6ae120e255f20338a4e67f001",
+        "verified": "5d411f639ea6",
+        "recheckBy": "2027-12-25"
+      },
+      {
+        "id": "dns",
+        "title": "RFC 1034 · Domain Names: Concepts and Facilities",
+        "url": "https://www.rfc-editor.org/rfc/rfc1034.txt",
+        "location": "Section 5.2.1",
+        "type": "standard",
+        "publisher": "Internet Engineering Task Force",
+        "accessed": "2026-12-25",
+        "sha256": "d78875b5cd1b9d455cc1042f9cc387d59306785c0248d06ec5e6aa15c858f4c3",
+        "verified": "860a9163ec24",
+        "recheckBy": "2027-12-25"
+      },
+      {
+        "id": "tcp",
+        "title": "RFC 9293 · Transmission Control Protocol",
+        "url": "https://www.rfc-editor.org/rfc/rfc9293.txt",
+        "location": "Sections 2.2 and 3.4.1",
+        "type": "standard",
+        "publisher": "Internet Engineering Task Force",
+        "accessed": "2026-12-25",
+        "sha256": "b679ab6247b972bd6ca980df3ea08044cd82975660808acc6f008fd725139e0b",
+        "verified": "5c1a3dd3f4f1",
+        "recheckBy": "2027-12-25"
+      },
+      {
+        "id": "tls",
+        "title": "RFC 8446 · Transport Layer Security 1.3",
+        "url": "https://www.rfc-editor.org/rfc/rfc8446.txt",
+        "location": "Abstract, and Figure 1 for the trips",
+        "type": "standard",
+        "publisher": "Internet Engineering Task Force",
+        "accessed": "2026-12-25",
+        "sha256": "a9dd47bfb2dff8d4705a042292d919bcbb4e74709ff8c82c30a9df9bfe1a1442",
+        "verified": "0dd7920c0a35",
+        "recheckBy": "2027-12-25"
+      },
+      {
+        "id": "http",
+        "title": "RFC 9110 · HTTP Semantics",
+        "url": "https://www.rfc-editor.org/rfc/rfc9110.txt",
+        "location": "Section 3.4",
+        "type": "standard",
+        "publisher": "Internet Engineering Task Force",
+        "accessed": "2026-12-25",
+        "sha256": "9d1e4a9486dee072d874b9e0e1059fd3bc6432b5c18991f60df287b39dde8acf",
+        "verified": "d65cf19c07c1",
+        "recheckBy": "2027-12-25"
+      },
+      {
+        "id": "connections",
+        "title": "RFC 9112 · HTTP/1.1",
+        "url": "https://www.rfc-editor.org/rfc/rfc9112.txt",
+        "location": "Section 9.3",
+        "type": "standard",
+        "publisher": "Internet Engineering Task Force",
+        "accessed": "2026-12-25",
+        "sha256": "a7faba7c5787f53e436d2bb735d1c16f1f536744832f26c42a802ea79a6accf0",
+        "verified": "253a46819337",
+        "recheckBy": "2027-12-25"
+      },
+      {
+        "id": "cdn",
+        "title": "RFC 3466 · A Model for Content Internetworking",
+        "url": "https://www.rfc-editor.org/rfc/rfc3466.txt",
+        "location": "Section 2.4",
+        "type": "standard",
+        "publisher": "Internet Engineering Task Force",
+        "accessed": "2026-12-25",
+        "sha256": "804628605e69941df42e68009b332114a5a6491b1afbdf93b013cb453bb20b45",
+        "verified": "c111d1ef9dff",
+        "recheckBy": "2027-12-25"
+      }
+    ],
+    "coverage": [
+      {
+        "title": [
+          "phone-call",
+          "whole-trip"
+        ],
+        "narration": [
+          "phone-call",
+          "whole-trip"
+        ],
+        "callout.0": [
+          "phone-call",
+          "whole-trip",
+          "chosen"
+        ],
+        "callout.1": [
+          "phone-call",
+          "whole-trip",
+          "chosen"
+        ]
+      },
+      {
+        "title": [
+          "phone-book",
+          "chosen"
+        ],
+        "narration": [
+          "phone-book",
+          "chosen"
+        ],
+        "callout.0": [
+          "phone-book",
+          "chosen",
+          "chosen"
+        ],
+        "callout.1": [
+          "phone-book",
+          "chosen",
+          "chosen"
+        ]
+      },
+      {
+        "title": [
+          "phone-call",
+          "sea-floor",
+          "there-and-back"
+        ],
+        "narration": [
+          "phone-call",
+          "sea-floor",
+          "there-and-back"
+        ],
+        "callout.0": [
+          "phone-call",
+          "sea-floor",
+          "there-and-back",
+          "chosen"
+        ],
+        "callout.1": [
+          "phone-call",
+          "sea-floor",
+          "there-and-back",
+          "chosen"
+        ]
+      },
+      {
+        "title": [
+          "hello",
+          "key"
+        ],
+        "narration": [
+          "hello",
+          "key"
+        ],
+        "callout.0": [
+          "hello",
+          "key",
+          "chosen"
+        ],
+        "callout.1": [
+          "hello",
+          "key",
+          "chosen"
+        ]
+      },
+      {
+        "title": [
+          "ask-answer",
+          "whole-trip"
+        ],
+        "narration": [
+          "ask-answer",
+          "whole-trip"
+        ],
+        "callout.0": [
+          "ask-answer",
+          "whole-trip",
+          "chosen"
+        ],
+        "callout.1": [
+          "ask-answer",
+          "whole-trip",
+          "chosen"
+        ]
+      },
+      {
+        "title": [
+          "whole-trip",
+          "copies"
+        ],
+        "narration": [
+          "whole-trip",
+          "copies"
+        ],
+        "callout.0": [
+          "whole-trip",
+          "copies",
+          "chosen"
+        ],
+        "callout.1": [
+          "whole-trip",
+          "copies",
+          "chosen"
+        ]
+      },
+      {
+        "title": [
+          "goal",
+          "slow-page",
+          "phone-call"
+        ],
+        "narration": [
+          "goal",
+          "slow-page",
+          "phone-call"
+        ],
+        "callout.0": [
+          "goal",
+          "slow-page",
+          "phone-call",
+          "chosen"
+        ],
+        "callout.1": [
+          "goal",
+          "slow-page",
+          "phone-call",
+          "chosen"
+        ],
+        "prompt": [
+          "goal"
+        ],
+        "success": [
+          "goal"
+        ]
+      }
+    ],
+    "cases": [
+      {
+        "id": "rest",
+        "claim": "whole-trip",
+        "step": 5,
+        "variant": "rest",
+        "params": {
+          "view": 1,
+          "distance": 16000,
+          "asks": 3,
+          "line": 0,
+          "open": 0,
+          "lost": 0,
+          "both": 0
+        },
+        "basis": "20 + 5 x 160 + 3 x 20 + 80 = 960.",
+        "checks": [
+          {
+            "field": "totalMs",
+            "eq": 960
+          },
+          {
+            "field": "travelMs",
+            "eq": 800
+          },
+          {
+            "field": "trips",
+            "eq": 5
+          }
+        ]
+      },
+      {
+        "id": "rtt",
+        "claim": "there-and-back",
+        "step": 2,
+        "variant": "rest",
+        "params": {
+          "view": 1,
+          "distance": 16000,
+          "asks": 3,
+          "line": 0,
+          "open": 0,
+          "lost": 0,
+          "both": 0
+        },
+        "basis": "2 x 16,000 / 200 = 160.",
+        "checks": [
+          {
+            "field": "rttMs",
+            "eq": 160
+          }
+        ]
+      },
+      {
+        "id": "slow-page",
+        "claim": "slow-page",
+        "step": 6,
+        "variant": "rest",
+        "params": {
+          "view": 1,
+          "distance": 16000,
+          "asks": 5,
+          "line": 0,
+          "open": 0,
+          "lost": 0,
+          "both": 0
+        },
+        "basis": "20 + 7 x 160 + 5 x 20 + 80 = 1,320.",
+        "checks": [
+          {
+            "field": "totalMs",
+            "eq": 1320
+          }
+        ],
+        "accepted": false
+      },
+      {
+        "id": "line",
+        "claim": "wide-line",
+        "step": 5,
+        "variant": "line",
+        "params": {
+          "view": 1,
+          "distance": 16000,
+          "asks": 3,
+          "line": 1,
+          "open": 0,
+          "lost": 0,
+          "both": 0
+        },
+        "basis": "8 megabits at 1,000 megabits a second take 8 ms.",
+        "checks": [
+          {
+            "field": "totalMs",
+            "eq": 888
+          },
+          {
+            "field": "sendMs",
+            "eq": 8
+          }
+        ]
+      },
+      {
+        "id": "open",
+        "claim": "second-page",
+        "step": 4,
+        "variant": "open",
+        "params": {
+          "view": 1,
+          "distance": 16000,
+          "asks": 3,
+          "line": 0,
+          "open": 1,
+          "lost": 0,
+          "both": 0
+        },
+        "basis": "3 x 160 + 3 x 20 + 80 = 620.",
+        "checks": [
+          {
+            "field": "totalMs",
+            "eq": 620
+          }
+        ]
+      },
+      {
+        "id": "lost",
+        "claim": "one-more",
+        "step": 4,
+        "variant": "lost",
+        "params": {
+          "view": 1,
+          "distance": 16000,
+          "asks": 3,
+          "line": 0,
+          "open": 0,
+          "lost": 1,
+          "both": 0
+        },
+        "basis": "960 + 160 = 1,120.",
+        "checks": [
+          {
+            "field": "totalMs",
+            "eq": 1120
+          }
+        ]
+      },
+      {
+        "id": "nearby",
+        "claim": "from-copy",
+        "step": 5,
+        "variant": "nearby",
+        "params": {
+          "view": 1,
+          "distance": 16000,
+          "asks": 3,
+          "line": 0,
+          "open": 0,
+          "lost": 0,
+          "both": 1
+        },
+        "basis": "20 + 5 x 5 + 60 + 80 = 185.",
+        "checks": [
+          {
+            "field": "nearTotalMs",
+            "eq": 185
+          },
+          {
+            "field": "nearRttMs",
+            "eq": 5
+          }
+        ]
+      },
+      {
+        "id": "solved",
+        "claim": "goal",
+        "step": 6,
+        "variant": "rest",
+        "params": {
+          "view": 1,
+          "distance": 1000,
+          "asks": 5,
+          "line": 0,
+          "open": 0,
+          "lost": 0,
+          "both": 0
+        },
+        "basis": "20 + 7 x 10 + 100 + 80 = 270.",
+        "checks": [
+          {
+            "field": "totalMs",
+            "eq": 270
+          }
+        ],
+        "accepted": true
+      },
+      {
+        "id": "solved-too",
+        "claim": "goal",
+        "step": 6,
+        "variant": "rest",
+        "params": {
+          "view": 1,
+          "distance": 5000,
+          "asks": 1,
+          "line": 0,
+          "open": 0,
+          "lost": 0,
+          "both": 0
+        },
+        "basis": "20 + 3 x 50 + 20 + 80 = 270.",
+        "checks": [
+          {
+            "field": "totalMs",
+            "eq": 270
+          }
+        ],
+        "accepted": true
+      },
+      {
+        "id": "unsolved",
+        "claim": "goal",
+        "step": 6,
+        "variant": "rest",
+        "params": {
+          "view": 1,
+          "distance": 16000,
+          "asks": 5,
+          "line": 0,
+          "open": 0,
+          "lost": 0,
+          "both": 0
+        },
+        "basis": "20 + 7 x 160 + 5 x 20 + 80 = 1,320.",
+        "checks": [
+          {
+            "field": "totalMs",
+            "eq": 1320
+          }
+        ],
+        "accepted": false
+      }
+    ]
+  },
+  "claims": [
+    {
+      "id": "phone-call",
+      "kind": "derived",
+      "steps": [
+        0,
+        2,
+        6
+      ],
+      "text": "Sydney and New York are 16,000 kilometers apart. A signal in glass fiber covers about 200,000 kilometers per second.",
+      "basis": "The standard allows 5 µs for each kilometer, which is 200,000 kilometers per second. The shortest way over the globe between the two cities is 15,989 km. So one way takes at least 80 ms.",
+      "sources": [
+        "fiber"
+      ],
+      "passages": {
+        "fiber": "Optical fibre cable system, digital transmission 5 µs/km"
+      }
+    },
+    {
+      "id": "sea-floor",
+      "kind": "sourced",
+      "steps": [
+        2
+      ],
+      "text": "Nearly all data between continents crosses the sea in cables on the sea floor.",
+      "basis": "The real cables do not follow the shortest way that is drawn here.",
+      "sources": [
+        "submarine"
+      ],
+      "passages": {
+        "submarine": "Submarine cables carry over 99 per cent of international data exchanges"
+      }
+    },
+    {
+      "id": "phone-book",
+      "kind": "sourced",
+      "steps": [
+        1
+      ],
+      "text": "The domain name system works like a phone book for the Internet. It turns names into numbers.",
+      "basis": "The nearby name server is a simplification.",
+      "sources": [
+        "dns"
+      ],
+      "passages": {
+        "dns": "Given a character string, the caller wants one or more 32 bit IP addresses."
+      }
+    },
+    {
+      "id": "hello",
+      "kind": "sourced",
+      "steps": [
+        3
+      ],
+      "text": "Before data can flow, sender and receiver first set up a connection.",
+      "basis": "The model counts one trip there and back for this.",
+      "sources": [
+        "tcp"
+      ],
+      "passages": {
+        "tcp": "For a connection to be established or initialized, the two TCP peers must synchronize on each other's initial sequence numbers."
+      }
+    },
+    {
+      "id": "key",
+      "kind": "sourced",
+      "steps": [
+        3
+      ],
+      "text": "A secure connection keeps others from reading along. In its newest version, setting it up takes one trip there and back.",
+      "basis": "Figure 1 of the standard shows one message each way before the request can go out. Older versions take more.",
+      "sources": [
+        "tls"
+      ],
+      "passages": {
+        "tls": "communicate over the Internet in a way that is designed to prevent eavesdropping, tampering, and message forgery"
+      }
+    },
+    {
+      "id": "ask-answer",
+      "kind": "sourced",
+      "steps": [
+        4
+      ],
+      "text": "A computer sends a request, and the server sends back a response.",
+      "basis": "The model lets each request wait for the one before.",
+      "sources": [
+        "http"
+      ],
+      "passages": {
+        "http": "A server responds to a client's request by sending one or more \"response\" messages"
+      }
+    },
+    {
+      "id": "resend",
+      "kind": "sourced",
+      "steps": [
+        4
+      ],
+      "text": "Lost messages are noticed and sent again.",
+      "basis": "The model adds exactly one trip for this.",
+      "sources": [
+        "tcp"
+      ],
+      "passages": {
+        "tcp": "TCP reliability consists of detecting packet losses (via sequence numbers) and errors (via per-segment checksums), as well as correction via retransmission."
+      }
+    },
+    {
+      "id": "reuse",
+      "kind": "sourced",
+      "steps": [
+        4
+      ],
+      "text": "An open connection can be used again, which saves the hello.",
+      "basis": "The model also skips the address.",
+      "sources": [
+        "connections"
+      ],
+      "passages": {
+        "connections": "allowing multiple requests and responses to be carried over a single connection"
+      }
+    },
+    {
+      "id": "copies",
+      "kind": "sourced",
+      "steps": [
+        5
+      ],
+      "text": "Content delivery networks keep copies of pages closer to the people who read them.",
+      "basis": "The lesson puts the copy at most 500 km away.",
+      "sources": [
+        "cdn"
+      ],
+      "passages": {
+        "cdn": "A CDN has multiple replicas of each content item being hosted. A request from a browser for a single content item is directed to a \"good\" replica, where \"good\" usually means that the item is served to the client quickly"
+      }
+    },
+    {
+      "id": "whole-trip",
+      "kind": "simulated",
+      "steps": [
+        0,
+        4,
+        5
+      ],
+      "text": "The page is ready after 960 milliseconds, and 800 of them are travel. That is 5 trips, 3 of them to ask for something.",
+      "basis": "20 ms for the address, 800 for the trips, 60 for the server and 80 for the sending.",
+      "when": "preset",
+      "variant": "rest",
+      "checks": [
+        {
+          "field": "totalMs",
+          "eq": 960
+        },
+        {
+          "field": "travelMs",
+          "eq": 800
+        },
+        {
+          "field": "trips",
+          "eq": 5
+        }
+      ]
+    },
+    {
+      "id": "there-and-back",
+      "kind": "simulated",
+      "steps": [
+        2
+      ],
+      "text": "The way there and back takes 160 milliseconds.",
+      "basis": "16,000 km at 200 km per ms, twice.",
+      "when": "preset",
+      "variant": "rest",
+      "checks": [
+        {
+          "field": "rttMs",
+          "eq": 160
+        }
+      ]
+    },
+    {
+      "id": "slow-page",
+      "kind": "simulated",
+      "steps": [
+        6
+      ],
+      "text": "With 5 requests in turn, the page takes more than a second.",
+      "basis": "It takes 1,320 ms.",
+      "when": "preset",
+      "variant": "rest",
+      "checks": [
+        {
+          "field": "totalMs",
+          "min": 1000
+        }
+      ]
+    },
+    {
+      "id": "goal",
+      "kind": "simulated",
+      "steps": [
+        6
+      ],
+      "text": "The page is ready in less than 300 milliseconds (300 ms) when the trips are short or few enough.",
+      "basis": "A shorter distance does it alone. A single request does it from 5,000 kilometers, but not from 16,000.",
+      "when": "success",
+      "checks": [
+        {
+          "field": "totalMs",
+          "max": 299
+        }
+      ]
+    },
+    {
+      "id": "wide-line",
+      "kind": "simulated",
+      "steps": [
+        5
+      ],
+      "text": "A line that is ten times as fast saves only 72 of the 960 ms.",
+      "basis": "Sending falls from 80 to 8 ms.",
+      "when": "preset",
+      "variant": "line",
+      "checks": [
+        {
+          "field": "totalMs",
+          "eq": 888
+        },
+        {
+          "field": "sendMs",
+          "eq": 8
+        }
+      ]
+    },
+    {
+      "id": "second-page",
+      "kind": "simulated",
+      "steps": [
+        4
+      ],
+      "text": "Over an open connection, the page is ready after 620 ms.",
+      "basis": "No address, and two trips fewer.",
+      "when": "preset",
+      "variant": "open",
+      "checks": [
+        {
+          "field": "totalMs",
+          "eq": 620
+        }
+      ]
+    },
+    {
+      "id": "one-more",
+      "kind": "simulated",
+      "steps": [
+        4
+      ],
+      "text": "A lost message adds 160 ms.",
+      "basis": "One more trip there and back.",
+      "when": "preset",
+      "variant": "lost",
+      "checks": [
+        {
+          "field": "totalMs",
+          "eq": 1120
+        }
+      ]
+    },
+    {
+      "id": "from-copy",
+      "kind": "simulated",
+      "steps": [
+        5
+      ],
+      "text": "From a copy 500 km away, the page is ready after 185 ms.",
+      "basis": "5 trips of 5 ms each, and the rest as before.",
+      "when": "preset",
+      "variant": "nearby",
+      "checks": [
+        {
+          "field": "nearTotalMs",
+          "eq": 185
+        },
+        {
+          "field": "nearRttMs",
+          "eq": 5
+        }
+      ]
+    },
+    {
+      "id": "chosen",
+      "kind": "illustrative",
+      "steps": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "text": "The model uses 20 milliseconds for the address, 20 milliseconds for each answer of the server, and a page of 8 megabits on a line of 100 megabits a second.",
+      "basis": "Round numbers, chosen for this lesson. The picture runs slower than the world, and single trips slower still."
+    }
+  ]
+}

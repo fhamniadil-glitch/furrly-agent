@@ -1,0 +1,37 @@
+{
+  "schema": "visualize.domain/1",
+  "id": "lru-trace",
+  "title": "LRU Cache Eviction Trace",
+  "discipline": "software",
+  "version": "1.0.0",
+  "owner": "visualize-core",
+  "license": "MIT",
+  "scope": "Exact recency ordering, cache hits, and evictions on the canonical 8-step access trace ABCaDcEF across capacities 2..5.",
+  "assumptions": [
+    "Single-level fully associative cache with strict least-recently-used replacement",
+    "Lowercase letters represent read accesses that promote only if present; uppercase letters represent insertions or writes"
+  ],
+  "limits": [
+    "Applies only to the fixed 8-step trace ABCaDcEF and capacities 2..5",
+    "Does not model set-associativity, write-back latency, or concurrent eviction policies"
+  ],
+  "units": {
+    "capacity": "items",
+    "accessStep": "count",
+    "hits": "count",
+    "evictions": "count"
+  },
+  "terminology": [
+    { "term": "Recency rail", "definition": "Ordered list of cached keys from most-recently-used (index 0) to least-recently-used (tail)." },
+    { "term": "Cache hit", "definition": "Read access whose key is currently resident in the cache." },
+    { "term": "Eviction", "definition": "Removal of the least-recently-used key when inserting a new key into a full cache." }
+  ],
+  "misconceptions": [
+    { "myth": "LRU evicts the least-frequently-used key", "correction": "LRU considers only the timestamp of the most recent access, not total access count." },
+    { "myth": "Reading a cached key leaves its position unchanged", "correction": "Every cache hit promotes the accessed key to the most-recently-used position." }
+  ],
+  "adversarialFaults": [
+    { "id": "reversed-recency", "description": "Reversed recency order (MRU/LRU swapped)" },
+    { "id": "evict-mru", "description": "Evicts most-recently-used key instead of least-recently-used" }
+  ]
+}

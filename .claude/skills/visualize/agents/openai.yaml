@@ -1,0 +1,6 @@
+interface:
+  display_name: "Visualize Studio"
+  short_description: "Explore a model or follow a guided visual lesson"
+  default_prompt: "Use $visualize to show me how this works and let me change one input to see the result."
+policy:
+  allow_implicit_invocation: true

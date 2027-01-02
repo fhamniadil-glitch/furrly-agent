@@ -1,0 +1,277 @@
+{
+  "schema": "visualize.spec/1",
+  "schemaVersion": "1.0",
+  "id": "compound-growth",
+  "title": "Compound Growth & Inflation Drag",
+  "about": "Compare nominal portfolio value against inflation-adjusted real purchasing power.",
+  "intent": "simulate",
+  "domain": "finance",
+  "selfContained": "The lesson works out interest from its own formula and invented amounts.",
+  "engine": "C",
+  "mode": "interactive",
+  "requiredCapabilities": ["expressions-v1", "visual-plan-v1", "session-v1"],
+  "mechanism": {"axis":"single-parameter","series":2,"scale":"shared","units":"equal"},
+  "visual": {
+    "shortTitle": "Compound growth",
+    "question": "How much purchasing power survives inflation?",
+    "view": "curve",
+    "strategy": "mathematical",
+    "why": "A shared vertical scale shows the growing difference at each horizon.",
+    "alternatives": [
+      {
+        "engine": "A",
+        "strategy": "structural",
+        "reason": "Spatial volume and perspective distort comparison of two values in the same units."
+      }
+    ],
+    "bindings": {
+      "origin": "principal",
+      "primary": "compounding",
+      "secondary": "realValue",
+      "x": "years",
+      "y": "nominal",
+      "z": "real"
+    },
+    "experiment": {
+      "control": "years",
+      "observe": "real"
+    }
+  },
+  "entities": [
+    { "id": "principal", "kind": "reservoir", "label": "Initial Principal", "description": "Starting capital invested at year 0." },
+    { "id": "compounding", "kind": "transform", "label": "Nominal Growth", "description": "Annual compounding before inflation.", "props": { "metric": "nominal" }, "claimIds": ["compounding-law"] },
+    { "id": "realValue", "kind": "metric-card", "label": "Real Purchasing Power", "description": "Value discounted back to today's dollars.", "props": { "metric": "real" }, "claimIds": ["fisher"] }
+  ],
+  "relationships": [
+    { "from": "principal", "to": "compounding", "kind": "flows-to", "label": "(1 + r)^t" },
+    { "from": "compounding", "to": "realValue", "kind": "transforms", "label": "deflate by (1 + i)^t" }
+  ],
+  "parameters": [
+    { "id": "principalUsd", "label": "Principal", "min": 1000, "max": 50000, "step": 1000, "default": 10000, "unit": " $" },
+    { "id": "returnPct", "label": "Annual return", "min": 1, "max": 15, "step": 0.5, "default": 7, "unit": "%" },
+    { "id": "inflationPct", "label": "Inflation", "min": 0, "max": 10, "step": 0.5, "default": 3, "unit": "%" },
+    { "id": "years", "label": "Horizon", "min": 5, "max": 40, "step": 5, "default": 20, "unit": " yr" }
+  ],
+  "model": {
+    "id": "finance/real-compounding",
+    "version": "1.0.0",
+    "assumptions": ["Constant annual compounding", "Constant annual inflation", "Zero taxes or fees"],
+    "equations": [
+      { "id": "nominal", "label": "Nominal value", "unit": " $", "expr": "round(principalUsd * ((1 + returnPct / 100) ^ years), 0)" },
+      { "id": "real", "label": "Real value", "unit": " $", "expr": "round(principalUsd * (((1 + returnPct / 100) / (1 + inflationPct / 100)) ^ years), 0)" },
+      { "id": "realRate", "label": "Real rate", "unit": "%", "expr": "round((((1 + returnPct / 100) / (1 + inflationPct / 100)) - 1) * 100, 2)" }
+    ],
+    "limits": ["Deterministic constant rates; ignores return volatility, taxes, and fees."]
+  },
+  "variants": [
+    { "name": "moderate", "label": "7% / 3% infl.", "defaults": { "principalUsd": 10000, "returnPct": 7, "inflationPct": 3, "years": 20 } },
+    { "name": "high-inflation", "label": "7% / 6% infl.", "defaults": { "principalUsd": 10000, "returnPct": 7, "inflationPct": 6, "years": 20 } }
+  ],
+  "steps": [
+    {
+      "tab": "Growth",
+      "title": "Does doubling time double the balance?",
+      "narration": "Select year 10, then year 20. Each year earns a return on earlier gains as well as the original principal. Watch the slope increase.",
+      "focus": ["principal", "compounding"]
+    },
+    {
+      "tab": "Compare",
+      "title": "Inflation erodes nominal compounding",
+      "narration": "What happens when inflation matches your return? Set both to 7%. The dollar amount rises while buying power stays flat.",
+      "focus": ["compounding", "realValue"],
+      "callouts": [{ "target": "realValue", "label": "Today's dollars" }],
+      "tryOut": {
+        "prompt": "Find a horizon and return where real purchasing power exceeds $30,000.",
+        "successText": "Real purchasing power surpassed $30,000.",
+        "expr": "real > 30000"
+      }
+    }
+  ],
+  "numbers": {
+    "principalUsd": {
+      "chosen": "A round starting sum. The shape of the growth is the same for any other."
+    },
+    "returnPct": {
+      "chosen": "An example rate that the reader can change, not a forecast or a promise."
+    },
+    "inflationPct": {
+      "chosen": "An example rate that the reader can change, not a forecast."
+    },
+    "years": {
+      "chosen": "Long enough for the effect of compounding to show."
+    },
+    "high-inflation.inflationPct": {
+      "chosen": "Twice the starting rate, so the two cases are easy to compare."
+    }
+  },
+  "claims": [
+    { "id": "compounding-law", "text": "Nominal value grows as P * (1 + r)^t.", "basis": "Discrete annual compounding identity.", "kind": "simulated", "steps": [0], "entityIds": ["compounding"] },
+    { "id": "fisher", "text": "Real return follows the Fisher relation (1 + r) / (1 + i) - 1.", "basis": "Exact Fisher equation.", "kind": "simulated", "steps": [1], "entityIds": ["realValue"] }
+  ],
+  "learningLoop": {
+    "observe": "$10,000 grows at 7% a year for 20 years and reaches $38,697. With 3% inflation, it buys what $21,426 buys today.",
+    "predict": "Inflation is about to double from 3% to 6% while the return stays at 7%. Decide how much buying power is left before you try it.",
+    "predictChoice": {
+      "prompt": "The return stays at 7% for 20 years, but inflation doubles from 3% to 6%. What happens to the $11,426 gain in buying power?",
+      "options": [
+        "It is cut in half",
+        "About four fifths of it disappears",
+        "Nothing, because the return is still 7%"
+      ],
+      "correctIndex": 1,
+      "explanation": "Buying power ends at $12,066, a gain of $2,066. The return beats inflation by under 1% a year instead of almost 4%, and that small gap is what compounds.",
+      "whyNot": ["Inflation doubled, but what grows is the gap between return and inflation. That gap fell to about a quarter.", null, "The balance is the same, because the return is. Each of those dollars buys much less."]
+    },
+    "manipulate": "Choose 7% / 6% infl., then raise inflation to 7% so that it matches the return. Compare the two balances.",
+    "discover": "When inflation matches the return, the account still shows $38,697, yet it buys exactly what the original $10,000 bought.",
+    "explain": "Dollars compound at the return. Buying power compounds at the real rate, which is what remains of the return after prices rise.",
+    "test": "Choose 7% / 3% infl. first. Then find a horizon and return where buying power passes $30,000. At those rates, waiting 30 years is enough.",
+    "transfer": "Keep the original 7% return and 3% inflation, but double the horizon from 20 to 40 years. Judge the gain in buying power, not the balance.",
+    "transferChoice": {
+      "prompt": "At a 7% return and 3% inflation, the horizon doubles from 20 to 40 years. What happens to the $11,426 gain in buying power?",
+      "options": [
+        "It doubles, because the time doubled",
+        "It more than triples",
+        "It barely changes, because inflation cancels it"
+      ],
+      "correctIndex": 1,
+      "explanation": "Buying power reaches $45,905, a gain of $35,905. The second 20 years grow the whole balance from the first 20, not just the original $10,000.",
+      "whyNot": ["Growth builds on growth. The second 20 years start from a larger balance than the first.", null, "Inflation is lower than the return here, so buying power keeps growing every year."]
+    }
+  },
+  "learningChecks": {
+    "version": 1,
+    "stages": {
+      "observe": "start",
+      "predict": "inflation-doubles",
+      "manipulate": "inflation-matches",
+      "discover": "inflation-matches",
+      "explain": "inflation-doubles",
+      "test": "thirty-years",
+      "transfer": "forty-years"
+    },
+    "scenarios": [
+      {
+        "id": "start",
+        "step": "Inflation erodes nominal compounding",
+        "checks": [
+          {
+            "field": "nominal",
+            "eq": 38697,
+            "unit": "$"
+          },
+          {
+            "field": "real",
+            "eq": 21426,
+            "unit": "$"
+          },
+          {
+            "field": "realRate",
+            "eq": 3.88,
+            "unit": "%"
+          }
+        ],
+        "accepted": false
+      },
+      {
+        "id": "inflation-doubles",
+        "step": "Inflation erodes nominal compounding",
+        "preset": "high-inflation",
+        "checks": [
+          {
+            "field": "nominal",
+            "eq": 38697,
+            "unit": "$"
+          },
+          {
+            "field": "real",
+            "eq": 12066,
+            "unit": "$"
+          },
+          {
+            "field": "realRate",
+            "eq": 0.94,
+            "unit": "%"
+          }
+        ],
+        "accepted": false,
+        "choiceChecks": [
+          "real - 10000 > 5000 && real - 10000 < 6500",
+          "real - 10000 > 0.15 * 11426 && real - 10000 < 0.25 * 11426",
+          "real == 21426"
+        ]
+      },
+      {
+        "id": "inflation-matches",
+        "step": "Inflation erodes nominal compounding",
+        "preset": "high-inflation",
+        "params": {
+          "inflationPct": 7
+        },
+        "checks": [
+          {
+            "field": "nominal",
+            "eq": 38697,
+            "unit": "$"
+          },
+          {
+            "field": "real",
+            "eq": 10000,
+            "unit": "$"
+          },
+          {
+            "field": "realRate",
+            "eq": 0,
+            "unit": "%"
+          }
+        ],
+        "accepted": false
+      },
+      {
+        "id": "thirty-years",
+        "step": "Inflation erodes nominal compounding",
+        "params": {
+          "years": 30
+        },
+        "checks": [
+          {
+            "field": "nominal",
+            "eq": 76123,
+            "unit": "$"
+          },
+          {
+            "field": "real",
+            "eq": 31361,
+            "unit": "$"
+          }
+        ],
+        "accepted": true
+      },
+      {
+        "id": "forty-years",
+        "step": "Inflation erodes nominal compounding",
+        "params": {
+          "years": 40
+        },
+        "checks": [
+          {
+            "field": "nominal",
+            "eq": 149745,
+            "unit": "$"
+          },
+          {
+            "field": "real",
+            "eq": 45905,
+            "unit": "$"
+          }
+        ],
+        "accepted": true,
+        "choiceChecks": [
+          "real - 10000 > 1.9 * 11426 && real - 10000 < 2.1 * 11426",
+          "real - 10000 > 3 * 11426",
+          "real > 20000 && real < 23000"
+        ]
+      }
+    ]
+  }
+}

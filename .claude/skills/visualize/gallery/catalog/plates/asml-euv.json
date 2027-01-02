@@ -1,0 +1,23 @@
+{
+  "slug": "asml-euv",
+  "title": "How ASML EUV lithography works",
+  "summary": "Lasers turn molten tin into 13.5 nm light, and a chain of mirrors shrinks a circuit pattern onto a moving silicon wafer.",
+  "prompt": "explain how ASML EUV lithography works",
+  "wing": "computing",
+  "shelf": "chips",
+  "stage": "3d",
+  "variants": [
+    "NXE (0.33 NA)",
+    "High-NA EXE (0.55 NA)"
+  ],
+  "voiced": true,
+  "lesson": "lessons/asml-euv.html",
+  "preview": "previews/asml-euv.webp",
+  "author": {
+    "name": "Visualize",
+    "github": "Aaryan1524"
+  },
+  "source": "curated",
+  "added": "2026-12-04",
+  "order": 7
+}

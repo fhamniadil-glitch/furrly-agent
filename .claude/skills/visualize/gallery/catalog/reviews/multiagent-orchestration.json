@@ -1,0 +1,29 @@
+{
+  "reviewer": "independent",
+  "round": 1,
+  "htmlSha256": "af57514c4397d48aa451889dbe0763c6de016a1ca71b86bbc5132a58778f647b",
+  "modelSha256": "ee2b6d1ba653e20e0357248e42fa19465eb3498529632cc6ccbe4d0c51aa41b9",
+  "shotSha256s": {
+    "step0-light.png": "cf9a187ddca0ddc35f2624e5569f06e90cc014d683f6e3a64815b8b368fb7db9",
+    "step0-dark.png": "ba9a0671143145379b2c5a41067240b8328d9203a1b7eb703645b3fb5f69b967",
+    "mid-focus.png": "910b78ffba5027a84d016ed45b782c0cc62b197ddc189790418828571a199346",
+    "final-step.png": "d80d34d189629f15e15084de6d4487128bfc1e89cfcf2994af6dc1e4bef2bec3"
+  },
+  "sceneId": "multiagent-orchestration",
+  "conceptual": {
+    "status": "pass",
+    "summary": "The schedule, narration and exercise agree. The independent team run takes 9 s at the default setting and ties the 12 s solo baseline at a 5 s merge. The exercise succeeds at 6–8 s. Dependent work runs in order, and all 896 supported variant, step, merge setting and sampled playback-time combinations passed the model assertions. The seven steps progress coherently from assignment and execution to consolidation, dependencies and coordination tradeoffs.",
+    "blockers": [],
+    "nits": [
+      "Step 1 could qualify its advice about avoiding duplicated work as avoiding accidental duplication. Step 4 gives deliberate independent review as a useful example."
+    ]
+  },
+  "visual": {
+    "status": "pass",
+    "summary": "The tactile 2D instrument suits the conceptual topic. The diagram stays connected, and the callout, subtitles, dock, and challenge card remain clear of the figure. Labels are legible in both themes.",
+    "blockers": [],
+    "nits": [
+      "Inactive connector lines are faint in dark mode. A slight contrast increase would make the full workflow easier to trace."
+    ]
+  }
+}

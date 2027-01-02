@@ -1,0 +1,81 @@
+{
+  "name": "visualize",
+  "description": "An Agent Skill that turns a one-line request into a step-through visual explanation, with a voice, a prediction and practice, checked against a running model of the idea.",
+  "version": "5.0.0",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Aaryan1524/Visualize.git"
+  },
+  "homepage": "https://github.com/Aaryan1524/Visualize#readme",
+  "bugs": {
+    "url": "https://github.com/Aaryan1524/Visualize/issues"
+  },
+  "keywords": [
+    "agent-skill",
+    "claude-code",
+    "visualization",
+    "explainer",
+    "education",
+    "3d",
+    "svg",
+    "animation"
+  ],
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "test": "node --test \"domains/**/*.test.mjs\" \"src/**/*.test.ts\" \"src/**/*.test.mjs\" \"examples/**/*.test.ts\" \"examples/**/*.test.mjs\" \"scripts/**/*.test.mjs\" \"test/**/*.test.mjs\"",
+    "typecheck": "tsc --noEmit",
+    "build": "node scripts/build.mjs",
+    "mcp": "node scripts/mcp-server.mjs",
+    "inspect": "node scripts/inspect-lesson.mjs",
+    "codebase": "node scripts/codebase.mjs",
+    "check:codebase": "node scripts/check-codebase.mjs",
+    "session": "node scripts/session.mjs",
+    "check:session": "node scripts/check-session.mjs",
+    "spec": "node scripts/spec.mjs",
+    "check:live": "node scripts/check-live.mjs",
+    "check:voice": "node scripts/check-voice.mjs && node scripts/check-voice.mjs examples/specs/heartbeat.spec.json && node scripts/check-voice.mjs examples/specs/sound.spec.json && node scripts/check-voice.mjs examples/specs/black-hole.spec.json && node scripts/check-voice.mjs examples/specs/electricity.spec.json && node scripts/check-voice.mjs examples/specs/zipper.spec.json && node scripts/check-voice.mjs examples/specs/attention.spec.json && node scripts/check-voice.mjs examples/specs/cache.spec.json && node scripts/check-voice.mjs examples/specs/inflation.spec.json && node scripts/check-voice.mjs examples/specs/web-request.spec.json",
+    "check:spec": "node scripts/check-spec.mjs",
+    "check:review-viewer": "node scripts/check-review-viewer.mjs",
+    "quality": "node scripts/domain-quality.mjs",
+    "check:quality": "node scripts/domain-quality.mjs adversarial",
+    "check:export": "node scripts/export-check.mjs gallery/lessons/nvidia-rubin-nvl72.html",
+    "verify": "node scripts/verify.mjs",
+    "shoot": "node scripts/shoot.mjs",
+    "verify:controls": "node scripts/verify.mjs --controls --quick",
+    "export:svg": "node scripts/export-svg.mjs",
+    "export:drawing-svg": "node scripts/export-drawing-svg.mjs",
+    "check:embed": "node scripts/check-embed.mjs",
+    "new-scene": "node scripts/new-scene.mjs",
+    "new-studio": "node scripts/new-studio.mjs",
+    "studio-voice": "node scripts/studio-voice.mjs",
+    "studio-review": "node scripts/studio-review.mjs",
+    "check:studio": "node examples/turbofan-studio/build.mjs --mode interactive --out dist/qa/turbofan-studio.html && node scripts/check-studio.mjs dist/qa/turbofan-studio.html --evidence && node examples/venturi-atomizer/build.mjs && node scripts/check-studio.mjs dist/venturi-atomizer.html && node examples/lru-studio/build.mjs --mode studio --out dist/qa/lru-studio.html && node scripts/check-studio.mjs dist/qa/lru-studio.html --evidence",
+    "check:reproducible": "node scripts/check-reproducible.mjs",
+    "check:drawing": "node examples/escalator/build.mjs && node scripts/check-drawing.mjs dist/escalator.html && node scripts/check-arithmetic.mjs dist/escalator.html && node examples/lock/build.mjs && node scripts/check-drawing.mjs dist/lock.html && node scripts/check-arithmetic.mjs dist/lock.html && node examples/derailleur/build.mjs && node scripts/check-drawing.mjs dist/derailleur.html && node scripts/check-arithmetic.mjs dist/derailleur.html && node examples/bloom/build.mjs && node scripts/check-drawing.mjs dist/bloom.html && node scripts/check-arithmetic.mjs dist/bloom.html && node examples/multi-agent/build.mjs && node scripts/check-drawing.mjs dist/multi-agent.html && node scripts/check-arithmetic.mjs dist/multi-agent.html && node examples/automatic-watch/build.mjs && node scripts/check-drawing.mjs dist/automatic-watch.html && node scripts/check-arithmetic.mjs dist/automatic-watch.html && node examples/differential/build.mjs && node scripts/check-drawing.mjs dist/differential.html && node scripts/check-arithmetic.mjs dist/differential.html && node examples/perfume-atomizer/build.mjs && node scripts/check-drawing.mjs dist/perfume-atomizer.html && node scripts/check-arithmetic.mjs dist/perfume-atomizer.html && node examples/watch-everyday/build.mjs && node scripts/check-drawing.mjs dist/watch-everyday.html && node scripts/check-arithmetic.mjs dist/watch-everyday.html && node examples/turbofan/build.mjs && node scripts/check-drawing.mjs dist/turbofan.html && node scripts/check-arithmetic.mjs dist/turbofan.html"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@types/three": "0.187.0",
+    "kokoro-js": "1.2.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "dependencies": {
+    "esbuild": "^0.28.2",
+    "katex": "^0.19.1",
+    "puppeteer-core": "^25.19.0",
+    "three": "0.187.0",
+    "typescript": "7.0.2"
+  },
+  "overrides": {
+    "sharp": "^0.35.6",
+    "ws": "^8.23.0"
+  }
+}

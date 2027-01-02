@@ -1,0 +1,40 @@
+{
+  "schema": "visualize.domain/1",
+  "id": "gear-pair",
+  "title": "Ideal External Spur Gear Pair",
+  "discipline": "mechanics",
+  "version": "1.0.0",
+  "owner": "visualize-core",
+  "license": "MIT",
+  "scope": "Kinematics and ideal torque/speed transfer of two externally meshing spur gears (driver N1 = 12..24 teeth, driven N2 = 24..48 teeth) under lossless steady rotation.",
+  "assumptions": [
+    "Rigid involute spur gears meshing externally with zero backlash and zero tooth slip",
+    "Lossless steady-state power transfer (efficiency = 100%, no bearing or mesh friction)"
+  ],
+  "limits": [
+    "Does not model gear tooth bending stress, contact fatigue, friction losses, or dynamic inertia during acceleration",
+    "External mesh sign convention applies only to external gears (internal ring gears rotate in the same direction)"
+  ],
+  "units": {
+    "driverTeeth": "count",
+    "drivenTeeth": "count",
+    "inputRpm": "rpm",
+    "inputTorqueNm": "N*m",
+    "gearRatio": "ratio",
+    "outputRpm": "rpm",
+    "outputTorqueNm": "N*m",
+    "mechanicalPowerW": "W"
+  },
+  "terminology": [
+    { "term": "Gear ratio", "definition": "Driven teeth divided by driver teeth (N2 / N1); ratios > 1 reduce speed and multiply torque." },
+    { "term": "External mesh reversal", "definition": "Two externally meshing gears always rotate in opposite directions (omega_2 = -omega_1 * N1 / N2)." }
+  ],
+  "misconceptions": [
+    { "myth": "Two meshing external gears spin in the same direction", "correction": "At the pitch point both teeth move together, which forces opposite angular velocities." },
+    { "myth": "A high gear ratio increases both speed and torque", "correction": "Power is conserved (P = tau * omega), so multiplying torque by r divides angular speed by r." }
+  ],
+  "adversarialFaults": [
+    { "id": "same-direction", "description": "Omits negative sign on outputRpm for external gear mesh" },
+    { "id": "inverted-ratio", "description": "Computes N1 / N2 instead of N2 / N1 for torque multiplication" }
+  ]
+}

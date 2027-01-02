@@ -1,0 +1,32 @@
+{
+  "reviewer": "independent",
+  "round": 2,
+  "htmlSha256": "c73dd18a60a3c8744770a441f1f8817ae79a8dfe82b66e1f219f4dfa45945bdb",
+  "modelSha256": "a8b0624e0f5abc128fe23cada0d3c7ca305b4447ca7840c13b55b6ac89f4af64",
+  "shotSha256s": {
+    "step0-light.png": "0b47d74a1077100a7322d4442b0a769afa0d16b99c85492a4dea88fadec98ee3",
+    "step0-dark.png": "adf8e7ee68279dbdf326a076596b3f50eb3492c6823d1e868b9d5393ca59c721",
+    "mid-focus.png": "8c41bbf3c8b166b555bc5a6617d655ed7a2dc31ac441f75f05118cf84dd260ff",
+    "final-step.png": "0e501d9202866f7d61f6c862d7d0c1f15caa42e3125e93ef45caa32778d8f29b"
+  },
+  "sceneId": "neuralink-n1",
+  "conceptual": {
+    "status": "pass",
+    "summary": "Audited model.mjs, scene.mjs, build.mjs/STUDIO_CONFIG, director.mjs runtime bindings, unit tests, and rendered light/dark/focus screenshots against real-world Neuralink N1 engineering and cortical anatomy. Physical vertical stack, cutaway geometry alignment, embedded gray-matter electrode placement, variant physics (64x16 vs 128x8 = 1,024 sensors), telemetry formatting, and Step 5 tryOut logic are all internally consistent and factually faithful.",
+    "blockers": [],
+    "nits": [
+      "model.mjs contains minor internal comment/legacy-field drift not surfaced in UI.",
+      "scene.mjs buildThreadBundle renders 4 representative gold pad spheres per thread in both variants to prevent visual clumping.",
+      "scene.mjs vessel-avoidance logic checks base vesselAngles rather than curved branch tips."
+    ]
+  },
+  "visual": {
+    "status": "pass",
+    "summary": "Engine A 3D CAD cutaway of the Neuralink N1 implant renders cleanly across light, dark, mid-focus, and final-step views. Hardware proportions, anatomical layering (scalp, skull tables/diploe, cortical surface with vessels, 64 threads, gold pins, ASIC, copper coil, and step-6 magnetic charger puck) are cohesive and legible with crisp HUD contrast and zero clipping against the subtitle, bottom dock, or floating challenge card.",
+    "blockers": [],
+    "nits": [
+      "In step0-light.png and step0-dark.png, the right edge of the 'Coin-sized titanium shell' callout pill slightly overlaps the left arc of the widest blue wireless wave ring.",
+      "In mid-focus.png, the illuminated blue-violet band along the bottom perimeter of the sculpted pink cortex shows a slightly faceted intersection against the undulating sulci rim."
+    ]
+  }
+}

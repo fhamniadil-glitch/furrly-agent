@@ -1,0 +1,300 @@
+{
+  "version": 2,
+  "domain": "schwarzschild",
+  "sources": [
+    {
+      "id": "anatomy",
+      "title": "NASA Science · Anatomy of a black hole",
+      "url": "https://science.nasa.gov/universe/black-holes/anatomy/",
+      "location": "Event Horizon, Accretion Disk and Event Horizon Shadow",
+      "accessed": "2026-12-12",
+      "recheckBy": "2027-12-12",
+      "sha256": "ec6375b188c233c137a45d52ff899cfe2249a0b71b42726080abbc7bccfb819c"
+    },
+    {
+      "id": "guth",
+      "title": "MIT · Alan Guth, 8.286 Lecture 12",
+      "url": "https://web.mit.edu/8.286/www/slides18/lec12-euf18-slides.pdf#page=16",
+      "location": "Slide 15 · Schwarzschild Radius of the Sun, transcribed equation",
+      "accessed": "2026-12-12",
+      "recheckBy": "2027-12-12",
+      "sha256": "5a220088262c231bff27e4bb39fa2004abc12ebc4f69aafa307648861e030158"
+    }
+  ],
+  "limits": [
+    "Ideal, nonrotating, uncharged black hole viewed from far away. The ring is a visual guide to the critical light path, not a picture of the horizon.",
+    "A thin disk with an inner cutoff emits illustrative colors. Only the first two plane crossings are drawn. Brightness, rotation rate, background stars and glow are artistic.",
+    "Sky views use horizon radii as units, so changing mass changes the distance readout and leaves the image normalized. The scale diagram uses a fixed ruler and ignores viewing angle.",
+    "The scale diagram shows areal radius, defined by circumference divided by two pi. The solar coefficient is rounded before multiplication."
+  ],
+  "claims": [
+    {
+      "id": "disk",
+      "steps": [
+        0
+      ],
+      "kind": "sourced",
+      "text": "Hot orbiting gas outside the horizon can glow.",
+      "basis": "This is an accreting example. An isolated black hole can lack a bright disk.",
+      "sources": [
+        "anatomy"
+      ],
+      "passages": {
+        "anatomy": "hot, bright, rapidly spinning disk"
+      }
+    },
+    {
+      "id": "boundary",
+      "steps": [
+        0,
+        1
+      ],
+      "kind": "sourced",
+      "text": "Light emitted inside the event horizon cannot escape to a distant observer.",
+      "basis": "The horizon is a causal boundary. The disk lies outside it.",
+      "sources": [
+        "anatomy"
+      ],
+      "passages": {
+        "anatomy": "light can’t escape"
+      }
+    },
+    {
+      "id": "shadow",
+      "steps": [
+        1
+      ],
+      "kind": "sourced",
+      "text": "The shadow is larger than the horizon.",
+      "basis": "Light capture and curved paths determine the apparent size. The dark patch also depends on what illuminates the scene.",
+      "sources": [
+        "anatomy"
+      ],
+      "passages": {
+        "anatomy": "roughly twice as big"
+      }
+    },
+    {
+      "id": "arc",
+      "steps": [
+        2
+      ],
+      "kind": "sourced",
+      "text": "Lensing lets us see light from the far side above the shadow.",
+      "basis": "The shape changes with viewpoint. The model stops short of a perfectly face-on view.",
+      "sources": [
+        "anatomy"
+      ],
+      "passages": {
+        "anatomy": "appears to form into a hump above it"
+      }
+    },
+    {
+      "id": "law",
+      "steps": [
+        3,
+        4
+      ],
+      "kind": "sourced",
+      "text": "One solar mass corresponds to a Schwarzschild radius of about 2.95 km.",
+      "basis": "The Schwarzschild solution gives R = 2GM/c². This assumes zero charge and spin. The coefficient scales linearly with mass.",
+      "sources": [
+        "guth"
+      ],
+      "passages": {
+        "guth": "2.95 km."
+      }
+    },
+    {
+      "id": "drawing",
+      "kind": "illustrative",
+      "steps": [
+        0,
+        1,
+        2
+      ],
+      "text": "This is a model of direct and bent light from a flat disk.",
+      "basis": "The renderer follows rays in Schwarzschild geometry. The gas pattern is an illustration, not an observation."
+    },
+    {
+      "id": "scale",
+      "kind": "derived",
+      "steps": [
+        3
+      ],
+      "text": "At the 30 solar mass preset the radius is about 88.5 km.",
+      "basis": "30 × 2.95 km = 88.5 km.",
+      "when": "preset",
+      "variant": "heavy",
+      "checks": [
+        {
+          "field": "radiusKm",
+          "eq": 88.5
+        }
+      ]
+    },
+    {
+      "id": "double",
+      "kind": "derived",
+      "steps": [
+        4
+      ],
+      "text": "At 20 solar masses the radius is about 59 km.",
+      "basis": "10 × 2.95 km gives 29.5 km. Doubling to 20 doubles the radius. A dashed guide marks the initial radius.",
+      "when": "success",
+      "checks": [
+        {
+          "field": "mass",
+          "eq": 20
+        },
+        {
+          "field": "radiusKm",
+          "eq": 59
+        }
+      ]
+    }
+  ],
+  "coverage": [
+    {
+      "title": [
+        "disk"
+      ],
+      "narration": [
+        "disk",
+        "boundary",
+        "drawing"
+      ],
+      "callout.0": [
+        "disk"
+      ]
+    },
+    {
+      "title": [
+        "shadow"
+      ],
+      "narration": [
+        "shadow",
+        "boundary",
+        "drawing"
+      ],
+      "callout.0": [
+        "shadow"
+      ]
+    },
+    {
+      "title": [
+        "arc"
+      ],
+      "narration": [
+        "arc",
+        "drawing"
+      ],
+      "callout.0": [
+        "arc"
+      ]
+    },
+    {
+      "title": [
+        "law"
+      ],
+      "narration": [
+        "law",
+        "scale"
+      ],
+      "callout.0": [
+        "law"
+      ]
+    },
+    {
+      "title": [
+        "double"
+      ],
+      "narration": [
+        "double",
+        "law"
+      ],
+      "callout.0": [
+        "double"
+      ],
+      "prompt": [
+        "double"
+      ],
+      "success": [
+        "double"
+      ]
+    }
+  ],
+  "cases": [
+    {
+      "id": "size",
+      "claim": "scale",
+      "step": 3,
+      "variant": "heavy",
+      "params": {
+        "mass": 30,
+        "elevation": 20
+      },
+      "basis": "The rounded coefficient times three tens gives 88.5 km.",
+      "checks": [
+        {
+          "field": "radiusKm",
+          "eq": 88.5
+        }
+      ]
+    },
+    {
+      "id": "match",
+      "claim": "double",
+      "step": 4,
+      "variant": "stellar",
+      "params": {
+        "mass": 20,
+        "elevation": 20
+      },
+      "basis": "Twice the starting radius is 59 km.",
+      "checks": [
+        {
+          "field": "radiusKm",
+          "eq": 59
+        }
+      ],
+      "accepted": true
+    },
+    {
+      "id": "below",
+      "claim": "double",
+      "step": 4,
+      "variant": "stellar",
+      "params": {
+        "mass": 15,
+        "elevation": 20
+      },
+      "basis": "One and a half times 29.5 falls short.",
+      "checks": [
+        {
+          "field": "radiusKm",
+          "eq": 44.25
+        }
+      ],
+      "accepted": false
+    },
+    {
+      "id": "above",
+      "claim": "double",
+      "step": 4,
+      "variant": "stellar",
+      "params": {
+        "mass": 25,
+        "elevation": 20
+      },
+      "basis": "Five groups of five solar masses overshoot.",
+      "checks": [
+        {
+          "field": "radiusKm",
+          "eq": 73.75
+        }
+      ],
+      "accepted": false
+    }
+  ]
+}

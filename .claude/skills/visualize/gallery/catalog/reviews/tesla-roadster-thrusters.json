@@ -1,0 +1,29 @@
+{
+  "reviewer": "independent",
+  "round": 2,
+  "htmlSha256": "dd27a3415fcf245fe206599f0f9af56fc6b37000b86316726104cf8da8cae235",
+  "modelSha256": "5fc3a67ca8234c7f9c492d3d26cf573692619e53f43c98b55194f4fc58c76f0c",
+  "shotSha256s": {
+    "step0-light.png": "402b2717ce528216b6613291a26250e70fd94b28355045c391911892917ca29b",
+    "step0-dark.png": "b248bae996093dbd5261f4bc3b1b03c5d652337e46caf71429d87d11c2e65638",
+    "mid-focus.png": "20b2212625f97c6c56832c83931d66ab940479be8d59652c503352cd2d761037",
+    "final-step.png": "974a2368e569c1654184aee3e951989da6d5d1927e704d6ce6e1a948f8d3bda4"
+  },
+  "sceneId": "tesla-roadster-thrusters",
+  "conceptual": {
+    "status": "pass",
+    "summary": "Independent Concept & Physics Auditor verified exact static suction force balance (1.38 g at 7.6 kPa sealed skirt), 1:1 1.92 m ceiling-to-deck detachment drop, Newton 2nd-law vertical hop kinematics (26 kN N2 cold-gas thrusters), finite COPV burn duration, and tryOut monotonicity on unchanged model.mjs (sha256: 5fc3a67c...) with zero blockers.",
+    "blockers": [],
+    "nits": []
+  },
+  "visual": {
+    "status": "pass",
+    "summary": "Engine A 3D matte-clay CAD cutaway of the inverted Tesla Roadster on its gantry test rig passes across all four views. Geometry, mechanical connections (underbody suction skirt, cutaway impeller fan, COPV array, stainless manifold piping, vertical rocker hop nozzles, and rear De Laval nozzles), callout placement (max 2 per step, zero overlaps), challenge card clearance, and light/dark mode contrast are all clean and legible.",
+    "blockers": [],
+    "nits": [
+      "In mid-focus.png (step 04), the focus highlight turns the tires, brake calipers, and monocoque a uniform warm amber-ochre while leaving the suction fan silver-grey and vacuum skirt blue, creating a slightly inconsistent context-dimming material split.",
+      "In mid-focus.png, minor polygonal faceting is visible on the zoomed cutaway front nose cone surface on the far right.",
+      "In step0-dark.png, the muted telemetry field names (SUCTION, ΔP, THRUST, BURN) sit at fairly low contrast relative to the bright numeric readouts, though still legible."
+    ]
+  }
+}

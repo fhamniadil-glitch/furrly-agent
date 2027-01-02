@@ -1,0 +1,12 @@
+allowBuilds:
+  esbuild: true
+  onnxruntime-node: false
+  protobufjs: false
+  sharp: false
+# Security floors for dev-only transitive deps (kokoro-js voice chain, puppeteer-core).
+# tar runs only in onnxruntime-node's postinstall, which allowBuilds already blocks;
+# sharp is never handed an image. These floors clear the advisories anyway.
+overrides:
+  tar: ^8.0.5
+  sharp: ^0.35.6
+  ws: ^8.23.0
